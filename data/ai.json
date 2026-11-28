@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-23T08:10:54.897Z",
+  "updated": "2026-11-28T13:35:48.079Z",
   "stages": [
     {
       "id": "stage1",
@@ -82,6 +82,19 @@
                 {
                   "label": "NN L5.pdf",
                   "url": "files/ai/stage2/ai013/mwjpq2cq-nn-l5.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmx0gdv8v",
+              "title": "L6 ( Back propagation )",
+              "date": "2026-11-28",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "5.pdf",
+                  "url": "files/ai/stage2/ai013/mx0gdiit-5.pdf"
                 }
               ]
             }
