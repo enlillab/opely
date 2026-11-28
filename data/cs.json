@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-24T18:28:45.007Z",
+  "updated": "2026-11-28T14:05:28.011Z",
   "stages": [
     {
       "id": "stage1",
@@ -1017,6 +1017,10 @@
                 {
                   "label": "lecture(NO.4)-Software Engineering-2026 - 2027.pdf",
                   "url": "files/cs/stage3/03/mwkzandi3-lecture-no.4-software-engineering-2026-2027.pdf"
+                },
+                {
+                  "label": "Lab(NO.4)-Software Engineering-2026 - 2027.pptx.pdf",
+                  "url": "files/cs/stage3/03/mx0hfx1q-lab-no.4-software-engineering-2026-2027.pptx.pdf"
                 }
               ]
             },
