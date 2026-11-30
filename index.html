@@ -850,10 +850,9 @@ function showDepartments() {
 
   app.innerHTML = `
     <h1 class="home-title">${t("Departments")}</h1>
-    ${usageCard() || homeStatsCard()}
+    ${usageCard()}
     ${sections}`;
   nextStepDock();
-  fetchDepartmentsForHome();
   refreshUsage();
 }
 
