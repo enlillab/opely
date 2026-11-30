@@ -63,3 +63,14 @@ and run it. Everyone who turned notifications on gets it.
   and GitHub's jobs are free for public repositories.
 - Making new keys turns notifications off for everyone until they turn them on again.
 - When one save adds more than three things, a student gets one notification that sums them up.
+
+## The visit counter
+
+The same helper counts how much Opely is used. The home page shows it to everyone:
+visits (all time), how many different phones (people), how many today, and the last 7 days.
+
+- Nothing personal is kept. Each phone makes a random number once and sends it when Opely opens.
+- One phone counts at most 30 visits a day, so a stuck page or a joker can't blow the numbers up.
+- Its tables (`opens`, `days`, `devices`, `totals`) are made in the same D1 database by themselves.
+- After changing `worker.js`, paste it again in Cloudflare (**Edit code** → paste → **Deploy**).
+- It stays far inside the free limits: about 3 database saves per visit (100,000 a day are free).

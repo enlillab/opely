@@ -15,10 +15,36 @@
      POST /unsubscribe   { endpoint }               a student turns them off
      GET  /list          the list, for the GitHub job only (needs the secret)
      POST /forget        { endpoints }              removes phones that no longer exist (needs the secret)
+
+   It also counts how much Opely is used (shown to everyone on the home page):
+     POST /open          { device }   Opely was opened on a phone (device: a random number made by that
+                                      phone, nothing personal)
+     GET  /stats                      visits and people: all time, today, and each of the last 7 days
    ===================================================================== */
 const TABLE = `CREATE TABLE IF NOT EXISTS subs (
   endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, topics TEXT NOT NULL, updated TEXT NOT NULL)`;
 const PAGE = 500;
+
+// ----- How much Opely is used -----
+const TIME_ZONE = "Asia/Baghdad"; // a new day starts at midnight here
+const MOST_A_DAY = 30;            // one phone counts at most 30 visits a day (a stuck page or a joker can't inflate it)
+const KEEP_DAYS = 45;             // each phone's daily line is kept this long (the totals are kept for ever)
+const COUNTER_TABLES = [
+  "CREATE TABLE IF NOT EXISTS opens (day TEXT NOT NULL, device TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, device))",
+  "CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, opens INTEGER NOT NULL, people INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS devices (device TEXT PRIMARY KEY, first TEXT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS totals (name TEXT PRIMARY KEY, value INTEGER NOT NULL)"
+];
+let counterReady = false;
+async function readyCounter(env) {
+  if (counterReady) return;
+  await env.DB.batch(COUNTER_TABLES.map(sql => env.DB.prepare(sql)));
+  counterReady = true;
+}
+// A day as "2026-11-30", in Opely's time zone
+const dayOf = date => new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+const daysBack = n => dayOf(new Date(Date.now() - n * 86400000));
+let statsMemory = null; // the last answer to /stats, kept a minute so busy moments read the database less
 
 export default {
   async fetch(request, env) {
@@ -77,6 +103,59 @@ export default {
             return { subscription: { endpoint: sub.endpoint, keys: sub.keys }, lang: sub.lang || "en", topics: JSON.parse(row.topics) }; }),
           next: rows.length === PAGE ? rows[rows.length - 1].endpoint : null
         });
+      }
+
+      // Opely was opened. Sent as plain text (no permission round-trip), so it costs the phone nothing
+      if (path === "/open" && request.method === "POST") {
+        let body = {};
+        try { body = JSON.parse(await request.text()); } catch (error) { body = {}; }
+        const device = typeof body.device === "string" ? body.device.toLowerCase() : "";
+        if (!/^[a-z0-9-]{8,64}$/.test(device)) return reply({ error: "Not a device number." }, 400);
+        await readyCounter(env);
+        const today = dayOf(new Date());
+        const row = await env.DB.prepare(`INSERT INTO opens (day, device, n) VALUES (?1, ?2, 1)
+          ON CONFLICT(day, device) DO UPDATE SET n = n + 1 RETURNING n`).bind(today, device).first();
+        const n = row ? row.n : MOST_A_DAY + 1;
+        if (n > MOST_A_DAY) return reply({ ok: true });
+        const first = n === 1; // this phone's first visit today
+        const steps = [
+          env.DB.prepare(`INSERT INTO days (day, opens, people) VALUES (?1, 1, ?2)
+            ON CONFLICT(day) DO UPDATE SET opens = opens + 1, people = people + ?2`).bind(today, first ? 1 : 0),
+          env.DB.prepare(`INSERT INTO totals (name, value) VALUES ('opens', 1) ON CONFLICT(name) DO UPDATE SET value = value + 1`),
+          env.DB.prepare(`INSERT OR IGNORE INTO totals (name, value) VALUES ('since', ?1)`).bind(Number(today.replace(/-/g, "")))
+        ];
+        if (first) steps.push(env.DB.prepare("INSERT OR IGNORE INTO devices (device, first) VALUES (?1, ?2)").bind(device, today));
+        const done = await env.DB.batch(steps);
+        if (first && done[3] && done[3].meta && done[3].meta.changes) { // a phone never seen before
+          await env.DB.prepare(`INSERT INTO totals (name, value) VALUES ('people', 1) ON CONFLICT(name) DO UPDATE SET value = value + 1`).run();
+        }
+        if (first && Math.random() < 0.02) { // now and then: forget old daily lines
+          await env.DB.prepare("DELETE FROM opens WHERE day < ?1").bind(daysBack(KEEP_DAYS)).run();
+        }
+        return reply({ ok: true });
+      }
+
+      // The numbers, for everyone: all time, today, and each of the last 7 days
+      if (path === "/stats" && request.method === "GET") {
+        if (statsMemory && Date.now() - statsMemory.at < 60000) return reply(statsMemory.stats);
+        await readyCounter(env);
+        const week = Array.from({ length: 7 }, (_, i) => daysBack(6 - i));
+        const [dayRows, totalRows] = await env.DB.batch([
+          env.DB.prepare("SELECT day, opens, people FROM days WHERE day >= ?1").bind(week[0]),
+          env.DB.prepare("SELECT name, value FROM totals")
+        ]);
+        const byDay = Object.fromEntries((dayRows.results || []).map(row => [row.day, row]));
+        const totals = Object.fromEntries((totalRows.results || []).map(row => [row.name, row.value]));
+        const days = week.map(day => ({ day: day, opens: byDay[day] ? byDay[day].opens : 0, people: byDay[day] ? byDay[day].people : 0 }));
+        const since = totals.since ? String(totals.since).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : null;
+        const stats = {
+          total: { opens: totals.opens || 0, people: totals.people || 0 },
+          today: { opens: days[6].opens, people: days[6].people },
+          days: days,
+          since: since
+        };
+        statsMemory = { at: Date.now(), stats: stats };
+        return reply(stats);
       }
 
       if (path === "/forget" && request.method === "POST") {
