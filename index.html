@@ -1040,7 +1040,7 @@ function numbersCard(total, more, chartLabel, bars, tint, options) {
     <div class="stats-head">
       <span class="kicker">${kicker}</span>
       <span class="stats-total"><b>${o.totalShown != null ? esc(o.totalShown) : total}</b> ${unit}</span>
-      <span class="stats-more">${more}</span>
+      ${more ? `<span class="stats-more">${more}</span>` : ""}
     </div>
     <div class="stats-chart">
       <span class="stats-chart-label">${t(chartLabel)}</span>
@@ -1084,10 +1084,26 @@ function usageHelper() {
   if (!helperAddress) helperAddress = notifySetup().then(setup => setup ? setup.worker.replace(/\/+$/, "") : null).catch(() => null);
   return helperAddress;
 }
+// The numbers just fetched: kept on the phone (shown offline too), and the home page drawn again
+function keepUsage(stats) {
+  if (!stats || !stats.total || !Array.isArray(stats.days)) return;
+  const saved = savedUsage();
+  if (saved && saved.stats && saved.stats.total && saved.stats.total.opens > stats.total.opens) return; // an older answer: totals only go up
+  try { localStorage.setItem(USAGE_KEY, JSON.stringify({ at: Date.now(), stats: stats })); } catch (error) { /* shown once */ }
+  if ((!saved || JSON.stringify(saved.stats) !== JSON.stringify(stats)) && (!shownName || shownName === "home")) route(true);
+}
+function savedUsage() {
+  try { return JSON.parse(localStorage.getItem(USAGE_KEY) || "null"); } catch (error) { return null; }
+}
+// Each time Opely is opened: counted once, and the helper answers with the new numbers (this visit included).
+// A reload within 15 seconds (changing the language, say) is not counted again.
+let countedNow = false;
 async function countOpen() {
-  try { if (sessionStorage.getItem("opely-counted")) return; sessionStorage.setItem("opely-counted", "1"); } catch (error) { /* counted anyway */ }
   let device;
   try {
+    const last = Number(localStorage.getItem("opely-counted") || 0);
+    if (Date.now() - last < 15000) return;
+    localStorage.setItem("opely-counted", String(Date.now()));
     device = localStorage.getItem(DEVICE_KEY);
     if (!device) {
       device = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
@@ -1096,32 +1112,24 @@ async function countOpen() {
   } catch (error) { return; } // storage blocked: not counted
   const address = await usageHelper();
   if (!address) return;
-  const body = JSON.stringify({ device: device });
-  // sendBeacon: plain text, sent even if Opely is closed right away
-  if (!(navigator.sendBeacon && navigator.sendBeacon(address + "/open", body))) {
-    fetch(address + "/open", { method: "POST", body: body, keepalive: true }).catch(() => { /* offline: not counted */ });
-  }
+  countedNow = true;
+  try {
+    // Plain text: no permission round-trip, so it costs the phone almost nothing
+    const response = await fetch(address + "/open", { method: "POST", body: JSON.stringify({ device: device }), keepalive: true });
+    const answer = await response.json();
+    keepUsage(answer && answer.stats);
+  } catch (error) { /* offline: not counted, the saved numbers stay */ }
 }
-function savedUsage() {
-  try { return JSON.parse(localStorage.getItem(USAGE_KEY) || "null"); } catch (error) { return null; }
-}
-let usageAsked = false;
+// Coming back to the home page later: the newest numbers (asked at most once a minute)
 async function refreshUsage() {
-  if (usageAsked) return;
-  usageAsked = true;
+  if (countedNow || performance.now() < 5000) return; // just opened: the visit's own answer brings them
   const saved = savedUsage();
-  if (saved && Date.now() - saved.at < 10 * 60 * 1000) return;
-  await new Promise(done => setTimeout(done, 2500)); // after this visit has been counted
+  if (saved && Date.now() - saved.at < 60 * 1000) return;
   const address = await usageHelper();
   if (!address) return;
   try {
     const response = await fetch(address + "/stats", { cache: "no-store" });
-    if (!response.ok) return;
-    const stats = await response.json();
-    if (!stats || !stats.total || !Array.isArray(stats.days)) return;
-    const changed = !saved || JSON.stringify(saved.stats) !== JSON.stringify(stats);
-    try { localStorage.setItem(USAGE_KEY, JSON.stringify({ at: Date.now(), stats: stats })); } catch (error) { /* shown once */ }
-    if (changed && (!shownName || shownName === "home")) route(true);
+    if (response.ok) keepUsage(await response.json());
   } catch (error) { /* offline: the saved numbers stay */ }
 }
 function usageCard() {
@@ -1130,14 +1138,13 @@ function usageCard() {
   if (!stats || !stats.total || !stats.total.opens) return "";
   const whole = n => Number(n || 0).toLocaleString("en-US");
   const short = n => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n || 0);
-  const count = (n, word) => t(n === 1 ? "{n} " + word : word === "person" ? "{n} people" : "{n} " + word + "s", { n: whole(n) });
+  const count = (n, word) => t(n === 1 ? "{n} " + word : "{n} " + word + "s", { n: whole(n) });
   const bars = stats.days.map(day => ({
     name: new Date(day.day + "T12:00").toLocaleDateString(locale, { weekday: "narrow" }),
-    words: niceDate(day.day) + ": " + count(day.opens, "visit") + SEP + count(day.people, "person"),
+    words: niceDate(day.day) + ": " + count(day.opens, "visit"),
     n: day.opens, shown: short(day.opens), color: "teal"
   }));
-  return numbersCard(stats.total.opens,
-    count(stats.total.people, "person") + SEP + t("{n} today", { n: whole(stats.today ? stats.today.people : 0) }),
+  return numbersCard(stats.total.opens, "",
     "Visits, last 7 days", bars, "", { kicker: "Statistics", one: "visit", many: "visits", totalShown: whole(stats.total.opens), className: "usage-card" });
 }
 
@@ -3042,7 +3049,7 @@ if (!location.hash && openingPage() === "mystage" && myStage()) {
 openSavedDepartment();
 route();
 refresh();
-setTimeout(countOpen, 1200); // counted once each time Opely is opened (after the page is on screen)
+setTimeout(countOpen, 600); // counted once each time Opely is opened (just after the page is on screen)
 </script>
 </body>
 </html>
