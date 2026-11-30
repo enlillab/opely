@@ -852,6 +852,7 @@ function showDepartments() {
     <h1 class="home-title">${t("Departments")}</h1>
     ${usageCard()}
     ${sections}`;
+  playUsage();
   nextStepDock();
   refreshUsage();
 }
@@ -1085,24 +1086,27 @@ function usageHelper() {
   return helperAddress;
 }
 // The numbers just fetched: kept on the phone (shown offline too), and the home page drawn again
-function keepUsage(stats) {
+function keepUsage(stats, sure) {
   if (!stats || !stats.total || !Array.isArray(stats.days)) return;
   const saved = savedUsage();
-  if (saved && saved.stats && saved.stats.total && saved.stats.total.opens > stats.total.opens) return; // an older answer: totals only go up
+  // An older answer is ignored (totals only go up), unless it is the helper's answer to this very visit
+  if (!sure && saved && saved.stats && saved.stats.total && saved.stats.total.opens > stats.total.opens) return;
   try { localStorage.setItem(USAGE_KEY, JSON.stringify({ at: Date.now(), stats: stats })); } catch (error) { /* shown once */ }
-  if ((!saved || JSON.stringify(saved.stats) !== JSON.stringify(stats)) && (!shownName || shownName === "home")) route(true);
+  if (saved && JSON.stringify(saved.stats) === JSON.stringify(stats)) return;
+  if (shownName && shownName !== "home") return;
+  if (!playUsage(stats)) route(true); // no card yet: the page is drawn again, with it
 }
 function savedUsage() {
   try { return JSON.parse(localStorage.getItem(USAGE_KEY) || "null"); } catch (error) { return null; }
 }
 // Each time Opely is opened: counted once, and the helper answers with the new numbers (this visit included).
 // A reload within 15 seconds (changing the language, say) is not counted again.
-let countedNow = false;
+let countedNow = false, notCounting = false;
 async function countOpen() {
   let device;
   try {
     const last = Number(localStorage.getItem("opely-counted") || 0);
-    if (Date.now() - last < 15000) return;
+    if (Date.now() - last < 15000) { notCounting = true; refreshUsage(); return; } // just counted: only the numbers
     localStorage.setItem("opely-counted", String(Date.now()));
     device = localStorage.getItem(DEVICE_KEY);
     if (!device) {
@@ -1113,16 +1117,31 @@ async function countOpen() {
   const address = await usageHelper();
   if (!address) return;
   countedNow = true;
+  // At once on screen: one more visit (the helper's own answer, a moment later, has the exact numbers)
+  const saved = savedUsage();
+  if (saved && saved.stats && saved.stats.total && navigator.onLine !== false) {
+    const stats = JSON.parse(JSON.stringify(saved.stats));
+    stats.total.opens += 1;
+    const last = stats.days[stats.days.length - 1];
+    if (last && last.day === todayText()) last.opens += 1;
+    keepUsage(stats);
+  }
   try {
     // Plain text: no permission round-trip, so it costs the phone almost nothing
     const response = await fetch(address + "/open", { method: "POST", body: JSON.stringify({ device: device }), keepalive: true });
     const answer = await response.json();
-    keepUsage(answer && answer.stats);
+    keepUsage(answer && answer.stats, true);
   } catch (error) { /* offline: not counted, the saved numbers stay */ }
 }
+// Phones often keep Opely paused in memory: coming back to it after 5 minutes or more is a visit too
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt >= 5 * 60 * 1000) countOpen();
+});
 // Coming back to the home page later: the newest numbers (asked at most once a minute)
 async function refreshUsage() {
-  if (countedNow || performance.now() < 5000) return; // just opened: the visit's own answer brings them
+  if (countedNow || (!notCounting && performance.now() < 5000)) return; // just opened: the visit's own answer brings them
   const saved = savedUsage();
   if (saved && Date.now() - saved.at < 60 * 1000) return;
   const address = await usageHelper();
@@ -1132,20 +1151,91 @@ async function refreshUsage() {
     if (response.ok) keepUsage(await response.json());
   } catch (error) { /* offline: the saved numbers stay */ }
 }
+// The Statistics card on the home page: the visits, big, and the last 7 days, small
+let shownVisits = null; // the number on screen now: a new one rolls in from it
+const visitText = n => Number(n || 0).toLocaleString("en-US");
+function usageWeek(stats) {
+  const most = Math.max(1, ...stats.days.map(day => day.opens));
+  const last = stats.days.length - 1;
+  const words = stats.days.map(day => niceDate(day.day) + ": " + t(day.opens === 1 ? "{n} visit" : "{n} visits", { n: visitText(day.opens) }));
+  return {
+    label: t("Last 7 days") + ": " + words.join(SEP),
+    bars: stats.days.map((day, i) => `<span class="usage-bar${i === last ? " today" : ""}" title="${esc(words[i])}">
+        <span class="usage-track"><i style="height:${day.opens ? Math.max(8, Math.round(day.opens / most * 100)) : 0}%"></i></span>
+        <span class="usage-day">${esc(new Date(day.day + "T12:00").toLocaleDateString(locale, { weekday: "narrow" }))}</span></span>`).join("")
+  };
+}
 function usageCard() {
   const saved = savedUsage();
   const stats = saved && saved.stats;
-  if (!stats || !stats.total || !stats.total.opens) return "";
-  const whole = n => Number(n || 0).toLocaleString("en-US");
-  const short = n => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n || 0);
-  const count = (n, word) => t(n === 1 ? "{n} " + word : "{n} " + word + "s", { n: whole(n) });
-  const bars = stats.days.map(day => ({
-    name: new Date(day.day + "T12:00").toLocaleDateString(locale, { weekday: "narrow" }),
-    words: niceDate(day.day) + ": " + count(day.opens, "visit"),
-    n: day.opens, shown: short(day.opens), color: "teal"
-  }));
-  return numbersCard(stats.total.opens, "",
-    "Visits, last 7 days", bars, "", { kicker: "Statistics", one: "visit", many: "visits", totalShown: whole(stats.total.opens), className: "usage-card" });
+  if (!stats || !stats.total || !stats.total.opens || !Array.isArray(stats.days)) return "";
+  const total = stats.total.opens;
+  const start = shownVisits === null ? total : shownVisits; // drawn with the old number, then rolled to the new one
+  const week = usageWeek(stats);
+  return `<section class="stats-card usage-card" aria-label="${t("Statistics")}">
+    <div class="usage-main">
+      <span class="kicker">${t("Statistics")}</span>
+      <b class="usage-number" data-n="${start}" data-to="${total}" aria-label="${visitText(total)}">${visitText(start)}</b>
+      <span class="usage-unit">${t(total === 1 ? "visit" : "visits")}</span>
+    </div>
+    <div class="usage-week" role="img" aria-label="${esc(week.label)}">
+      <span class="usage-week-label">${t("Last 7 days")}</span>
+      <span class="usage-bars">${week.bars}</span>
+    </div>
+  </section>`;
+}
+// The number changes like on iPhone: only the digits that change roll, up and out, with a soft blur
+function rollNumber(el, from, to) {
+  const before = visitText(from), after = visitText(to);
+  el.dataset.n = to;
+  el.setAttribute("aria-label", after);
+  el.innerHTML = after.split("").map(ch => `<span class="usage-ch"><span>${ch}</span></span>`).join("");
+  if (from === to || !el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const up = to > from;
+  const timing = delay => ({ duration: 560, delay: delay, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
+  let order = 0;
+  [...el.children].forEach((box, i) => {
+    const fromEnd = after.length - 1 - i;
+    const old = before[before.length - 1 - fromEnd];
+    const now = box.firstElementChild;
+    if (old === now.textContent) return;
+    const delay = 40 * order++;
+    now.animate([{ transform: `translateY(${up ? 60 : -60}%)`, opacity: 0, filter: "blur(4px)" },
+      { transform: "none", opacity: 1, filter: "blur(0)" }], Object.assign(timing(delay), { fill: "backwards" }));
+    if (old) {
+      const ghost = document.createElement("span");
+      ghost.className = "usage-ghost"; ghost.textContent = old; ghost.setAttribute("aria-hidden", "true");
+      box.append(ghost);
+      ghost.animate([{ transform: "none", opacity: 1, filter: "blur(0)" },
+        { transform: `translateY(${up ? -60 : 60}%)`, opacity: 0, filter: "blur(4px)" }], Object.assign(timing(delay), { fill: "forwards" }))
+        .finished.then(() => ghost.remove(), () => ghost.remove());
+    }
+  });
+}
+// After the home page is drawn, or when new numbers arrive: the number rolls, the bars grow
+function playUsage(stats) {
+  const card = app.querySelector(".usage-card");
+  if (!card) return false;
+  const number = card.querySelector(".usage-number");
+  const to = stats ? stats.total.opens : Number(number.dataset.to);
+  const from = Number(number.dataset.n);
+  if (stats) {
+    const week = usageWeek(stats);
+    const old = [...card.querySelectorAll(".usage-bar i")].map(bar => bar.style.height);
+    card.querySelector(".usage-bars").innerHTML = week.bars;
+    card.querySelector(".usage-week").setAttribute("aria-label", week.label);
+    card.querySelector(".usage-unit").textContent = t(to === 1 ? "visit" : "visits");
+    const bars = [...card.querySelectorAll(".usage-bar i")];
+    bars.forEach((bar, i) => { // from their old height to the new one
+      const target = bar.style.height;
+      if (old[i] === undefined || old[i] === target) return;
+      bar.style.height = old[i];
+      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.height = target; }));
+    });
+  }
+  if (from !== to) requestAnimationFrame(() => rollNumber(number, from, to));
+  shownVisits = to;
+  return true;
 }
 
 // The home page's numbers need every department's file: the ones not saved in this browser yet are

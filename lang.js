@@ -217,6 +217,7 @@ const TRANSLATIONS = {
     "{n} visit": "{n} زيارة",
     "{n} today": "اليوم: {n}",
     "Visits, last 7 days": "الزيارات في آخر ٧ أيام",
+    "Last 7 days": "آخر ٧ أيام",
     "{n} opened": "فُتح {n}",
     "Welcome to Opely": "أهلاً بك في Opely",
     "Pick your stage": "اختر مرحلتك",
