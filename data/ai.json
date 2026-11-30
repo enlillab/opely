@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T14:37:49.455Z",
+  "updated": "2026-11-30T14:39:34.434Z",
   "stages": [
     {
       "id": "stage1",
@@ -408,6 +408,19 @@
                 {
                   "label": "Data_Structures_80_scenarios.pdf",
                   "url": "files/ai/stage2/ai014-labs/mx3dh9ja-data-structures-80-scenarios.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmx3djl0i",
+              "title": "Queue",
+              "date": "2026-11-19",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "QUEUE 2.ipynb",
+                  "url": "files/ai/stage2/ai014-labs/mx3dji66-queue-2.ipynb"
                 }
               ]
             }
