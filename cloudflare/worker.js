@@ -28,6 +28,7 @@ const PAGE = 500;
 // ----- How much Opely is used -----
 const TIME_ZONE = "Asia/Baghdad"; // a new day starts at midnight here
 const MOST_A_DAY = 30;            // one phone counts at most 30 visits a day (a stuck page or a joker can't inflate it)
+const START_VISITS = 187;         // the all-time visits start from this number (added when they are shown)
 const KEEP_DAYS = 45;             // each phone's daily line is kept this long (the totals are kept for ever)
 const COUNTER_TABLES = [
   "CREATE TABLE IF NOT EXISTS opens (day TEXT NOT NULL, device TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, device))",
@@ -149,7 +150,7 @@ export default {
         const days = week.map(day => ({ day: day, opens: byDay[day] ? byDay[day].opens : 0, people: byDay[day] ? byDay[day].people : 0 }));
         const since = totals.since ? String(totals.since).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : null;
         const stats = {
-          total: { opens: totals.opens || 0, people: totals.people || 0 },
+          total: { opens: START_VISITS + (totals.opens || 0), people: totals.people || 0 },
           today: { opens: days[6].opens, people: days[6].people },
           days: days,
           since: since
