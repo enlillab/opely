@@ -1133,17 +1133,24 @@ async function countOpen() {
     keepUsage(answer && answer.stats, true);
   } catch (error) { /* offline: not counted, the saved numbers stay */ }
 }
+// Live: while the home page is on screen, the numbers are asked for every 30 seconds, and a new
+// visit anywhere rolls the number up. Nothing is asked while Opely is in the background or on other pages.
+setInterval(() => {
+  if (document.hidden || (shownName && shownName !== "home") || !app.querySelector(".usage-card")) return;
+  refreshUsage(true);
+}, 30 * 1000);
+
 // Phones often keep Opely paused in memory: coming back to it after 5 minutes or more is a visit too
 let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   if (hiddenAt && Date.now() - hiddenAt >= 5 * 60 * 1000) countOpen();
 });
-// Coming back to the home page later: the newest numbers (asked at most once a minute)
-async function refreshUsage() {
-  if (countedNow || (!notCounting && performance.now() < 5000)) return; // just opened: the visit's own answer brings them
+// Coming back to the home page later: the newest numbers (asked at most every 30 seconds)
+async function refreshUsage(live) {
+  if (!live && (countedNow || (!notCounting && performance.now() < 5000))) return; // just opened: the visit's own answer brings them
   const saved = savedUsage();
-  if (saved && Date.now() - saved.at < 60 * 1000) return;
+  if (saved && Date.now() - saved.at < 25 * 1000) return;
   const address = await usageHelper();
   if (!address) return;
   try {
