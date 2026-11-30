@@ -1,0 +1,506 @@
+{
+ "files/ai/stage2/ai013/mwjphcb20-nn-l1.pdf": {
+  "result": "has text",
+  "size": 714553
+ },
+ "files/ai/stage2/ai013/mwjphcb21-nn-l2.pdf": {
+  "result": "read",
+  "size": 3582962
+ },
+ "files/ai/stage2/ai013/mwjphcb22-nn-l3.pdf": {
+  "result": "has text",
+  "size": 161840
+ },
+ "files/ai/stage2/ai013/mwjphcb23-nn-l4.pdf": {
+  "result": "has text",
+  "size": 429449
+ },
+ "files/ai/stage2/ai013/mwjpq2cq-nn-l5.pdf": {
+  "result": "read",
+  "size": 267997
+ },
+ "files/ai/stage2/ai013/mx0gdiit-5.pdf": {
+  "result": "read",
+  "size": 13232497
+ },
+ "files/ai/stage2/ai014-labs/mx3dh9ja-data-structures-80-scenarios.pdf": {
+  "result": "has text",
+  "size": 149962
+ },
+ "files/ai/stage2/ai014/mwjq5ibu0-1.pdf": {
+  "result": "has text",
+  "size": 1048671
+ },
+ "files/ai/stage2/ai014/mwjq5ibu1-2.pdf": {
+  "result": "has text",
+  "size": 727714
+ },
+ "files/ai/stage2/ai014/mwjq5ibu2-3.pdf": {
+  "result": "has text",
+  "size": 1124159
+ },
+ "files/ai/stage2/ai014/mwjq5ibu3-4.pdf": {
+  "result": "has text",
+  "size": 698060
+ },
+ "files/ai/stage2/ai014/mwjq5ibu4-5.pdf": {
+  "result": "has text",
+  "size": 392980
+ },
+ "files/ai/stage2/ai014/mwjq5ibu5-6.pdf": {
+  "result": "has text",
+  "size": 715998
+ },
+ "files/ai/stage2/ai014/mwjqin2u-datastructures.pdf": {
+  "result": "read",
+  "size": 3503657
+ },
+ "files/ai/stage2/ai014/mwszkjkc-7.pdf": {
+  "result": "read",
+  "size": 580693
+ },
+ "files/ai/stage2/ai016-labs/mwszc59q-lab-work-3.pdf": {
+  "result": "has text",
+  "size": 293921
+ },
+ "files/ai/stage2/ai016-labs/mx3dmk7i-lab-work-4.pdf": {
+  "result": "has text",
+  "size": 1019732
+ },
+ "files/ai/stage2/ai016/mwml7y2q0-lec-1.pdf": {
+  "result": "has text",
+  "size": 2019606
+ },
+ "files/ai/stage2/ai016/mwml7y2q1-lec-2.pdf": {
+  "result": "has text",
+  "size": 300782
+ },
+ "files/ai/stage2/ai016/mwmlj1im0-lab-work-2.pdf": {
+  "result": "has text",
+  "size": 402449
+ },
+ "files/ai/stage2/ai016/mwmlj1im1-lab-work.pdf": {
+  "result": "has text",
+  "size": 276475
+ },
+ "files/ai/stage2/ai017/mwmm4ugn0-ml-lecture0-linear-algebra.pdf": {
+  "result": "has text",
+  "size": 193602
+ },
+ "files/ai/stage2/ai017/mwmm4ugn1-ml-lecture1-introduction.pdf": {
+  "result": "has text",
+  "size": 138751
+ },
+ "files/ai/stage2/ai017/mwmm4ugn2-ml-lecture2-loading-and-scaling-data.pdf": {
+  "result": "has text",
+  "size": 237948
+ },
+ "files/ai/stage2/ai017/mwmm4ugn3-ml-lecture3-evaluating-algorithms.pdf": {
+  "result": "has text",
+  "size": 251381
+ },
+ "files/ai/stage2/ai017/mwmm4ugn4-ml-lecture4-linear-regression.pdf": {
+  "result": "has text",
+  "size": 331419
+ },
+ "files/ai/stage2/ai15/mwm21t5s0-lecture-1.pdf": {
+  "result": "read",
+  "size": 1036561
+ },
+ "files/ai/stage2/ai15/mwm21t5s1-lecture-2.pdf": {
+  "result": "read",
+  "size": 2675170
+ },
+ "files/ai/stage2/ai15/mwm21t5s2-lecture-3.pdf": {
+  "result": "read",
+  "size": 891367
+ },
+ "files/ai/stage2/ai15/mwm21t5s3-lecture-4.pdf": {
+  "result": "read",
+  "size": 4744736
+ },
+ "files/ai/stage2/ai15/mwm21t5s4-lecture-5.pdf": {
+  "result": "read",
+  "size": 9764871
+ },
+ "files/ai/stage2/ai15/mwm21t5s5-lecture-6.pdf": {
+  "result": "read",
+  "size": 10621798
+ },
+ "files/ai/stage2/ai15/mwmktx0p0-01-introduction.pdf": {
+  "result": "has text",
+  "size": 9961
+ },
+ "files/ai/stage2/ai15/mwmktx0p1-02-methods-and-attributes.pdf": {
+  "result": "has text",
+  "size": 67797
+ },
+ "files/ai/stage2/ai15/mwmktx0p2-03-constructors.pdf": {
+  "result": "has text",
+  "size": 22042
+ },
+ "files/cs/stage2/fg11/mwmc9rmz-lecture-1.pdf": {
+  "result": "has text",
+  "size": 632677
+ },
+ "files/cs/stage2/fg11/mwmcc235-lecture-2.pdf": {
+  "result": "has text",
+  "size": 775564
+ },
+ "files/cs/stage2/fg11/mwmccthf-lecture-3.pdf": {
+  "result": "has text",
+  "size": 1740105
+ },
+ "files/cs/stage2/fg11/mwmcdja1-lecture-4.pdf": {
+  "result": "has text",
+  "size": 1310051
+ },
+ "files/cs/stage2/fg11/mwv0l9y7-leature-5-new.pdf": {
+  "result": "has text",
+  "size": 1416101
+ },
+ "files/cs/stage2/fg11/mwv0nvm0-lect7-new.pdf": {
+  "result": "has text",
+  "size": 797268
+ },
+ "files/cs/stage2/fg11/mwv0pdk6-lecture-6-constructor.pdf": {
+  "result": "has text",
+  "size": 735264
+ },
+ "files/cs/stage2/fg11/mwv0v72h-lect-8-new.pdf": {
+  "result": "has text",
+  "size": 328935
+ },
+ "files/cs/stage2/fg11/mwv0whcj-lecture-10.pdf": {
+  "result": "has text",
+  "size": 595138
+ },
+ "files/cs/stage2/fg11/mwv0xdh2-lecture11-1.pdf": {
+  "result": "has text",
+  "size": 706404
+ },
+ "files/cs/stage2/fg22-labs/mwovvzyc-lec1-array.pdf": {
+  "result": "read",
+  "size": 170401
+ },
+ "files/cs/stage2/fg22-labs/mwovxj9h-lab.lec.stack.pdf": {
+  "result": "has text",
+  "size": 317095
+ },
+ "files/cs/stage2/fg22-labs/mwovzbo4-queueprogram..pdf": {
+  "result": "has text",
+  "size": 273145
+ },
+ "files/cs/stage2/fg22-labs/mwow0iah-6-delnodeatmidoflinkedlist.pdf": {
+  "result": "has text",
+  "size": 527957
+ },
+ "files/cs/stage2/fg22-labs/mwow0kk1-3-addnodeatmidoflinkedlist.pdf": {
+  "result": "has text",
+  "size": 645339
+ },
+ "files/cs/stage2/fg22-labs/mwow0n2f-4-delfirstnodeoflinkedlist.pdf": {
+  "result": "has text",
+  "size": 810803
+ },
+ "files/cs/stage2/fg22-labs/mwow0q8g-5-dellastnodeoflinkedlist1.pdf": {
+  "result": "has text",
+  "size": 813067
+ },
+ "files/cs/stage2/fg22-labs/mwow0t5o-1-addnodeatstartoflinkedlist.pdf": {
+  "result": "has text",
+  "size": 813979
+ },
+ "files/cs/stage2/fg22-labs/mwow0w9y-2-addnodeatlastoflinkedlist.pdf": {
+  "result": "has text",
+  "size": 812897
+ },
+ "files/cs/stage2/fg22/mwoviy0c-lec1-datastructure.pdf": {
+  "result": "has text",
+  "size": 467550
+ },
+ "files/cs/stage2/fg22/mwovkwo2-lec2-complexity-analysis.pdf": {
+  "result": "has text",
+  "size": 633587
+ },
+ "files/cs/stage2/fg22/mwovltpv-lec3-array-pointer.pptx.pdf": {
+  "result": "has text",
+  "size": 2218974
+ },
+ "files/cs/stage2/fg22/mwovpygg-lec6-circular-queue.pptx.pdf": {
+  "result": "has text",
+  "size": 1003545
+ },
+ "files/cs/stage2/fg22/mwovrl2l-lec8-linkedlist.pptx.pdf": {
+  "result": "has text",
+  "size": 2432456
+ },
+ "files/cs/stage2/fg22/mwq0qqs3-lec4-expression-parsing-final.pdf": {
+  "result": "has text",
+  "size": 432181
+ },
+ "files/cs/stage2/fg22/mwq0roij-lec5-queue-lecture.pdf": {
+  "result": "has text",
+  "size": 753812
+ },
+ "files/cs/stage2/fg33-labs/mwq0g604-امثلة-2.pdf": {
+  "result": "has text",
+  "size": 57851
+ },
+ "files/cs/stage2/fg33-labs/mwq0g849-sum.pdf": {
+  "result": "has text",
+  "size": 15772
+ },
+ "files/cs/stage2/fg33-labs/mwq0g9g1-امثلة-1-1.pdf": {
+  "result": "has text",
+  "size": 24139
+ },
+ "files/cs/stage2/fg33-labs/mwq0khzq-ملخص-العملي-الجزء-الثاني.pdf": {
+  "result": "read",
+  "size": 44852
+ },
+ "files/cs/stage2/fg33-labs/mwq0pd4h-exists-example.pdf": {
+  "result": "has text",
+  "size": 20443
+ },
+ "files/cs/stage2/fg33/mwowi8qu-lec-1.pdf": {
+  "result": "has text",
+  "size": 652794
+ },
+ "files/cs/stage2/fg33/mwq01q5f-new-microsoft-powerpoint-presentation.pdf": {
+  "result": "read",
+  "size": 1889325
+ },
+ "files/cs/stage2/fg33/mwq03qzb-lec-2-new.pdf": {
+  "result": "has text",
+  "size": 865293
+ },
+ "files/cs/stage2/fg33/mwq06ndc-lec4.pdf": {
+  "result": "has text",
+  "size": 314811
+ },
+ "files/cs/stage2/fg44/mwq0vx7j-lecture-1.pdf": {
+  "result": "read",
+  "size": 620241
+ },
+ "files/cs/stage2/fg44/mwq13opy-lecture-2-1.pdf": {
+  "result": "read",
+  "size": 398312
+ },
+ "files/cs/stage2/fg44/mwq154x0-lecture-3-1.pdf": {
+  "result": "read",
+  "size": 591798
+ },
+ "files/cs/stage2/fg44/mwq160g9-lecture-5.pdf": {
+  "result": "has text",
+  "size": 810158
+ },
+ "files/cs/stage2/fg44/mwq1731x-lecture-4-1.pdf": {
+  "result": "has text",
+  "size": 404929
+ },
+ "files/cs/stage2/fg44/mwq17lfc-lecture-6.pdf": {
+  "result": "has text",
+  "size": 403170
+ },
+ "files/cs/stage2/fg44/mwq18fpz-lecture-7.pdf": {
+  "result": "read",
+  "size": 939605
+ },
+ "files/cs/stage2/fg44/mwq19qyg-lecture-8.pdf": {
+  "result": "read",
+  "size": 1089734
+ },
+ "files/cs/stage2/fg44/mwq1akjl-lecture-9.pdf": {
+  "result": "read",
+  "size": 3467234
+ },
+ "files/cs/stage2/fg55/mwq2637l-منهاج-16-10-23-compressed.pdf": {
+  "result": "read",
+  "size": 7542050
+ },
+ "files/cs/stage2/fg66/mwq2kam0-networks-protocols-ppp.pdf": {
+  "result": "has text",
+  "size": 1394714
+ },
+ "files/cs/stage2/fg66/mwq2lgp3-osi-layer-251213-134827.pdf": {
+  "result": "has text",
+  "size": 1577820
+ },
+ "files/cs/stage2/fg66/mwq2p5ak-networks-protocols-mac.pdf": {
+  "result": "has text",
+  "size": 1004110
+ },
+ "files/cs/stage2/fg66/mwq2qfjr-networks-protocols-ip.pdf": {
+  "result": "has text",
+  "size": 1441749
+ },
+ "files/cs/stage2/fg66/mwq2rv8p-networks-protocols-arp.pdf": {
+  "result": "read",
+  "size": 1895582
+ },
+ "files/cs/stage2/fg66/mwq2tn8v-networks-protocols-http.pdf": {
+  "result": "has text",
+  "size": 2116077
+ },
+ "files/cs/stage3/01/mwjf1rlc0-lecture-2-7.pdf": {
+  "result": "has text",
+  "size": 709529
+ },
+ "files/cs/stage3/01/mwjf1rlc1-lecture-3.pdf": {
+  "result": "has text",
+  "size": 4981955
+ },
+ "files/cs/stage3/01/mwjf1rlc2-lecture-4.pdf": {
+  "result": "has text",
+  "size": 750761
+ },
+ "files/cs/stage3/01/mwjf1rlc3-lecture-5-4.pdf": {
+  "result": "has text",
+  "size": 417659
+ },
+ "files/cs/stage3/01/mwjf1rlc4-lecture-6-3.pdf": {
+  "result": "has text",
+  "size": 4395199
+ },
+ "files/cs/stage3/01/mwjf1rlc5-ui-design-system.pdf": {
+  "result": "read",
+  "size": 985461
+ },
+ "files/cs/stage3/01/mwqhmmuy-lecture-7.pdf": {
+  "result": "has text",
+  "size": 625078
+ },
+ "files/cs/stage3/02/mwkz4x430-المحاضرة-الاولى-علم-البيانات.pdf": {
+  "result": "read",
+  "size": 1449967
+ },
+ "files/cs/stage3/02/mwkz4x431-المحاضره-الثالثه-علم-البيانات.pdf": {
+  "result": "has text",
+  "size": 1841913
+ },
+ "files/cs/stage3/02/mwkz4x432-المحاضره-الثانيه-علم-البيانات.pdf": {
+  "result": "read",
+  "size": 1275758
+ },
+ "files/cs/stage3/02/mwkz6teq0-first-lecture-numpy.pdf": {
+  "result": "has text",
+  "size": 475478
+ },
+ "files/cs/stage3/02/mwkz6teq1-panda-1.pdf": {
+  "result": "has text",
+  "size": 633833
+ },
+ "files/cs/stage3/02/mwkz6teq2-pandas-2.pdf": {
+  "result": "has text",
+  "size": 362608
+ },
+ "files/cs/stage3/02/mwqmhj08-المحاضره-الرابعة-علم-البيانات.pdf": {
+  "result": "has text",
+  "size": 1829503
+ },
+ "files/cs/stage3/02/mx3bbjvv-المحاضره-الخامسة.pdf": {
+  "result": "has text",
+  "size": 1410305
+ },
+ "files/cs/stage3/03/mwkzandi0-lecture-no.1-software-engineering-2026-2027.pdf": {
+  "result": "read",
+  "size": 2954701
+ },
+ "files/cs/stage3/03/mwkzandi1-lecture-no.2-software-engineering-2026-2027.pdf": {
+  "result": "read",
+  "size": 4651465
+ },
+ "files/cs/stage3/03/mwkzandi2-lecture-no.3-software-engineering-2025-2026.pdf": {
+  "result": "read",
+  "size": 4334042
+ },
+ "files/cs/stage3/03/mwkzandi3-lecture-no.4-software-engineering-2026-2027.pdf": {
+  "result": "has text",
+  "size": 2675314
+ },
+ "files/cs/stage3/03/mwkzandi4-lecture-no.5-software-engineering-2026-2027.pdf": {
+  "result": "read",
+  "size": 3167033
+ },
+ "files/cs/stage3/03/mwkzandi5-lecture-no.6-software-engineering-2026-2027.pdf": {
+  "result": "read",
+  "size": 4599056
+ },
+ "files/cs/stage3/03/mwkzh7dn0-lab-no.1-software-engineering-2026-2027.pdf": {
+  "result": "read",
+  "size": 1610903
+ },
+ "files/cs/stage3/03/mwkzh7dn1-lab-no.2-software-engineering-2026-2027.pdf": {
+  "result": "read",
+  "size": 1227956
+ },
+ "files/cs/stage3/03/mwkzh7dn2-lab-no.3-software-engineering-2026-2027.pdf": {
+  "result": "read",
+  "size": 1507809
+ },
+ "files/cs/stage3/03/mx0hfx1q-lab-no.4-software-engineering-2026-2027.pptx.pdf": {
+  "result": "read",
+  "size": 1925339
+ },
+ "files/cs/stage3/04/mwkzl5n60-os-lec5.pdf": {
+  "result": "read",
+  "size": 2225708
+ },
+ "files/cs/stage3/04/mwkzl5n61-os-lec1.pdf": {
+  "result": "read",
+  "size": 3223692
+ },
+ "files/cs/stage3/04/mwkzl5n62-os-lec2.pdf": {
+  "result": "has text",
+  "size": 2551698
+ },
+ "files/cs/stage3/04/mwkzl5n63-os-lec3.pdf": {
+  "result": "read",
+  "size": 3206872
+ },
+ "files/cs/stage3/04/mwkzl5n64-os-lec4.pdf": {
+  "result": "read",
+  "size": 1834348
+ },
+ "files/cs/stage3/04/mx3b9vf6-os-lec6.pdf": {
+  "result": "read",
+  "size": 1412968
+ },
+ "files/cs/stage3/05/mwkzv24d0-part-i-introduction-to-networking-2.pdf": {
+  "result": "has text",
+  "size": 702404
+ },
+ "files/cs/stage3/05/mwkzv24d1-part-ii-implementing-ethernet-lans-261010-144055.pdf": {
+  "result": "has text",
+  "size": 481607
+ },
+ "files/cs/stage3/05/mwkzv24d2-part-iii-implementing-vlans-and-stp.pdf": {
+  "result": "has text",
+  "size": 875234
+ },
+ "files/cs/stage3/05/mwkzv24d3-part-iv-ipv4-addressing.pdf": {
+  "result": "has text",
+  "size": 720019
+ },
+ "files/cs/stage3/05/mwkzw3do0-hands-on-labs-parts-i-to-iv-261013-121644.pdf": {
+  "result": "has text",
+  "size": 1026699
+ },
+ "files/cs/stage3/06/mwqhtho20-التحقق-من-صحة-المدخلات-input-validation.pdf": {
+  "result": "has text",
+  "size": 592303
+ },
+ "files/cs/stage3/06/mwqhtho21-http-cach-and-ftp.pdf": {
+  "result": "has text",
+  "size": 379549
+ },
+ "files/cs/stage3/06/mwqhtho22-lecture-one.pdf": {
+  "result": "has text",
+  "size": 240006
+ },
+ "files/cs/stage3/06/mwqhtho23-osi-lec5.pdf": {
+  "result": "read",
+  "size": 797513
+ }
+}
