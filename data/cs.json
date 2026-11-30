@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T14:05:28.011Z",
+  "updated": "2026-11-30T13:36:05.980Z",
   "stages": [
     {
       "id": "stage1",
@@ -1164,6 +1164,19 @@
                 {
                   "label": "OS_Lec5.pdf",
                   "url": "files/cs/stage3/04/mwkzl5n60-os-lec5.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmx3b9ye4",
+              "title": "lec 6",
+              "date": "2026-11-30",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "OS_Lec6.pdf",
+                  "url": "files/cs/stage3/04/mx3b9vf6-os-lec6.pdf"
                 }
               ]
             }
