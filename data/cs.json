@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T14:17:48.045Z",
+  "updated": "2026-11-30T20:25:31.161Z",
   "stages": [
     {
       "id": "stage1",
@@ -968,6 +968,19 @@
                 {
                   "label": "pandas 2.pdf",
                   "url": "files/cs/stage3/02/mwkz6teq2-pandas-2.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmx3pwh09",
+              "title": "pandas 3",
+              "date": "2026-11-30",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "panda 3.pdf",
+                  "url": "files/cs/stage3/02-labs/mx3pweot-panda-3.pdf"
                 }
               ]
             }
