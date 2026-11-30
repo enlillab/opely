@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T14:39:41.090Z",
+  "updated": "2026-11-30T14:42:01.460Z",
   "stages": [
     {
       "id": "stage1",
@@ -1011,6 +1011,19 @@
                 {
                   "label": "LAB WORK 3.pdf",
                   "url": "files/ai/stage2/ai016-labs/mwszc59q-lab-work-3.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmx3dmqgk",
+              "title": "Lab 4 ( Logical instructions )",
+              "date": "2026-11-30",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "LAB WORK 4.pdf",
+                  "url": "files/ai/stage2/ai016-labs/mx3dmk7i-lab-work-4.pdf"
                 }
               ]
             }
