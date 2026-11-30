@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T13:36:05.980Z",
+  "updated": "2026-11-30T13:37:23.937Z",
   "stages": [
     {
       "id": "stage1",
@@ -913,6 +913,19 @@
                 {
                   "label": "المحاضره الرابعة علم البيانات.pdf",
                   "url": "files/cs/stage3/02/mwqmhj08-المحاضره-الرابعة-علم-البيانات.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmx3bbmjl",
+              "title": "lec 5",
+              "date": "2026-11-30",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "المحاضره الخامسة.pdf",
+                  "url": "files/cs/stage3/02/mx3bbjvv-المحاضره-الخامسة.pdf"
                 }
               ]
             }
