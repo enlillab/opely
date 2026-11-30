@@ -1,5 +1,6 @@
 # OPELY — work GitHub does for the site, for free:
 #  1. After an upload: Word, PowerPoint and similar files become PDFs, so they open inside Opely.
+#     Scanned PDFs get their text read (OCR, English and Arabic), so students can select and copy it.
 #  2. Every night: announcements whose "remove after" time has passed are deleted.
 #  3. After a save: students who turned notifications on are told about new lectures, labs and
 #     announcements (only once notifications are set up: see cloudflare/SETUP.md).
@@ -30,7 +31,7 @@ concurrency:
 jobs:
   tasks:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -50,6 +51,28 @@ jobs:
         if: steps.check.outputs.convert == 'yes'
         run: python3 .github/opely/tasks.py convert
 
+      - name: Is there a new PDF to check for text?
+        id: ocrcheck
+        run: |
+          if python3 .github/opely/tasks.py needs-ocr-check; then echo "check=yes" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Check which PDFs are scanned (only when needed)
+        id: ocrplan
+        if: steps.ocrcheck.outputs.check == 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends poppler-utils
+          if python3 .github/opely/tasks.py ocr-plan; then echo "read=yes" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Install text recognition (only when a scanned PDF is waiting)
+        if: steps.ocrplan.outputs.read == 'yes'
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends ocrmypdf tesseract-ocr-eng tesseract-ocr-ara
+
+      - name: Read the text of scanned PDFs
+        if: steps.ocrplan.outputs.read == 'yes'
+        run: python3 .github/opely/tasks.py ocr
+
       - name: Delete ended announcements
         run: python3 .github/opely/tasks.py tidy
 
@@ -61,7 +84,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A data files
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
-          git commit -m "Convert files to PDF and tidy announcements"
+          git commit -m "Convert files to PDF, read scanned PDFs, tidy announcements"
           git pull --rebase --quiet && git push
           # Changes saved by this job don't publish the site by themselves, so ask for it
           gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Publishing will happen with the next change."
