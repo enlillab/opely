@@ -850,10 +850,11 @@ function showDepartments() {
 
   app.innerHTML = `
     <h1 class="home-title">${t("Departments")}</h1>
-    ${homeStatsCard()}
+    ${usageCard() || homeStatsCard()}
     ${sections}`;
   nextStepDock();
   fetchDepartmentsForHome();
+  refreshUsage();
 }
 
 // Today, as "2026-11-15"
@@ -1027,16 +1028,19 @@ function courseColor(stage, course) {
 
 // Numbers as a card (information, not a button): a big total, a line of other counts,
 // and a small bar chart. bars: [{ name, words, n }]
-function numbersCard(total, more, chartLabel, bars, tint) {
+function numbersCard(total, more, chartLabel, bars, tint, options) {
+  const o = options || {};
   const most = Math.max(1, ...bars.map(bar => bar.n));
   const columns = bars.map(bar => `<span class="stat-bar ${esc(bar.color || "")}" title="${esc(bar.words)}" aria-label="${esc(bar.words)}" role="img">
-      <span class="stat-value">${bar.n}</span>
+      <span class="stat-value">${bar.shown != null ? esc(bar.shown) : bar.n}</span>
       <span class="stat-fill" style="height:${bar.n ? Math.max(6, Math.round(bar.n / most * 100)) : 0}%"></span>
       <span class="stat-name">${esc(bar.name)}</span></span>`).join("");
-  return `<section class="stats-card${tint ? " tinted " + esc(tint) : ""}" aria-label="${t("Statistics")}">
+  const kicker = t(o.kicker || "Statistics");
+  const unit = t(total === 1 ? (o.one || "lecture") : (o.many || "lectures"));
+  return `<section class="stats-card${tint ? " tinted " + esc(tint) : ""}${o.className ? " " + o.className : ""}" aria-label="${kicker}">
     <div class="stats-head">
-      <span class="kicker">${t("Statistics")}</span>
-      <span class="stats-total"><b>${total}</b> ${t(total === 1 ? "lecture" : "lectures")}</span>
+      <span class="kicker">${kicker}</span>
+      <span class="stats-total"><b>${o.totalShown != null ? esc(o.totalShown) : total}</b> ${unit}</span>
       <span class="stats-more">${more}</span>
     </div>
     <div class="stats-chart">
@@ -1071,6 +1075,73 @@ function homeStatsCard() {
     plural(departments.length, "department") + SEP + plural(courses, "course") + (labs ? SEP + plural(labs, "lab") : ""),
     "Lectures by department", bars);
 }
+// ----- How much Opely is used: visits and people, counted by the notifications helper (cloudflare/worker.js) -----
+// Each phone makes a random number once and sends it when Opely opens: nothing personal, no names.
+// The numbers are shown to everyone on the home page, and asked for at most every 10 minutes.
+const DEVICE_KEY = "opely-device";
+const USAGE_KEY = "opely-usage";
+let helperAddress = null;
+function usageHelper() {
+  if (!helperAddress) helperAddress = notifySetup().then(setup => setup ? setup.worker.replace(/\/+$/, "") : null).catch(() => null);
+  return helperAddress;
+}
+async function countOpen() {
+  try { if (sessionStorage.getItem("opely-counted")) return; sessionStorage.setItem("opely-counted", "1"); } catch (error) { /* counted anyway */ }
+  let device;
+  try {
+    device = localStorage.getItem(DEVICE_KEY);
+    if (!device) {
+      device = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+      localStorage.setItem(DEVICE_KEY, device);
+    }
+  } catch (error) { return; } // storage blocked: not counted
+  const address = await usageHelper();
+  if (!address) return;
+  const body = JSON.stringify({ device: device });
+  // sendBeacon: plain text, sent even if Opely is closed right away
+  if (!(navigator.sendBeacon && navigator.sendBeacon(address + "/open", body))) {
+    fetch(address + "/open", { method: "POST", body: body, keepalive: true }).catch(() => { /* offline: not counted */ });
+  }
+}
+function savedUsage() {
+  try { return JSON.parse(localStorage.getItem(USAGE_KEY) || "null"); } catch (error) { return null; }
+}
+let usageAsked = false;
+async function refreshUsage() {
+  if (usageAsked) return;
+  usageAsked = true;
+  const saved = savedUsage();
+  if (saved && Date.now() - saved.at < 10 * 60 * 1000) return;
+  await new Promise(done => setTimeout(done, 2500)); // after this visit has been counted
+  const address = await usageHelper();
+  if (!address) return;
+  try {
+    const response = await fetch(address + "/stats", { cache: "no-store" });
+    if (!response.ok) return;
+    const stats = await response.json();
+    if (!stats || !stats.total || !Array.isArray(stats.days)) return;
+    const changed = !saved || JSON.stringify(saved.stats) !== JSON.stringify(stats);
+    try { localStorage.setItem(USAGE_KEY, JSON.stringify({ at: Date.now(), stats: stats })); } catch (error) { /* shown once */ }
+    if (changed && (!shownName || shownName === "home")) route(true);
+  } catch (error) { /* offline: the saved numbers stay */ }
+}
+function usageCard() {
+  const saved = savedUsage();
+  const stats = saved && saved.stats;
+  if (!stats || !stats.total || !stats.total.opens) return "";
+  const whole = n => Number(n || 0).toLocaleString("en-US");
+  const short = n => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n || 0);
+  const count = (n, word) => t(n === 1 ? "{n} " + word : word === "person" ? "{n} people" : "{n} " + word + "s", { n: whole(n) });
+  const bars = stats.days.map(day => ({
+    name: new Date(day.day + "T12:00").toLocaleDateString(locale, { weekday: "narrow" }),
+    words: niceDate(day.day) + ": " + count(day.opens, "visit") + SEP + count(day.people, "person"),
+    n: day.opens, shown: short(day.opens), color: "teal"
+  }));
+  return numbersCard(stats.total.opens,
+    count(stats.total.people, "person") + SEP + t("{n} today", { n: whole(stats.today ? stats.today.people : 0) }),
+    "Visits, last 7 days", bars, "", { kicker: "Statistics", one: "visit", many: "visits", totalShown: whole(stats.total.opens), className: "usage-card" });
+}
+
 // The home page's numbers need every department's file: the ones not saved in this browser yet are
 // fetched once, quietly, and the page is drawn again
 const fetchedForHome = new Set();
@@ -2972,6 +3043,7 @@ if (!location.hash && openingPage() === "mystage" && myStage()) {
 openSavedDepartment();
 route();
 refresh();
+setTimeout(countOpen, 1200); // counted once each time Opely is opened (after the page is on screen)
 </script>
 </body>
 </html>
