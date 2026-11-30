@@ -19,7 +19,7 @@
    It also counts how much Opely is used (shown to everyone on the home page):
      POST /open          { device }   Opely was opened on a phone (device: a random number made by that
                                       phone, nothing personal)
-     GET  /stats                      visits and people: all time, today, and each of the last 7 days
+     GET  /stats                      visits: all time, today, and each of the last 7 days (people are kept, not shown)
    ===================================================================== */
 const TABLE = `CREATE TABLE IF NOT EXISTS subs (
   endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, topics TEXT NOT NULL, updated TEXT NOT NULL)`;
@@ -46,6 +46,29 @@ async function readyCounter(env) {
 const dayOf = date => new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 const daysBack = n => dayOf(new Date(Date.now() - n * 86400000));
 let statsMemory = null; // the last answer to /stats, kept a minute so busy moments read the database less
+
+// Visits for everyone to see: all time, today, and each of the last 7 days.
+// (People, the different phones, stay in the database: they are not shown.)
+async function readStats(env) {
+  const week = Array.from({ length: 7 }, (_, i) => daysBack(6 - i));
+  const [dayRows, totalRows] = await env.DB.batch([
+    env.DB.prepare("SELECT day, opens, people FROM days WHERE day >= ?1").bind(week[0]),
+    env.DB.prepare("SELECT name, value FROM totals")
+  ]);
+  const byDay = Object.fromEntries((dayRows.results || []).map(row => [row.day, row]));
+  const totals = Object.fromEntries((totalRows.results || []).map(row => [row.name, row.value]));
+  const days = week.map(day => ({ day: day, opens: byDay[day] ? byDay[day].opens : 0, people: byDay[day] ? byDay[day].people : 0 }));
+  const since = totals.since ? String(totals.since).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : null;
+  // Only visits are shown to everyone; people (different phones) stay in the database, for us
+  const stats = {
+    total: { opens: START_VISITS + (totals.opens || 0) },
+    today: { opens: days[6].opens },
+    days: days.map(day => ({ day: day.day, opens: day.opens })),
+    since: since
+  };
+  statsMemory = { at: Date.now(), stats: stats };
+  return stats;
+}
 
 export default {
   async fetch(request, env) {
@@ -117,7 +140,7 @@ export default {
         const row = await env.DB.prepare(`INSERT INTO opens (day, device, n) VALUES (?1, ?2, 1)
           ON CONFLICT(day, device) DO UPDATE SET n = n + 1 RETURNING n`).bind(today, device).first();
         const n = row ? row.n : MOST_A_DAY + 1;
-        if (n > MOST_A_DAY) return reply({ ok: true });
+        if (n > MOST_A_DAY) return reply({ ok: true, stats: await readStats(env) });
         const first = n === 1; // this phone's first visit today
         const steps = [
           env.DB.prepare(`INSERT INTO days (day, opens, people) VALUES (?1, 1, ?2)
@@ -133,30 +156,14 @@ export default {
         if (first && Math.random() < 0.02) { // now and then: forget old daily lines
           await env.DB.prepare("DELETE FROM opens WHERE day < ?1").bind(daysBack(KEEP_DAYS)).run();
         }
-        return reply({ ok: true });
+        return reply({ ok: true, stats: await readStats(env) }); // the new numbers, this visit included
       }
 
       // The numbers, for everyone: all time, today, and each of the last 7 days
       if (path === "/stats" && request.method === "GET") {
-        if (statsMemory && Date.now() - statsMemory.at < 60000) return reply(statsMemory.stats);
+        if (statsMemory && Date.now() - statsMemory.at < 15000) return reply(statsMemory.stats);
         await readyCounter(env);
-        const week = Array.from({ length: 7 }, (_, i) => daysBack(6 - i));
-        const [dayRows, totalRows] = await env.DB.batch([
-          env.DB.prepare("SELECT day, opens, people FROM days WHERE day >= ?1").bind(week[0]),
-          env.DB.prepare("SELECT name, value FROM totals")
-        ]);
-        const byDay = Object.fromEntries((dayRows.results || []).map(row => [row.day, row]));
-        const totals = Object.fromEntries((totalRows.results || []).map(row => [row.name, row.value]));
-        const days = week.map(day => ({ day: day, opens: byDay[day] ? byDay[day].opens : 0, people: byDay[day] ? byDay[day].people : 0 }));
-        const since = totals.since ? String(totals.since).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : null;
-        const stats = {
-          total: { opens: START_VISITS + (totals.opens || 0), people: totals.people || 0 },
-          today: { opens: days[6].opens, people: days[6].people },
-          days: days,
-          since: since
-        };
-        statsMemory = { at: Date.now(), stats: stats };
-        return reply(stats);
+        return reply(await readStats(env));
       }
 
       if (path === "/forget" && request.method === "POST") {

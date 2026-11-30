@@ -67,7 +67,8 @@ and run it. Everyone who turned notifications on gets it.
 ## The visit counter
 
 The same helper counts how much Opely is used. The home page shows it to everyone:
-visits (all time), how many different phones (people), how many today, and the last 7 days.
+the number of visits (starting from 187), and visits on each of the last 7 days.
+How many different phones (people) is kept in the database too, but not shown.
 
 - Nothing personal is kept. Each phone makes a random number once and sends it when Opely opens.
 - One phone counts at most 30 visits a day, so a stuck page or a joker can't blow the numbers up.
