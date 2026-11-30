@@ -597,15 +597,15 @@ input[type="file"]:disabled::file-selector-button { opacity: 0.5; cursor: defaul
 .page canvas { display: block; width: 100%; height: auto; }
 .page { position: relative; }
 /* The page's text, invisible over the picture of it, so it can be selected (from PDF.js) */
-.textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; text-align: initial;
+.pages .textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; text-align: initial;
   -webkit-text-size-adjust: none; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; z-index: 2;
   user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; -webkit-text-stroke: 0 !important; }
-.textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
-.textLayer span.markedContent { top: 0; height: 0; }
-.textLayer ::selection { background: rgba(0, 122, 255, 0.28); }
-.textLayer br::selection { background: transparent; }
-.textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: -1; cursor: default; user-select: none; }
-.textLayer .endOfContent.active { top: 0; }
+.pages .textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+.pages .textLayer span.markedContent { top: 0; height: 0; }
+.pages .textLayer ::selection { background: rgba(0, 122, 255, 0.28); }
+.pages .textLayer br::selection { background: transparent; }
+.pages .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: -1; cursor: default; user-select: none; }
+.pages .textLayer .endOfContent.active { top: 0; }
 /* Settings → Reading → PDF pages: Actual size. Wide pages scroll sideways. */
 .pages.actual { overflow-x: auto; justify-items: start; -webkit-overflow-scrolling: touch; }
 .pages.actual .page { max-width: none; flex: none; }
@@ -1947,3 +1947,73 @@ body.title-nav #app > h1 + form.form-list { margin-top: 8px; }
 .import-card.form-list .two { display: block; border-bottom: 0; }
 .import-card.form-list .two > .field + .field { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid var(--separator); }
 @media (min-width: 34rem) { .import-card.form-list .two { display: grid; } .import-card.form-list .two > .field + .field { border-top: 0; border-inline-start: 1px solid var(--separator); padding-inline-start: 14px; } }
+
+/* =====================================================================
+   THE PDF READER: the document fills the screen, pages are cards, the bars slide away while reading
+   ===================================================================== */
+.reader-frame { position: fixed; inset: 0; z-index: 5; background: var(--bg); }
+.reader { position: absolute; top: 0; bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
+  overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; outline: none; }
+.reader .pdfViewer { padding: calc(env(safe-area-inset-top, 0px) + 64px) 0 calc(env(safe-area-inset-bottom, 0px) + 100px); }
+.reader .pdfViewer .page { margin: 0 auto 14px; border: 0; border-radius: 12px; overflow: hidden; background-color: #FFFFFF; animation: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px -10px rgba(0, 0, 0, 0.22); }
+.reader .pdfViewer .page .loadingIcon { display: none; }
+.reader .pdfViewer .page:not([data-loaded]) { background: linear-gradient(100deg, #FFFFFF 40%, #F1F1F5 50%, #FFFFFF 60%) 0 0 / 300% 100%; animation: page-wait 1.4s linear infinite; }
+.reader .textLayer ::selection { background: rgba(0, 122, 255, 0.3); }
+.reader .textLayer .highlight { background-color: rgba(255, 204, 0, 0.45); border-radius: 3px; }
+.reader .textLayer .highlight.selected { background-color: rgba(255, 149, 0, 0.6); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .reader .canvasWrapper { filter: brightness(0.9); } :root:not([data-theme="light"]) .reader .pdfViewer .page { box-shadow: none; } }
+:root[data-theme="dark"] .reader .canvasWrapper { filter: brightness(0.9); }
+:root[data-theme="dark"] .reader .pdfViewer .page { box-shadow: none; }
+/* while reading: nothing of the page behind shows; the "File 2 of 3" line moves into the page badge */
+body.reading #app > :not(.reader-frame) { visibility: hidden; }
+.reader-frame .page-badge { position: fixed; }
+
+/* The bars slide away (up and down) while reading, and come back with a tap */
+.nav, .dock, body.has-dock::after { transition: transform 0.32s var(--ease), opacity 0.25s ease; }
+body.reading.bars-away .nav { transform: translateY(calc(-100% - 8px)); opacity: 0; pointer-events: none; }
+body.reading.bars-away .dock { transform: translateY(calc(100% + 40px)); opacity: 0; pointer-events: none; }
+body.reading.bars-away::after { opacity: 0; }
+body.reading .nav { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* Find in the document: a glass bar under the top bar */
+.reader-find { position: fixed; z-index: 12; top: calc(env(safe-area-inset-top, 0px) + 60px); left: 12px; right: 12px; margin-inline: auto;
+  max-width: 30rem; display: flex; align-items: center; gap: 2px; padding: 4px;
+  border-radius: var(--r-pill); background: var(--surface-float); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  box-shadow: inset 0 0 0 1px var(--rim), 0 6px 18px -6px rgba(0, 0, 0, 0.25); animation: tip-in 0.24s var(--spring) both; }
+.reader-find[hidden] { display: none; }
+.reader-find-box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding-inline: 10px 4px; color: var(--secondary); }
+.reader-find-box .ic { width: 17px; height: 17px; flex: none; }
+.reader-find-box input { flex: 1; min-width: 0; min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--label); }
+.reader-find-box input:focus { outline: none; }
+.reader-find-count { flex: none; font-size: 13px; font-weight: 600; color: var(--secondary); font-variant-numeric: tabular-nums; padding-inline: 4px; }
+.reader-find .nav-icon { width: 34px; height: 34px; }
+.reader-find .nav-icon .ic { width: 18px; height: 18px; }
+
+/* A button of the bar that has nowhere to go: in its place, faded */
+.dock .dock-button.is-off { opacity: 0.3; pointer-events: none; }
+
+/* =====================================================================
+   LANDSCAPE ON A PHONE: slimmer bars that keep clear of the notch and the rounded corners
+   ===================================================================== */
+@media (orientation: landscape) and (max-height: 500px) {
+  .nav-inner { height: 46px; padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px)); max-width: none; }
+  .nav-tools { padding: 2px; }
+  .nav-icon { width: 34px; height: 34px; }
+  .nav-icon svg { width: 18px; height: 18px; }
+  .nav-title { line-height: 46px; font-size: 15px; }
+  .nav-brand { font-size: 16px; }
+  .nav-brand img { width: 26px; height: 26px; }
+  .wrap { padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+  .dock { bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); padding: 3px; gap: 4px; }
+  .dock .dock-button, .dock .dock-button.dock-round, .dock .dock-button.dock-main { flex: 0 0 38px; width: 38px; height: 38px; }
+  .dock .dock-button > .ic, .dock .dock-button.dock-round > .ic { width: 19px; height: 19px; }
+  body.has-dock::after { height: calc(env(safe-area-inset-bottom, 0px) + 64px); }
+  body.has-dock .wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); }
+  .reader .pdfViewer { padding-top: 6px; padding-bottom: 6px; } /* the bars float over the page and slide away: the whole slide fits */
+  .reader-find { top: 50px; }
+  .page-badge { top: 52px; }
+}
+.reader-find:not([hidden]) ~ .page-badge { top: calc(env(safe-area-inset-top, 0px) + 112px); }
+/* while reading, nothing clips the reader (the wide-screen background trick of .wrap would cut its top) */
+body.reading .wrap { clip-path: none !important; box-shadow: none !important; }

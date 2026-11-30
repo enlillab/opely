@@ -180,6 +180,8 @@ const TRANSLATIONS = {
     "Larger than 25 MB": "أكبر من 25 ميغابايت",
     "Already on the site": "موجود في الموقع",
     "Cancel": "إلغاء",
+    "Find in document": "ابحث في المستند",
+    "Not found": "غير موجود",
     "Choose a file": "اختر ملفاً",
     "New announcement": "إعلان جديد",
     "Send it a minute after your change is on GitHub.": "أرسله بعد دقيقة من وصول تغييرك إلى GitHub.",

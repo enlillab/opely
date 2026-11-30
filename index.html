@@ -14,10 +14,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opely">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="style.css?v=50">
-<script src="lang.js?v=50"></script>
-<script src="icons.js?v=50"></script>
-<script src="viewer.js?v=50"></script>
+<link rel="stylesheet" href="style.css?v=51">
+<script src="lang.js?v=51"></script>
+<script src="icons.js?v=51"></script>
+<script src="viewer.js?v=51"></script>
 <!-- local test: toy content, only on your own computer (localhost). It does nothing on the real site. -->
 <script>if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname)) document.write('<script src="test-owner.js?v=6"><\/script>');</script>
 </head>
@@ -247,8 +247,9 @@ function dockItem(item) {
   // Icons only. What a button does is in its label: read by screen readers, and shown in a small
   // bubble when the button is pressed and held (see the dock's listeners below).
   const words = item.label || [item.kicker, item.name].filter(Boolean).join(": ");
-  const shape = item.end === "chevron" || item.end === "skip" ? icon(item.end, "flip") : (item.icon ? icon(item.icon, item.flip ? "flip" : "") : "");
-  const cls = "dock-button dock-round" + (item.main ? " dock-main" : "") + (item.here ? " is-here" : "");
+  const shape = item.end ? icon(item.end, "flip") : (item.icon ? icon(item.icon, item.flip ? "flip" : "") : "");
+  const cls = "dock-button dock-round" + (item.main ? " dock-main" : "") + (item.here ? " is-here" : "") + (item.off ? " is-off" : "");
+  if (item.off) return `<span class="${cls}" aria-hidden="true">${item.end ? icon(item.end, "flip") : icon(item.icon)}</span>`;
   const inside = shape + (item.badge ? `<span class="dock-badge">${item.badge}</span>` : "");
   const label = ` aria-label="${esc(words)}" data-tip="${esc(words)}"`;
   const hidden = item.hidden ? " hidden" : "";
@@ -1344,10 +1345,12 @@ function showLecture(dept, stage, course, number) {
   const saves = zipFiles(lecture).length ? [
     { id: "downloadAll", icon: "download", label: t("Download to your files") },
     window.caches ? { id: "keepOffline", icon: "tray", label: t("Save in this browser") } : null] : [];
-  pagerDock(
-    before && { attrs: `href="${base}-${before.id || number - 1}"`, kicker: t(course.isLabs ? "Previous lab" : "Previous lecture"), name: before.title },
-    after && { attrs: `href="${base}-${after.id || number + 1}"`, kicker: t(course.isLabs ? "Next lab" : "Next lecture"), name: after.title, end: "skip" },
-    saves.concat([shareItem()]));
+  // The bar: « previous and » next lecture (each in its place, faded when there is none), then the lecture's own
+  setDock([
+    before ? { attrs: `href="${base}-${before.id || number - 1}"`, end: "skipback", label: t(course.isLabs ? "Previous lab" : "Previous lecture") + ": " + before.title }
+      : { end: "skipback", off: true },
+    after ? { attrs: `href="${base}-${after.id || number + 1}"`, end: "skip", main: true, label: t(course.isLabs ? "Next lab" : "Next lecture") + ": " + after.title }
+      : { end: "skip", off: true }].concat(saves, [shareItem()]));
   markSaved();
   wireShare(lecture.title);
   wireDownloadAll(lecture, course);
@@ -1635,54 +1638,68 @@ async function showFile(file, backAddress, backLabel, pager) {
     <a class="back" href="${backAddress}">${esc(backLabel)}</a>
     <h1>${esc(file.label)}</h1>
     <p id="fileStatus" class="secondary" role="status">${t("Downloading…")}</p>
-    <div id="pages" class="pages"></div>
     <div id="shown" class="shown"></div>
-    ${pager ? pager.count : ""}`;
-  // The bar: Next file (›) and Next lecture (»), both (after the last file, Next lecture is the blue one),
-  // then the file's own buttons, each shown once it can be used: download, open in the device's viewer, copy
-  const moves = !pager ? [] : pager.after
-    ? [Object.assign({ main: true, end: "chevron" }, pager.after), pager.following]
-    : [pager.following && Object.assign({ main: true }, pager.following)];
-  setDock(moves.concat([
-    { id: "fileDownload", attrs: `href="#"`, icon: "download", label: t("Download"), hidden: true },
-    { id: "fileOpen", attrs: `href="${esc(file.from || file.url)}" target="_blank" rel="noopener"`, icon: "external", label: t("Open in your device’s viewer"), hidden: true },
-    { id: "fileCopy", icon: "copy", label: t("Copy"), hidden: true }]));
+    ${pager && pager.place ? `<p class="file-count">${pager.place}</p>` : ""}`;
   const status = document.getElementById("fileStatus");
   const type = fileType(file.url) || { kind: "pdf", name: "PDF" };
+  const can = { download: false, open: false, copy: null, find: false }; // what the ⋯ menu offers, once it can
+
+  // The bar, always the same four places: « previous lecture, ‹ previous file, › next file, » next lecture,
+  // then ⋯ for the rest. A move that isn't there stays in its place, faded, so the buttons never shift.
+  // The blue one is the next step: the next file, or after the last file, the next lecture.
+  const move = (item, end, words) => item ? Object.assign({ end: end }, item) : { id: "off-" + end, end: end, off: true, label: t(words) };
+  const p = pager || {};
+  setDock([
+    move(p.prevLecture, "skipback", "Previous lecture"),
+    move(p.prevFile, "back", "Previous file"),
+    Object.assign(move(p.nextFile, "chevron", "Next file"), { main: !!p.nextFile }),
+    Object.assign(move(p.nextLecture, "skip", "Next lecture"), { main: !p.nextFile && !!p.nextLecture }),
+    { id: "fileMore", icon: "more", label: t("More") }]);
+  document.getElementById("fileMore").addEventListener("click", async () => {
+    const button = document.getElementById("fileMore");
+    const choice = await chooseFrom(file.label, [
+      can.find ? { label: t("Find in document"), value: "find" } : null,
+      can.download ? { label: t("Download"), value: "download" } : null,
+      can.open ? { label: t("Open in your device’s viewer"), value: "open" } : null,
+      can.copy !== null ? { label: t("Copy"), value: "copy" } : null,
+      { label: t("Share"), value: "share" }].filter(Boolean));
+    if (choice === "find") return reader && reader.openFind();
+    if (choice === "download") {
+      const link = document.createElement("a");
+      link.href = fileUrl; link.download = downloadName(file);
+      document.body.append(link); link.click(); link.remove();
+      return;
+    }
+    if (choice === "open") return window.open(file.from || file.url, "_blank", "noopener");
+    if (choice === "copy") return showTip(button, t(await copyText(can.copy) ? "Copied" : "Can’t copy here"));
+    if (choice === "share") {
+      if (navigator.share) { try { await navigator.share({ title: file.label, url: location.href }); } catch (error) { /* closed */ } return; }
+      return showTip(button, t(await copyText(location.href) ? "Link copied" : "Can’t copy here"));
+    }
+  });
 
   try {
-    // 1. Get the file and offer it as a download
+    // 1. Get the file (it can then be downloaded from ⋯)
     const got = await getFile(file.from || file.url);
     if (view !== viewNumber) return; // the student already moved to another page
     fileUrl = URL.createObjectURL(got.blob);
-    const download = document.getElementById("fileDownload");
-    download.href = fileUrl;
-    download.download = downloadName(file);
-    download.hidden = false;
+    can.download = true;
 
     // 2. Text, code, notebooks and pictures are shown by viewer.js
     status.textContent = t("Opening…");
     if (type.kind !== "pdf") {
       const shown = await showInPage(document.getElementById("shown"), got.blob, type, file.label);
       if (view !== viewNumber) return;
-      status.hidden = true; // the file speaks for itself: no line about its kind or size
-      if (shown.text !== null) {
-        const copy = document.getElementById("fileCopy");
-        copy.hidden = false;
-        copy.addEventListener("click", async () => {
-          showTip(copy, t(await copyText(shown.text) ? "Copied" : "Can’t copy here")); // an icon: say it in a bubble
-        });
-      }
+      status.hidden = true;
+      if (shown.text !== null) can.copy = shown.text;
       return;
     }
 
-    // 3. A PDF: show its pages
-    const library = await loadPdfLibrary();
-    const pdf = await library.getDocument({ data: await got.blob.arrayBuffer() }).promise;
+    // 3. A PDF: the reader, a real document (text you can select, copy and search; sharp at any zoom)
+    await openReader(got.blob, view, pager && pager.place);
     if (view !== viewNumber) return;
-    status.hidden = true; // no "4 pages" line: the pages are right there
-    document.getElementById("fileOpen").hidden = false;
-    await showPages(pdf, view);
+    status.hidden = true;
+    can.open = true; can.find = true;
   } catch (error) {
     if (view !== viewNumber) return;
     status.hidden = false;
@@ -1690,6 +1707,193 @@ async function showFile(file, backAddress, backLabel, pager) {
       ? t("Can’t show this file here. You can still download it.")
       : t("Can’t get this file. Check your connection, then reload.");
   }
+}
+
+// ----- The PDF reader -----
+// PDF.js's own document viewer (lib/pdfjs): each page is drawn sharp at the zoom it is shown at, and its
+// text is laid exactly over the picture of it, so it can be selected, copied, looked up, translated
+// and searched. Scanned PDFs get their text added by the GitHub job (OCR), so they work the same.
+// The reader fills the screen; the top and bottom bars slide away while reading, and a tap brings them back.
+let pdfViewerLoad = null;
+function loadPdfViewer() {
+  if (!pdfViewerLoad) pdfViewerLoad = (async () => {
+    const lib = await import("./lib/pdfjs/pdf.min.mjs");
+    lib.GlobalWorkerOptions.workerSrc = "lib/pdfjs/pdf.worker.min.mjs";
+    globalThis.pdfjsLib = lib; // the viewer finds the library here
+    const viewer = await import("./lib/pdfjs/pdf_viewer.min.mjs");
+    if (!document.getElementById("pdfViewerStyle")) {
+      const css = document.createElement("link");
+      css.id = "pdfViewerStyle"; css.rel = "stylesheet"; css.href = "lib/pdfjs/pdf_viewer.min.css";
+      document.head.prepend(css); // first, so Opely's own look comes after it
+    }
+    return { lib: lib, V: viewer };
+  })().catch(error => { pdfViewerLoad = null; throw error; });
+  return pdfViewerLoad;
+}
+
+let reader = null; // the open reader: { close, openFind }
+function closeReader() {
+  if (reader) { reader.close(); reader = null; }
+}
+async function openReader(blob, view, place) {
+  const { lib, V } = await loadPdfViewer();
+  if (view !== viewNumber) return;
+  const frame = document.createElement("div");
+  frame.className = "reader-frame";
+  frame.innerHTML = `<div class="reader" id="reader" tabindex="-1"><div class="pdfViewer"></div></div>
+    <div class="reader-find" id="readerFind" hidden>
+      <span class="reader-find-box">${icon("search")}<input id="readerFindInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="${t("Find in document")}"></span>
+      <span class="reader-find-count" id="readerFindCount"></span>
+      <button type="button" class="nav-icon" id="readerFindPrev" aria-label="${t("Previous")}">${icon("back", "flip")}</button>
+      <button type="button" class="nav-icon" id="readerFindNext" aria-label="${t("Next")}">${icon("chevron", "flip")}</button>
+      <button type="button" class="nav-icon" id="readerFindClose" aria-label="${t("Close")}">${icon("check")}</button>
+    </div>`;
+  app.append(frame);
+  document.body.classList.add("reading");
+  const scroller = frame.querySelector(".reader");
+
+  const eventBus = new V.EventBus();
+  const linkService = new V.PDFLinkService({ eventBus: eventBus, externalLinkTarget: V.LinkTarget.BLANK, externalLinkRel: "noopener noreferrer" });
+  const findController = new V.PDFFindController({ eventBus: eventBus, linkService: linkService });
+  const pdfViewer = new V.PDFViewer({
+    container: scroller, viewer: scroller.firstElementChild, eventBus: eventBus, linkService: linkService,
+    findController: findController, textLayerMode: 1, annotationMode: lib.AnnotationMode.ENABLE,
+    maxCanvasPixels: 2 ** 25 // sharp text, also when zoomed in on a phone
+  });
+  linkService.setViewer(pdfViewer);
+
+  // How a page fits: as wide as the screen; on a phone turned sideways, slides (wider than tall) fit whole;
+  // or their real size (Settings → Reading → PDF pages)
+  let wide = false;
+  const fit = () => readerSettings().pdf === "actual" ? "page-actual"
+    : wide && innerWidth > innerHeight && innerHeight < 520 ? "page-fit" : "page-width";
+  eventBus.on("pagesinit", () => { pdfViewer.currentScaleValue = fit(); scroller.scrollTop = 0; });
+  // Turning the phone: the pages fit the new width again (unless zoomed in by hand)
+  let zoomedByHand = false;
+  const onResize = () => { if (!zoomedByHand && pdfViewer.pdfDocument) pdfViewer.currentScaleValue = fit(); };
+  addEventListener("resize", onResize);
+
+  // A scanned page whose text was read (OCR) keeps Arabic lines in a mirrored box,
+  // which pdf.js turns back to front. Put those lines the right way round, so they
+  // copy and search properly. Typed PDFs never use a mirrored box, so they are untouched.
+  function fixReadText(pdf) {
+    const turn = (items) => items.forEach((item) => {
+      const t = item.transform;
+      if (!t || !item.str || item.dir !== "rtl" || !(t[0] < 0 && t[3] > 0)) return;
+      item.str = Array.from(item.str).reverse().join("");
+      item.transform = [-t[0], t[1], t[2], t[3], t[4] - item.width, t[5]];
+    });
+    const getPage = pdf.getPage.bind(pdf);
+    pdf.getPage = (n) => getPage(n).then((page) => {
+      if (!page.opelyFixed && typeof TransformStream === "function") {
+        const stream = page.streamTextContent.bind(page);
+        page.streamTextContent = (options) => stream(options).pipeThrough(new TransformStream({
+          transform(chunk, out) { if (chunk && chunk.items) turn(chunk.items); out.enqueue(chunk); }
+        }));
+        page.opelyFixed = true;
+      }
+      return page;
+    });
+  }
+
+  const doc = await lib.getDocument({ data: await blob.arrayBuffer(), cMapUrl: "lib/pdfjs/cmaps/", cMapPacked: true,
+    standardFontDataUrl: "lib/pdfjs/standard_fonts/" }).promise;
+  if (view !== viewNumber) { doc.destroy(); frame.remove(); return; }
+  fixReadText(doc);
+  try { const first = (await doc.getPage(1)).getViewport({ scale: 1 }); wide = first.width > first.height; } catch (error) { wide = false; }
+  pdfViewer.setDocument(doc);
+  linkService.setDocument(doc, null);
+
+  // ---- The page you are on, "3 / 12", while moving ----
+  const badge = document.createElement("div");
+  badge.className = "page-badge"; badge.setAttribute("aria-hidden", "true");
+  frame.append(badge);
+  let badgeFade = null;
+  eventBus.on("pagechanging", ({ pageNumber }) => {
+    if (doc.numPages < 2) return;
+    badge.textContent = pageNumber + " / " + doc.numPages;
+    badge.classList.add("show");
+    clearTimeout(badgeFade); badgeFade = setTimeout(() => badge.classList.remove("show"), 1200);
+  });
+
+  // ---- The bars: away while reading, back with a tap ----
+  const showBars = on => document.body.classList.toggle("bars-away", !on);
+  let lastTop = 0, idle = null;
+  const later = () => { clearTimeout(idle); idle = setTimeout(() => { if (finder.hidden) showBars(false); }, 3000); };
+  scroller.addEventListener("scroll", () => {
+    const top = scroller.scrollTop;
+    if (top > lastTop + 6 && finder.hidden) showBars(false); // reading on: out of the way
+    lastTop = top;
+  }, { passive: true });
+  scroller.addEventListener("click", event => {
+    if (event.target.closest("a, button, input, .annotationLayer section")) return;
+    const selection = getSelection();
+    if (selection && !selection.isCollapsed) return; // selecting text, not tapping
+    const away = document.body.classList.contains("bars-away");
+    showBars(away);
+    if (away) later();
+  });
+  later();
+
+  // ---- Pinch to zoom (and Ctrl + wheel on a computer): the point between the fingers stays put ----
+  let pinch = null;
+  const gap = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+  scroller.addEventListener("touchstart", event => {
+    if (event.touches.length === 2) pinch = { start: gap(event.touches), scale: pdfViewer.currentScale };
+  }, { passive: true });
+  scroller.addEventListener("touchmove", event => {
+    if (!pinch || event.touches.length !== 2) return;
+    event.preventDefault();
+    const wanted = Math.max(0.3, Math.min(6, pinch.scale * gap(event.touches) / pinch.start));
+    const origin = [(event.touches[0].clientX + event.touches[1].clientX) / 2, (event.touches[0].clientY + event.touches[1].clientY) / 2];
+    zoomedByHand = true;
+    pdfViewer.updateScale({ drawingDelay: 350, scaleFactor: wanted / pdfViewer.currentScale, origin: origin });
+  }, { passive: false });
+  scroller.addEventListener("touchend", event => { if (event.touches.length < 2) pinch = null; }, { passive: true });
+  const noGesture = event => event.preventDefault(); // iPhone's own page zoom, while reading
+  document.addEventListener("gesturestart", noGesture);
+  scroller.addEventListener("wheel", event => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    zoomedByHand = true;
+    pdfViewer.updateScale({ drawingDelay: 250, scaleFactor: Math.exp(-event.deltaY / 300), origin: [event.clientX, event.clientY] });
+  }, { passive: false });
+
+  // ---- Find in the document ----
+  const finder = frame.querySelector("#readerFind");
+  const input = frame.querySelector("#readerFindInput");
+  const count = frame.querySelector("#readerFindCount");
+  const find = (type, previous) => eventBus.dispatch("find", { source: null, type: type, query: input.value,
+    caseSensitive: false, entireWord: false, highlightAll: true, findPrevious: !!previous, matchDiacritics: false });
+  input.addEventListener("input", () => find(""));
+  input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); find("again", event.shiftKey); } });
+  frame.querySelector("#readerFindNext").addEventListener("click", () => find("again"));
+  frame.querySelector("#readerFindPrev").addEventListener("click", () => find("again", true));
+  const closeFind = () => {
+    finder.hidden = true; input.value = ""; count.textContent = "";
+    eventBus.dispatch("findbarclose", { source: null });
+    later();
+  };
+  frame.querySelector("#readerFindClose").addEventListener("click", closeFind);
+  eventBus.on("updatefindmatchescount", ({ matchesCount }) => {
+    count.textContent = matchesCount.total ? matchesCount.current + " / " + matchesCount.total : "";
+  });
+  eventBus.on("updatefindcontrolstate", ({ state, matchesCount }) => {
+    if (state === 1 && input.value) count.textContent = t("Not found"); // FindState.NOT_FOUND
+    else if (matchesCount && matchesCount.total) count.textContent = matchesCount.current + " / " + matchesCount.total;
+  });
+
+  reader = {
+    openFind() { finder.hidden = false; showBars(true); clearTimeout(idle); setTimeout(() => input.focus(), 50); },
+    close() {
+      clearTimeout(idle); clearTimeout(badgeFade);
+      removeEventListener("resize", onResize);
+      document.removeEventListener("gesturestart", noGesture);
+      document.body.classList.remove("reading", "bars-away");
+      try { pdfViewer.cleanup(); doc.destroy(); } catch (error) { /* already gone */ }
+      frame.remove();
+    }
+  };
 }
 
 // Makes an empty box for every page, and draws a page only when the student
@@ -2351,6 +2555,7 @@ function drawRoute(name) {
 
   // Tidy up after a PDF that was being viewed
   viewNumber += 1;
+  closeReader();
   if (fileUrl) { URL.revokeObjectURL(fileUrl); fileUrl = null; }
   if (pageWatcher) { pageWatcher.disconnect(); pageWatcher = null; }
 
@@ -2448,20 +2653,21 @@ function filePager(dept, stage, course, index, place) {
     const where = isPdf(file.url) ? `href="${here}-${i + 1}"` : `href="${esc(file.from || file.url)}" ${linkAttrs(file.url)}`;
     return { attrs: where, kicker: t(words), name: file.label };
   };
-  let before = null, after = null;
-  for (let i = position - 1; i >= 0; i -= 1) if (lecture.files[i].url) { before = link(i, "Previous file"); break; }
-  for (let i = position + 1; i < lecture.files.length; i += 1) if (lecture.files[i].url) { after = link(i, "Next file"); break; }
+  let prevFile = null, nextFile = null;
+  for (let i = position - 1; i >= 0; i -= 1) if (lecture.files[i].url) { prevFile = link(i, "Previous file"); break; }
+  for (let i = position + 1; i < lecture.files.length; i += 1) if (lecture.files[i].url) { nextFile = link(i, "Next file"); break; }
   // Where another lecture opens: its only file straight away (like from the course), or its page
   const lectureAddress = (other, n) => {
     const only = directFile(other);
     return base + "-" + (other.id || n) + (only && isPdf(only.url) ? "-1" : "");
   };
-  const nextLecture = course.lectures[index + 1];
-  const following = nextLecture ? { attrs: `href="${lectureAddress(nextLecture, index + 2)}"`, kicker: t(course.isLabs ? "Next lab" : "Next lecture"), name: nextLecture.title, end: "skip" } : null;
-  const previousLecture = course.lectures[index - 1];
-  if (!before && previousLecture) before = { attrs: `href="${lectureAddress(previousLecture, index)}"`, kicker: t(course.isLabs ? "Previous lab" : "Previous lecture"), name: previousLecture.title };
-  return { before: before, after: after, following: following,
-    count: files.length > 1 ? `<p class="file-count">${t("File {i} of {n}", { i: files.indexOf(lecture.files[place]) + 1, n: files.length })}</p>` : "" };
+  const next = course.lectures[index + 1], previous = course.lectures[index - 1];
+  return {
+    prevFile: prevFile, nextFile: nextFile,
+    prevLecture: previous ? { attrs: `href="${lectureAddress(previous, index)}"`, kicker: t(course.isLabs ? "Previous lab" : "Previous lecture"), name: previous.title } : null,
+    nextLecture: next ? { attrs: `href="${lectureAddress(next, index + 2)}"`, kicker: t(course.isLabs ? "Next lab" : "Next lecture"), name: next.title } : null,
+    place: files.length > 1 ? t("File {i} of {n}", { i: files.indexOf(lecture.files[place]) + 1, n: files.length }) : ""
+  };
 }
 
 // After a page is drawn: move its back link into the navigation bar,

@@ -59,6 +59,8 @@ const ICON_PATHS = {
   chevron: '<path d="M9 5l7 7-7 7"/>',
   external: '<path d="M14 4.5h5.5V10"/><path d="M19.5 4.5L11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
+  skipback: '<path d="M18.5 5.5L12 12l6.5 6.5"/><path d="M11.5 5.5L5 12l6.5 6.5"/>',
+  more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
   skip: '<path d="M5.5 5.5l6.5 6.5-6.5 6.5"/><path d="M12.5 5.5l6.5 6.5-6.5 6.5"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   home: '<path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/>',

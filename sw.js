@@ -10,13 +10,14 @@
    (Save for offline, and every file a student opens). This helper
    only reads from there when there is no internet.
    ===================================================================== */
-const SHELL = "opely-shell-v2";
+const SHELL = "opely-shell-v3";
 const FILES = "opely-files";
 // Loaded straight away, so Opely opens offline even before a page has used them
 const FIRST = [
   "./", "index.html", "style.css", "lang.js", "icons.js", "viewer.js", "catalog.json",
   "icon.svg", "icon-180.png", "icon-192.png", "manifest.webmanifest",
-  "lib/pdf.min.js", "lib/pdf.worker.min.js", "lib/highlight.min.js", "lib/jszip.min.js"
+  "lib/pdfjs/pdf.min.mjs", "lib/pdfjs/pdf.worker.min.mjs", "lib/pdfjs/pdf_viewer.min.mjs", "lib/pdfjs/pdf_viewer.min.css",
+  "lib/highlight.min.js", "lib/jszip.min.js"
 ];
 
 self.addEventListener("install", event => {
