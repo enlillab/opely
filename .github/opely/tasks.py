@@ -3,12 +3,15 @@ OPELY — jobs that GitHub runs for the site (see .github/workflows/opely.yml)
 
   python3 .github/opely/tasks.py needs-converter   exit code 0 if a file must be converted
   python3 .github/opely/tasks.py convert           Word, PowerPoint and similar files -> PDF
+  python3 .github/opely/tasks.py needs-ocr-check   exit code 0 if a PDF hasn't been checked for text yet
+  python3 .github/opely/tasks.py ocr-plan          checks them; exit code 0 if a scanned one needs its text read
+  python3 .github/opely/tasks.py ocr               reads the text of scanned PDFs (OCR), so students can copy it
   python3 .github/opely/tasks.py tidy              deletes announcements whose "remove after" time has passed
   python3 .github/opely/tasks.py needs-notify      exit code 0 if there are notifications to send (and they are set up)
   python3 .github/opely/tasks.py notify            sends them: new lectures, labs and announcements
 
-Only the Python that comes with GitHub's machines is used. LibreOffice does the converting, and
-pywebpush sends the notifications (installed by the job only when there is something to send).
+Only the Python that comes with GitHub's machines is used. LibreOffice does the converting, OCRmyPDF
+(with Tesseract, English and Arabic) reads scanned pages, and pywebpush sends the notifications (installed by the job only when there is something to send).
 """
 import glob
 import json
@@ -79,6 +82,106 @@ def convert():
         if touched:
             path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("Converted", changed, "file(s).")
+
+
+# ----- Scanned PDFs: their text is read (OCR) and laid invisibly over each page, so it can be
+# selected, copied, searched and translated like any PDF. Pages that already have text are left as they are.
+# Each PDF is checked once: files/.ocr-checked.json remembers the ones done (by size, so a replaced file
+# is checked again).
+CHECKED = Path("files/.ocr-checked.json")
+TODO = Path("/tmp/opely-ocr-todo.json")
+OCR_BUDGET = 40 * 60  # seconds per run; what is left is done by the next run
+
+
+def checked():
+    try:
+        return json.loads(CHECKED.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def remember(done):
+    CHECKED.parent.mkdir(parents=True, exist_ok=True)
+    CHECKED.write_text(json.dumps(done, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def unchecked_pdfs():
+    """The PDFs of the site that haven't been checked for text yet (or were replaced since)."""
+    done, found = checked(), []
+    for name in DATA:
+        data = json.loads(Path(name).read_text(encoding="utf-8"))
+        for entry in entries(data):
+            url = entry.get("url", "")
+            path = Path(url)
+            if not url or url.startswith("http") or path.suffix.lower() != ".pdf" or not path.exists():
+                continue
+            if done.get(url, {}).get("size") != path.stat().st_size and url not in found:
+                found.append(url)
+    return found
+
+
+def pages_without_text(path):
+    """How many pages have no text to select (pdftotext finds nothing on them)."""
+    info = subprocess.run(["pdfinfo", str(path)], capture_output=True, text=True, timeout=60)
+    pages = next((int(line.split()[-1]) for line in info.stdout.splitlines() if line.startswith("Pages:")), 0)
+    empty = 0
+    for page in range(1, pages + 1):
+        text = subprocess.run(["pdftotext", "-f", str(page), "-l", str(page), "-q", str(path), "-"],
+                              capture_output=True, text=True, timeout=60).stdout
+        if len("".join(text.split())) < 15:
+            empty += 1
+    return empty, pages
+
+
+def ocr_plan():
+    """Checks the new PDFs. Ones with text everywhere are remembered as done; the rest are listed for OCR."""
+    done, todo = checked(), []
+    for url in unchecked_pdfs():
+        try:
+            empty, pages = pages_without_text(Path(url))
+        except (OSError, subprocess.SubprocessError):
+            empty, pages = 0, 0
+        if empty:
+            print(f"{url}: {empty} of {pages} page(s) have no text; their text will be read", flush=True)
+            todo.append(url)
+        else:
+            done[url] = {"size": Path(url).stat().st_size, "result": "has text"}
+    remember(done)
+    TODO.write_text(json.dumps(todo), encoding="utf-8")
+    return bool(todo)
+
+
+def ocr():
+    import time
+    started, done = time.time(), checked()
+    todo = json.loads(TODO.read_text(encoding="utf-8")) if TODO.exists() else []
+    for url in todo:
+        if time.time() - started > OCR_BUDGET:
+            print("Time is up for this run; the rest is done by the next one.", flush=True)
+            break
+        source, result = Path(url), "read"
+        out = source.with_name(source.stem + ".ocr-tmp.pdf")
+        print("Reading the text of", url, flush=True)
+        try:
+            # --skip-text: pages that already have text are kept as they are; only scanned pages are read.
+            # --output-type pdf: the pages stay exactly as they were, with the text added invisibly over them.
+            run = subprocess.run(["ocrmypdf", "--skip-text", "--rotate-pages", "--output-type", "pdf", "--optimize", "0",
+                                  "-l", "eng+ara", "--jobs", "2", str(source), str(out)],
+                                 capture_output=True, text=True, timeout=1200)
+            if run.returncode == 0 and out.exists() and out.stat().st_size > 0:
+                out.replace(source)  # the same address, so lectures keep pointing to it
+            else:
+                result = "could not read (code %d)" % run.returncode
+                print("  " + (run.stderr.strip().splitlines() or ["could not read it"])[-1], flush=True)
+        except subprocess.TimeoutExpired:
+            result = "too long to read"
+            print("  it took too long; it stays as it is", flush=True)
+        finally:
+            if out.exists():
+                out.unlink()
+        done[url] = {"size": source.stat().st_size, "result": result}
+        remember(done)
+    print("Done.")
 
 
 def ended(until, now):
@@ -297,6 +400,12 @@ if __name__ == "__main__":
         sys.exit(0 if waiting() else 1)
     elif task == "convert":
         convert()
+    elif task == "needs-ocr-check":
+        sys.exit(0 if unchecked_pdfs() else 1)
+    elif task == "ocr-plan":
+        sys.exit(0 if ocr_plan() else 1)
+    elif task == "ocr":
+        ocr()
     elif task == "tidy":
         tidy()
     elif task == "needs-notify":
