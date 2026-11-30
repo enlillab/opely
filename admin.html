@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="is-admin has-brand">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2778,6 +2778,8 @@ function afterDraw(motion, scrollTo) {
   // Back and Home in the top bar on every page but home; the page's name in the middle
   $("navMoves").hidden = home;
   $("navBrand").hidden = !home;
+  document.documentElement.classList.toggle("has-moves", !home); // the top bar makes room for them
+  document.documentElement.classList.toggle("has-brand", home);
   dockBack = link ? link.getAttribute("href") : "#home";
   back.href = dockBack;
   back.setAttribute("aria-label", t("Back") + (link ? ": " + link.textContent : ""));
@@ -2888,6 +2890,8 @@ function showConnected() {
 function showSignIn() {
   $("navMoves").hidden = true;
   $("navBrand").hidden = false;
+  document.documentElement.classList.remove("has-moves");
+  document.documentElement.classList.add("has-brand");
   document.body.classList.remove("title-nav");
   setDock([]);
   shownName = null; // the next session starts fresh, without a slide

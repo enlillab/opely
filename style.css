@@ -288,7 +288,7 @@ body.scrolled-title .nav-title { opacity: 1; transform: none; }
 .nav-icon[hidden] { display: none; }
 :root { --nav-end: 148px; }
 .admin-tools + .nav-pill { margin-inline-start: 8px; }
-:root:has(.admin-tools) { --nav-end: 176px; }
+:root.is-admin { --nav-end: 176px; }
 /* The light/dark button shows where one tap takes you: the moon in light, the sun in dark */
 .theme-sun { display: none; }
 :root[data-theme="dark"] .theme-moon { display: none; }
@@ -1273,7 +1273,7 @@ body.has-dock .wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96
 .nav-moves { margin-inline-start: 0; }
 .nav-moves[hidden] { display: none; }
 [dir="rtl"] .nav-back-icon svg { transform: scaleX(-1); }
-:root:has(#navMoves:not([hidden])) { --nav-start: 102px; }
+:root.has-moves { --nav-start: 102px; } /* set by the page code (not :has(), which slows every page change) */
 /* The page's name in the top bar */
 body.title-nav .nav-title {
   opacity: 1; transform: none; inset-inline: var(--nav-start, 16px) var(--nav-end, 72px); text-align: center;
@@ -1383,7 +1383,7 @@ body.has-dock .wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84
 .widget.dept.slim.wide .title { margin-top: 0; }
 
 /* Home: "Departments" in the top bar too, after the logo and name */
-:root:has(#navBrand:not([hidden])) { --nav-start: 124px; }
+:root.has-brand { --nav-start: 124px; }
 body.title-nav #app > .home-title + .stats-card { margin-top: 8px; }
 .widget.stage.slim .head { min-height: 22px; }
 /* The Statistics card, a little smaller */
@@ -1834,8 +1834,8 @@ body.has-dock::after {
 .stat-bar .stat-fill { background: var(--c, var(--tint)); border-radius: 5px 5px 2px 2px; }
 
 /* Admin: the same top bar and bottom bar as the student site */
-:root:has(.admin-tools) { --nav-end: 112px; }
-:root:has(.admin-tools #navMoves:not([hidden])), :root:has(.admin-tools) :has(#navMoves:not([hidden])) { --nav-start: 102px; }
+:root.is-admin { --nav-end: 112px; }
+:root.is-admin.has-moves { --nav-start: 102px; }
 .account-list { margin-top: 24px; }
 .widgets.stages + .settings-list { margin-top: 20px; }
 .lecture-list + .lecture-list { margin-top: 12px; }
@@ -1845,9 +1845,9 @@ body.has-dock::after {
 #app button.primary.in-dock { display: none; }
 .dock .dock-button.is-off { opacity: 0.4; pointer-events: none; }
 /* Admin: under a page name in the top bar, a short note in small grey, no big lead; no count labels */
-:root:has(.admin-tools) body.title-nav #app > .lead { margin: 8px 4px 0; font-size: 13px; line-height: 1.4; }
-:root:has(.admin-tools) #app > .count { display: none; }
-:root:has(.admin-tools) #app > .card:first-of-type, :root:has(.admin-tools) body.title-nav #app > h1 + form { margin-top: 8px; }
+:root.is-admin body.title-nav #app > .lead { margin: 8px 4px 0; font-size: 13px; line-height: 1.4; }
+:root.is-admin #app > .count { display: none; }
+:root.is-admin #app > .card:first-of-type, :root.is-admin body.title-nav #app > h1 + form { margin-top: 8px; }
 
 /* Admin: the small round icon buttons at the end of a row (Restore), like Edit and Delete */
 .icon-button { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
@@ -1955,16 +1955,18 @@ body.title-nav #app > h1 + form.form-list { margin-top: 8px; }
 .reader { position: absolute; top: 0; bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
   overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; outline: none; }
 .reader .pdfViewer { padding: calc(env(safe-area-inset-top, 0px) + 64px) 0 calc(env(safe-area-inset-bottom, 0px) + 100px); }
-.reader .pdfViewer .page { margin: 0 auto 14px; border: 0; border-radius: 12px; overflow: hidden; background-color: #FFFFFF; animation: none;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px -10px rgba(0, 0, 0, 0.22); }
+/* Pages: light to draw while scrolling (no clipped corners, one small shadow, no animation) */
+.reader .pdfViewer .page { margin: 0 auto 14px; border: 0; border-radius: 4px; background-color: #FFFFFF; animation: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 .reader .pdfViewer .page .loadingIcon { display: none; }
-.reader .pdfViewer .page:not([data-loaded]) { background: linear-gradient(100deg, #FFFFFF 40%, #F1F1F5 50%, #FFFFFF 60%) 0 0 / 300% 100%; animation: page-wait 1.4s linear infinite; }
+.reader .pdfViewer .page:not([data-loaded]) { background: #F4F4F7; }
 .reader .textLayer ::selection { background: rgba(0, 122, 255, 0.3); }
 .reader .textLayer .highlight { background-color: rgba(255, 204, 0, 0.45); border-radius: 3px; }
 .reader .textLayer .highlight.selected { background-color: rgba(255, 149, 0, 0.6); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .reader .canvasWrapper { filter: brightness(0.9); } :root:not([data-theme="light"]) .reader .pdfViewer .page { box-shadow: none; } }
-:root[data-theme="dark"] .reader .canvasWrapper { filter: brightness(0.9); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .reader .pdfViewer .page { box-shadow: none; } }
 :root[data-theme="dark"] .reader .pdfViewer .page { box-shadow: none; }
+/* While reading, the floating bars skip the blur: blurring moving pages behind them costs every frame */
+body.reading .dock, body.reading .reader-find, body.reading .page-badge { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--surface) !important; }
 /* while reading: nothing of the page behind shows; the "File 2 of 3" line moves into the page badge */
 body.reading #app > :not(.reader-frame) { visibility: hidden; }
 .reader-frame .page-badge { position: fixed; }

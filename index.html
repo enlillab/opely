@@ -1594,17 +1594,45 @@ function wireDownloadAll(lecture, course) {
 async function getFile(url) {
   let cache = null;
   try { if (window.caches) cache = await caches.open(FILE_CACHE); } catch (error) { cache = null; }
+  let fresh = false;
   if (cache) {
     const saved = await cache.match(url);
-    if (saved) return { blob: await saved.blob(), saved: true };
+    if (saved) {
+      // Saved before: use it, unless the file on the site has changed since (for example,
+      // a scanned PDF whose text was read later). A tiny check, only with internet; offline,
+      // or if the check is slow, the saved copy opens straight away.
+      if (!(await changedOnSite(url, saved))) return { blob: await saved.blob(), saved: true };
+      fresh = true;
+    }
   }
-  const response = await fetch(url);
+  // "fresh": skip the offline helper's saved copy and ask the site itself
+  const response = await fetch(fresh ? url + (url.includes("?") ? "&" : "?") + "fresh=" + Date.now() : url, fresh ? { cache: "no-store" } : undefined);
   if (!response.ok) throw new Error("HTTP " + response.status);
   let saved = false;
   if (cache) {
     try { await cache.put(url, response.clone()); saved = true; } catch (error) { /* storage full */ }
   }
   return { blob: await response.blob(), saved: saved };
+}
+
+// Has a saved file changed on the site? Asks only for its label (not the file), and gives up
+// after 2.5 seconds or with no internet, so a saved file never waits on a slow connection.
+async function changedOnSite(url, saved) {
+  if (navigator.onLine === false) return false;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 2500);
+  try {
+    const now = await fetch(url, { method: "HEAD", cache: "no-store", signal: stop.signal });
+    if (!now.ok) return false;
+    // The size, not the date: GitHub gives every file a new date each time the site is
+    // published, but a changed file (like a scan whose text was read) has a new size
+    const size = now.headers.get("content-length"), savedSize = saved.headers.get("content-length");
+    return !!size && !!savedSize && size !== savedSize;
+  } catch (error) {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Loads the PDF reader (PDF.js, in the lib folder) the first time it is needed
@@ -1758,7 +1786,9 @@ async function openReader(blob, view, place) {
   const pdfViewer = new V.PDFViewer({
     container: scroller, viewer: scroller.firstElementChild, eventBus: eventBus, linkService: linkService,
     findController: findController, textLayerMode: 1, annotationMode: lib.AnnotationMode.ENABLE,
-    maxCanvasPixels: 2 ** 25 // sharp text, also when zoomed in on a phone
+    // Big enough for sharp text; phones get a smaller limit, so huge pictures don't slow them down
+    maxCanvasPixels: matchMedia("(pointer: coarse)").matches ? 2 ** 22 : 2 ** 24, // phones: a safe limit for their memory (iPhones go blank past it)
+    enableHWA: true // pages are drawn by the graphics chip, not the processor: much smoother on phones
   });
   linkService.setViewer(pdfViewer);
 
@@ -1797,7 +1827,7 @@ async function openReader(blob, view, place) {
   }
 
   const doc = await lib.getDocument({ data: await blob.arrayBuffer(), cMapUrl: "lib/pdfjs/cmaps/", cMapPacked: true,
-    standardFontDataUrl: "lib/pdfjs/standard_fonts/" }).promise;
+    standardFontDataUrl: "lib/pdfjs/standard_fonts/", enableHWA: true }).promise;
   if (view !== viewNumber) { doc.destroy(); frame.remove(); return; }
   fixReadText(doc);
   try { const first = (await doc.getPage(1)).getViewport({ scale: 1 }); wide = first.width > first.height; } catch (error) { wide = false; }
@@ -1836,28 +1866,52 @@ async function openReader(blob, view, place) {
   later();
 
   // ---- Pinch to zoom (and Ctrl + wheel on a computer): the point between the fingers stays put ----
+  // While the fingers move, the pages are only stretched as a picture (cheap and smooth);
+  // when they let go, the pages are laid out and drawn once at the new size.
   let pinch = null;
+  const pages = scroller.firstElementChild;
   const gap = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
   scroller.addEventListener("touchstart", event => {
-    if (event.touches.length === 2) pinch = { start: gap(event.touches), scale: pdfViewer.currentScale };
+    if (event.touches.length !== 2) return;
+    const box = pages.getBoundingClientRect();
+    const x = (event.touches[0].clientX + event.touches[1].clientX) / 2, y = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+    pinch = { start: gap(event.touches), scale: pdfViewer.currentScale, ratio: 1, origin: [x, y], frame: 0 };
+    pages.style.transformOrigin = (x - box.left) + "px " + (y - box.top) + "px";
+    pages.style.willChange = "transform";
   }, { passive: true });
   scroller.addEventListener("touchmove", event => {
     if (!pinch || event.touches.length !== 2) return;
     event.preventDefault();
     const wanted = Math.max(0.3, Math.min(6, pinch.scale * gap(event.touches) / pinch.start));
-    const origin = [(event.touches[0].clientX + event.touches[1].clientX) / 2, (event.touches[0].clientY + event.touches[1].clientY) / 2];
-    zoomedByHand = true;
-    pdfViewer.updateScale({ drawingDelay: 350, scaleFactor: wanted / pdfViewer.currentScale, origin: origin });
+    pinch.ratio = wanted / pinch.scale;
+    if (!pinch.frame) pinch.frame = requestAnimationFrame(() => { if (pinch) { pinch.frame = 0; pages.style.transform = "scale(" + pinch.ratio + ")"; } });
   }, { passive: false });
-  scroller.addEventListener("touchend", event => { if (event.touches.length < 2) pinch = null; }, { passive: true });
+  const endPinch = () => {
+    if (!pinch) return;
+    const done = pinch; pinch = null;
+    cancelAnimationFrame(done.frame);
+    pages.style.transform = ""; pages.style.transformOrigin = ""; pages.style.willChange = "";
+    if (Math.abs(done.ratio - 1) > 0.01) {
+      zoomedByHand = true;
+      pdfViewer.updateScale({ drawingDelay: 0, scaleFactor: done.ratio, origin: done.origin });
+    }
+  };
+  scroller.addEventListener("touchend", event => { if (event.touches.length < 2) endPinch(); }, { passive: true });
+  scroller.addEventListener("touchcancel", endPinch, { passive: true });
   const noGesture = event => event.preventDefault(); // iPhone's own page zoom, while reading
   document.addEventListener("gesturestart", noGesture);
   scroller.addEventListener("wheel", event => {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
     zoomedByHand = true;
-    pdfViewer.updateScale({ drawingDelay: 250, scaleFactor: Math.exp(-event.deltaY / 300), origin: [event.clientX, event.clientY] });
+    wheelZoom.factor *= Math.exp(-event.deltaY / 300);
+    wheelZoom.origin = [event.clientX, event.clientY];
+    if (!wheelZoom.frame) wheelZoom.frame = requestAnimationFrame(() => {
+      pdfViewer.updateScale({ drawingDelay: 250, scaleFactor: wheelZoom.factor, origin: wheelZoom.origin });
+      wheelZoom.factor = 1; wheelZoom.frame = 0;
+    });
   }, { passive: false });
+  const wheelZoom = { factor: 1, origin: null, frame: 0 };
 
   // ---- Find in the document ----
   const finder = frame.querySelector("#readerFind");
@@ -2682,6 +2736,8 @@ function afterDraw(motion, scrollTo) {
   const home = !shownName || shownName === "home";
   document.getElementById("navMoves").hidden = home; // Back and Home: on every page but home
   document.getElementById("navBrand").hidden = !home;
+  document.documentElement.classList.toggle("has-moves", !home); // the top bar makes room for them
+  document.documentElement.classList.toggle("has-brand", home);
   // Back in the bar: the page above, or where the student was before Search or Settings
   dockBack = link ? link.getAttribute("href")
     : shownName === "search" ? searchFrom : shownName === "settings" ? lastPlace : "#home";
