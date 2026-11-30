@@ -106,6 +106,12 @@
 [hidden] { display: none !important; } /* hidden parts stay hidden, whatever their other styles say */
 *, *::before, *::after { box-sizing: inherit; }
 html { background: var(--bg); }
+/* Under the phone's clock and battery: always the plain page colour. Without it, whatever scrolls
+   beneath (a white PDF page, a bright card) can turn the status bar light in dark mode */
+html::before {
+  content: ""; position: fixed; z-index: 2147483000; top: 0; left: 0; right: 0; pointer-events: none;
+  height: env(safe-area-inset-top, 0px); background: var(--bg);
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -1975,6 +1981,8 @@ body.reading #app > :not(.reader-frame) { visibility: hidden; }
 .nav, .dock, body.has-dock::after { transition: transform 0.32s var(--ease), opacity 0.25s ease; }
 body.reading.bars-away .nav { transform: translateY(calc(-100% - 8px)); opacity: 0; pointer-events: none; }
 body.reading.bars-away .dock { transform: translateY(calc(100% + 40px)); opacity: 0; pointer-events: none; }
+/* the fade behind the bottom bar goes with it (its fade-in animation would otherwise hold it on screen) */
+body.reading::after { animation: none; }
 body.reading.bars-away::after { opacity: 0; }
 body.reading .nav { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 

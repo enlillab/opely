@@ -631,6 +631,9 @@ function applyAppearance() {
   const choice = savedChoice(APPEARANCE_KEY);
   if (choice === "auto") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = choice;
+  // The browser's own colours (and the first colour on screen next time) follow it too
+  const scheme = document.querySelector('meta[name="color-scheme"]');
+  if (scheme) scheme.content = choice === "auto" ? "light dark" : choice;
   // The colour of the phone's status bar follows the same choice
   document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
     if (!meta.dataset.auto) meta.dataset.auto = meta.content; // remember the device-following colour
