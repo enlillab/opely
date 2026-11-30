@@ -26,15 +26,5 @@
       "courses": []
     }
   ],
-  "announcements": [
-    {
-      "id": "nmwr0zleg",
-      "title": "Something",
-      "text": "Someone",
-      "date": "2026-11-22",
-      "event": "2026-11-30T10:00",
-      "until": "2026-11-30T12:30",
-      "stage": "stage1"
-    }
-  ]
+  "announcements": []
 }
