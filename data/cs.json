@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T18:58:28.127Z",
+  "updated": "2026-12-04T19:00:11.509Z",
   "stages": [
     {
       "id": "stage1",
@@ -1350,7 +1350,20 @@
           "lecturesOrdered": true
         }
       ],
-      "schedule": []
+      "schedule": [
+        {
+          "semester": 1,
+          "day": 0,
+          "start": "09:00",
+          "end": "11:00",
+          "kind": "lab",
+          "room": "مختبر 4",
+          "teacher": "قبس عامر",
+          "group": "A",
+          "course": "01",
+          "id": "kmx9cm4pz"
+        }
+      ]
     },
     {
       "id": "stage4",
