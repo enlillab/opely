@@ -265,10 +265,10 @@ function dockItem(item) {
   // Icons only. What a button does is in its label: read by screen readers, and shown in a small
   // bubble when the button is pressed and held (see the dock's listeners below).
   const words = item.label || [item.kicker, item.name].filter(Boolean).join(": ");
-  const shape = item.end ? icon(item.end, "flip") : (item.icon ? icon(item.icon, item.flip ? "flip" : "") : "");
+  const shape = item.letter ? `<span class="dock-letter">${esc(item.letter)}</span>` : item.end ? icon(item.end, "flip") : (item.icon ? icon(item.icon, item.flip ? "flip" : "") : "");
   const cls = "dock-button dock-round" + (item.main ? " dock-main" : "") + (item.here ? " is-here" : "") + (item.off ? " is-off" : "");
   if (item.off) return `<span class="${cls}" aria-hidden="true">${item.end ? icon(item.end, "flip") : icon(item.icon)}</span>`;
-  const inside = shape + (item.badge ? `<span class="dock-badge">${item.badge}</span>` : "");
+  const inside = shape + (item.badge ? `<span class="dock-badge">${item.badge}</span>` : "") + (item.dot ? `<span class="dock-dot" aria-hidden="true"></span>` : "");
   const label = ` aria-label="${esc(words)}" data-tip="${esc(words)}"`;
   const hidden = item.hidden ? " hidden" : "";
   if (item.id && !item.attrs) return `<button class="${cls}" type="button" id="${item.id}"${label}${hidden}${item.pressed !== undefined ? ` aria-pressed="${item.pressed}"` : ""}>${inside}</button>`;
@@ -354,11 +354,11 @@ function newsItem(dept, notes, stageId) {
   if (!notes.length) return null;
   const unread = notes.filter(item => newIn(dept).has(newsKey(item))).length;
   return { href: "#" + dept.id + "-news" + (stageId ? "-" + stageId : ""), round: true, icon: "megaphone", badge: unread,
-    label: t("Announcements") + (unread ? SEP + t("{n} new", { n: unread }) : "") };
+    label: t(stageId ? "Activities" : "Announcements") + (unread ? SEP + t("{n} new", { n: unread }) : "") };
 }
 
 // The home page and a department: Continue and My stage, or the welcome that picks a stage
-function nextStepDock(here, extra) {
+function nextStepDock(here, extra, schedule) {
   const go = continueItem(true);
   const mine = myStageItem(!go, false);
   if (mine && here) mine.here = true; // on My stage itself: its icon turns green
@@ -367,7 +367,8 @@ function nextStepDock(here, extra) {
     document.getElementById("pickStage").addEventListener("click", () => pickMyStage());
     return;
   }
-  setDock([go, mine, extra]);
+  // The calendar: the schedule of the stage shown, or of My stage (home, a department)
+  setDock([go, mine, schedule === undefined ? myScheduleItem() : schedule, extra]);
 }
 // Next (a lecture, or a file): the blue button. Back, in the top bar, goes up to the page above.
 function pagerDock(before, after, extra) {
@@ -855,6 +856,7 @@ function showDepartments() {
   playUsage();
   nextStepDock();
   refreshUsage();
+  refreshMyDepartment();
 }
 
 // Today, as "2026-11-15"
@@ -878,7 +880,8 @@ function whenText(value) {
 // The upcoming events for a stage (or a whole department), soonest first
 function upcomingEvents(dept, stageId) {
   const now = new Date();
-  return announcementsFor(dept, stageId)
+  const stage = stageId && content[dept.id] ? content[dept.id].stages.find(s => s.id === stageId) : null;
+  return announcementsFor(dept, stageId).concat(stage ? stageEvents(dept, stage) : [])
     .filter(item => item.event && (item.event.length <= 10 ? item.event >= todayText() : new Date(item.event) > now))
     .sort((a, b) => new Date(a.event.length <= 10 ? a.event + "T00:00" : a.event) - new Date(b.event.length <= 10 ? b.event + "T00:00" : b.event)); // the nearest first
 }
@@ -903,22 +906,27 @@ function timeUntil(event) {
 // The countdown card: the next event, big, with the others below it
 // A stage's next exams and deadlines, as a card like Statistics: the next two, each with the days left
 // (orange when it is a week away or less). Information only: the 📣 button in the bar opens the announcements.
-function comingUpCard(dept, stageId) {
-  const events = upcomingEvents(dept, stageId).slice(0, 2);
+function comingUpCard(dept, stageId, stage) {
+  if (!stage) return "";
+  const now = new Date();
+  // The same list as Activities → Coming up, soonest first; cancelled ones and ones waiting for a new date are left out
+  const events = comingUp(dept, stage).filter(({ item, at }) => !isCancelled(item) && !noNewDate(item) &&
+    (at.length <= 10 ? at >= todayText() : new Date(at) > now)).slice(0, 2);
   if (!events.length) return "";
   const today = new Date(todayText() + "T00:00");
-  const rows = events.map(item => {
-    const days = Math.round((new Date(item.event.split("T")[0] + "T00:00") - today) / 86400000);
-    const left = timeUntil(item.event);
+  const rows = events.map(({ item, kind, at }) => {
+    const days = Math.round((new Date(item.date + "T00:00") - today) / 86400000);
+    const left = timeUntil(at);
+    const title = kind === "event" ? item.title : t(kind === "final" ? "Final exam" : DATE_KINDS[kind] || "Event") + ": " + dateTitle(stage, item);
     return `<li class="up-row">
       <span class="up-days${days <= 7 ? " soon" : ""}"><b>${left.number}</b><small>${esc(left.unit)}</small></span>
-      <span class="up-text"><span class="up-title">${esc(item.title)}</span><span class="up-when">${whenText(item.event)}</span></span>
+      <span class="up-text"><span class="up-title">${esc(title)}</span><span class="up-when">${whenText(at)}</span></span>
     </li>`;
   }).join("");
-  return `<section class="stats-card up-card tinted orange" aria-label="${t("Coming up")}">
-    <span class="kicker">${t("Coming up")}</span>
+  return `<a class="stats-card up-card tinted orange" href="#${dept.id}-news-${stageId}-up" aria-label="${t("Coming up")}">
+    <div class="up-head"><span class="kicker">${t("Coming up")}</span>${chevron()}</div>
     <ul class="up-list">${rows}</ul>
-  </section>`;
+  </a>`;
 }
 
 // The newest announcement the student hasn't seen yet, as one slim line (gone once it is read)
@@ -986,32 +994,90 @@ function newsWidget(dept, list, extraClass) {
 }
 
 // The page that lists every announcement of a department
-function showNews(dept, stages, stageId) {
+// Dates written "2026-12-08", and back
+const isoDate = date => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+const dateFrom = text => new Date(text + "T12:00");
+// ----- Activities: what is coming up (discussions, submissions, quizzes, midterms, final exams), and the announcements -----
+function comingUp(dept, stage) {
+  const today = todayText();
+  const items = datesOf(dept, stage).filter(item => item.date >= today)
+    .map(item => ({ item: item, kind: item.kind, at: atTime(item) }));
+  // Lectures and labs cancelled or moved: everyone sees them here too
+  classesOf(dept, stage, currentSemester(stage)).forEach(lesson => {
+    (lesson.cancelled || []).filter(entry => entry.date >= today && !movedFrom(lesson, entry.date)).forEach(entry => items.push({
+      item: { course: lesson.course, title: lesson.title, date: entry.date, time: lesson.start, room: lesson.room, status: "cancelled", reason: entry.note || "" },
+      kind: lesson.kind === "lab" ? "lab" : "lecture", at: entry.date + "T" + lesson.start }));
+    (lesson.moved || []).filter(entry => entry.to >= today).forEach(entry => items.push({
+      item: { course: lesson.course, title: lesson.title, date: entry.to, time: entry.start, room: entry.room || lesson.room, status: "moved",
+        was: { date: entry.date, time: lesson.start }, reason: entry.note || "" },
+      kind: lesson.kind === "lab" ? "lab" : "lecture", at: entry.to + "T" + entry.start }));
+  });
+  finalsOf(stage).filter(item => item.date >= today)
+    .forEach(item => items.push({ item: Object.assign({ time: item.start }, item), kind: "final", at: item.start ? item.date + "T" + item.start : item.date }));
+  // Dated announcements (an event on a day): with the rest, in time order
+  const now = new Date();
+  announcementsFor(dept, stage.id).filter(news => news.event && (news.event.length <= 10 ? news.event >= today : new Date(news.event) > now))
+    .forEach(news => items.push({ item: { title: news.title, date: news.event.slice(0, 10), time: news.event.slice(11, 16) }, kind: "event", at: news.event }));
+  // Soonest first: by day, then by time (all-day ones open their day)
+  return items.sort((a, b) => a.at.localeCompare(b.at));
+}
+function showNews(dept, stages, stageId, tab) {
   const stage = stageId && stages.find(s => s.id === stageId);
   if (stageId && !stage) return showNotFound();
-  document.title = t("Announcements") + " | " + (stage ? stageName(stage) : localName(dept));
-  const list = announcementsFor(dept, stage ? stage.id : undefined);
+  const list = announcementsFor(dept, stage ? stage.id : undefined); // newest first
+  const base = "#" + dept.id + "-news" + (stage ? "-" + stage.id : "");
   // Back returns to the page the student came from (the stage, its semester, the department...)
   const back = newsFrom.startsWith("#" + dept.id) ? newsFrom : "#" + (stage ? dept.id + "-" + stage.id : dept.id);
-  const cards = list.map(news => {
-    const ids = news.stage === "all" ? null : news.stages || [news.stage];
-    const audience = ids ? ids.map(id => { const found = stages.find(s => s.id === id); return found ? stageName(found) : ""; }).filter(Boolean).join(SEP) : "";
-    return `<div class="text-block">
-      <div>
-        <span class="title">${esc(news.title)}</span>
-        <span class="meta meta-row"><span>${niceDate(news.date)}</span><span>${esc(audience || t("All stages"))}</span></span>
-        ${news.event ? `<span class="event-line">${icon("calendar")}${whenText(news.event)}${SEP}${timeUntil(news.event).words}</span>` : ""}
-        <span class="message">${esc(news.text || "")}</span>
-      </div>
-    </div>`;
-  }).join("");
+  const fresh = newIn(dept);
+  const upcoming = stage ? comingUp(dept, stage) : [];
+  // It opens on the announcements when one is new; otherwise on what is coming up
+  const unread = list.some(item => fresh.has(newsKey(item)));
+  const part = !stage ? "news" : tab || (unread || !upcoming.length ? "news" : "up");
+  document.title = (stage ? t("Activities") : t("Announcements")) + " | " + (stage ? stageName(stage) : localName(dept));
+  const parts = stage ? `<nav class="segments" aria-label="${t("Activities")}">
+      <a class="segment" href="${base}-up" ${part === "up" ? 'aria-current="page"' : ""}>${t("Coming up")}</a>
+      <a class="segment" href="${base}-ann" ${part === "news" ? 'aria-current="page"' : ""}>${t("Announcements")}${unread ? ` <span class="seg-dot" aria-label="${t("New")}"></span>` : ""}</a></nav>` : "";
 
+  let body;
+  if (part === "up") {
+    const today = dateFrom(todayText());
+    const rows = upcoming.map(({ item, kind }) => {
+      const course = item.course ? stage.courses.find(c => c.id === item.course) : null;
+      const date = dateFrom(item.date);
+      const days = Math.round((date - today) / 86400000);
+      const when = days === 0 ? t("Today") : days === 1 ? t("Tomorrow") : days <= 7 ? t("In {n} days", { n: days }) : "";
+      const details = [item.time ? clockText(item.time) : "", item.room].filter(Boolean).map(esc).join(SEP);
+      return `<li class="class-row final-row ${esc(course ? courseColor(stage, course) : "orange")}${isCancelled(item) ? " is-cancelled" : ""}">
+        <span class="class-time final-date"><b>${date.getDate()}</b><small>${esc(date.toLocaleDateString(locale, { weekday: "short" }))}</small></span>
+        <span class="class-text">
+          <span class="class-title">${esc(dateTitle(stage, item))}</span>
+          <span class="kind-row">${kind === "final" ? `<span class="kind-label red">${icon("doc")}${t("Final exam")}</span>` : kindLabel(kind)}${details ? `<span class="class-details">${details}</span>` : ""}</span>
+          ${statusNote(item)}
+          ${item.note ? `<span class="class-note plain-note">${esc(item.note)}</span>` : ""}
+        </span>
+        ${item.status ? statusBadge(item) : when ? `<span class="class-badge${days <= 1 ? " soon" : " plain"}">${esc(when)}</span>` : ""}
+      </li>`;
+    }).join("");
+    body = rows ? `<ul class="group class-list finals-list">${rows}</ul>` : emptyState("calendar", "Nothing coming up.");
+  } else {
+    const rows = list.map(item => {
+      const ids = item.stage === "all" ? null : item.stages || [item.stage];
+      const audience = ids ? ids.map(id => { const found = stages.find(s => s.id === id); return found ? stageName(found) : ""; }).filter(Boolean).join(SEP) : t("All stages");
+      return `<li class="news-item">
+        <span class="news-head"><span class="news-title">${esc(item.title)}</span>${fresh.has(newsKey(item)) ? `<span class="class-badge">${t("New")}</span>` : ""}</span>
+        ${item.text ? `<span class="news-text">${esc(item.text)}</span>` : ""}
+        ${item.event ? `<span class="class-date">${esc(whenText(item.event))}</span>` : ""}
+        <span class="news-meta">${esc(niceDate(item.date))}${SEP}${esc(audience)}</span>
+      </li>`;
+    }).join("");
+    body = rows ? `<ul class="group news-feed">${rows}</ul>` : emptyState("megaphone", "No announcements yet.");
+  }
   app.innerHTML = `
     <a class="back" href="${back}">${esc(stage ? stageName(stage) : localName(dept))}</a>
-    <h1>${t("Announcements")}</h1>
-    ${stage ? `<p class="lead secondary">${esc(stageName(stage))}${SEP}${esc(localName(dept))}</p>` : ""}
-    ${cards ? `<div class="news">${cards}</div>` : emptyState("megaphone", "No announcements yet.")}`;
-  markKnown(dept, list.map(newsKey));
+    <h1>${stage ? t("Activities") : t("Announcements")}</h1>
+    ${parts}
+    ${body}`;
+  if (part === "news") markKnown(dept, list.map(newsKey));
 }
 
 // ----- Colour, after Apple's system colours: each department, stage and course keeps its own -----
@@ -1325,6 +1391,366 @@ function progressLine(done, total) {
   return `<span class="progress-line">${progressBar(done, total)}<span class="progress-count">${done}/${total}</span></span>`;
 }
 
+// ----- A stage's academic dates (admins add them to the schedule: stage.dates) -----
+// Each: { id, date "2026-12-08", time "10:00" or "", kind "quiz"|"exam"|"deadline"|"other",
+//   course (a course's id) or title, room, note, group ("" = everyone) }
+const DATE_KINDS = { discussion: "Discussion", submission: "Submission", quiz: "Quiz", midterm: "Midterm",
+  exam: "Exam", deadline: "Submission", other: "Event", lecture: "Lecture", lab: "Lab" }; // exam, deadline, other: dates saved before the four
+const KIND_LOOK = { discussion: ["people", "purple"], submission: ["upload", "blue"], quiz: ["pencil", "orange"], midterm: ["doc", "red"],
+  exam: ["doc", "red"], deadline: ["upload", "blue"], other: ["calendar", "gray"], lecture: ["book", "teal"], lab: ["flask", "green"] };
+const endOfDay = item => item.kind === "submission" || item.kind === "deadline"; // a submission closes the day
+const kindLabel = kind => { const look = KIND_LOOK[kind] || KIND_LOOK.other;
+  return `<span class="kind-label ${look[1]}">${icon(look[0])}${esc(t(DATE_KINDS[kind] || "Event"))}</span>`; };
+function datesOf(dept, stage) {
+  const group = myGroup(dept, stage);
+  return (stage.dates || []).filter(item => item.date && (!group || !item.group || item.group.trim() === group) &&
+    (!item.course || stage.courses.some(course => course.id === item.course)));
+}
+const dateTitle = (stage, item) => { const course = item.course ? stage.courses.find(c => c.id === item.course) : null; return course ? course.title : (item.title || t("Event")); };
+const atTime = item => item.time ? item.date + "T" + item.time : item.date; // for countdowns: "2026-12-08T10:00"
+// Postponed or cancelled (admins mark an activity or a final exam): status "postponed"|"cancelled",
+//   was { date, time | start, end } (the first date, kept when postponed), reason
+const isCancelled = item => item.status === "cancelled";
+const isPostponed = item => item.status === "postponed" || item.status === "moved"; // moved: a rescheduled lecture
+const startOf = item => item.time || item.start || "";
+// Postponed with no new date yet: its date is still the first one
+const noNewDate = item => isPostponed(item) && (!item.was || (item.was.date === item.date && (item.was.time || item.was.start || "") === startOf(item)));
+const shortDay = date => dateFrom(date).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
+// The line under a postponed or cancelled one: "Was Sun 6 Dec · 9:00 AM · reason"
+function statusNote(item) {
+  if (!item.status) return "";
+  const was = isPostponed(item) ? noNewDate(item) ? t("New date soon")
+    : t("Was {when}", { when: shortDay(item.was.date) + ((item.was.time || item.was.start) ? SEP + clockText(item.was.time || item.was.start) : "") }) : "";
+  return (was ? `<span class="class-note plain-note">${esc(was)}</span>` : "") +
+    (item.reason ? `<span class="class-note${isPostponed(item) ? " plain-note" : ""}">${esc(item.reason)}</span>` : "");
+}
+const statusBadge = item => isCancelled(item) ? `<span class="class-badge cancelled">${t("Cancelled")}</span>`
+  : isPostponed(item) ? `<span class="class-badge soon">${t(item.status === "moved" ? "Rescheduled" : "Postponed")}</span>` : "";
+// The final exams of a stage (one timetable for the whole stage): { id, date, start, end, course or title, room }
+function finalsOf(stage) {
+  return (stage.finals || []).filter(item => item.date).slice().sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
+}
+// The finals period: from the first exam to the last one. null when there is none, or it is over.
+function finalsSeason(stage) {
+  const finals = finalsOf(stage);
+  if (!finals.length || finals[finals.length - 1].date < todayText()) return null;
+  return { first: finals[0].date, last: finals[finals.length - 1].date, finals: finals };
+}
+// What "Coming up" adds from the schedule: the academic dates, and the finals (their start, then each exam)
+function stageEvents(dept, stage) {
+  const found = datesOf(dept, stage).filter(item => !isCancelled(item) && !noNewDate(item)).map(item => ({ title: t(DATE_KINDS[item.kind] || "Event") + ": " + dateTitle(stage, item), event: atTime(item), date: item.date }));
+  const season = finalsSeason(stage);
+  if (season) {
+    if (todayText() < season.first) found.push({ title: t("Final exams"), event: season.finals[0].start ? season.first + "T" + season.finals[0].start : season.first, date: season.first });
+    else season.finals.filter(item => !isCancelled(item) && !noNewDate(item)).forEach(item => found.push({ title: t("Final exam") + ": " + dateTitle(stage, item), event: item.start ? item.date + "T" + item.start : item.date, date: item.date }));
+  }
+  return found;
+}
+
+// ----- The weekly schedule of a stage (admins make it: stage.schedule) -----
+// Each class: { id, semester, day (0 Sunday … 6 Saturday), start "08:30", end "10:00",
+//   course (a course's id) or title, kind "lecture" or "lab", room, teacher, group ("" = everyone) }
+const WEEK = [6, 0, 1, 2, 3, 4, 5]; // the order of the days on the page: Saturday first, as in Iraq
+const GROUP_KEY = "opely-groups";   // the group each student chose, per stage: { "cs-stage2": "A" }
+const minutesOf = time => { const [h, m] = String(time || "0:0").split(":").map(Number); return h * 60 + (m || 0); };
+// "8:30 AM", written the way the student's language writes times
+const clockText = time => new Date("2000-01-01T" + time).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+const dayName = (day, style) => new Date(2023, 0, 1 + day).toLocaleDateString(locale, { weekday: style || "long" }); // 1 Jan 2023 was a Sunday
+function savedGroups() { try { return JSON.parse(localStorage.getItem(GROUP_KEY) || "{}") || {}; } catch (error) { return {}; } }
+function myGroup(dept, stage) { return savedGroups()[dept.id + "-" + stage.id] || ""; }
+function setMyGroup(dept, stage, group) {
+  const groups = savedGroups();
+  if (group) groups[dept.id + "-" + stage.id] = group; else delete groups[dept.id + "-" + stage.id];
+  try { localStorage.setItem(GROUP_KEY, JSON.stringify(groups)); } catch (error) { /* kept until the page closes */ }
+}
+// A date some days from today, as "2026-12-08"
+function dateAhead(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+}
+// The next date of a weekday: today, or the coming one
+const weekDate = day => dateAhead((day - new Date().getDay() + 7) % 7);
+// Whether a class is cancelled on a date (admins cancel single dates): { note } or null
+function cancelledOn(item, date) {
+  const found = (item.cancelled || []).find(entry => entry.date === date);
+  return found ? { note: found.note || "" } : null;
+}
+// A class moved from one of its dates to another day or time (admins reschedule single dates):
+//   item.moved [{ date, to, start, end, room, note }]
+const movedFrom = (item, date) => (item.moved || []).find(entry => entry.date === date) || null;
+// The classes moved onto a date, each as the class at its new time: { ...class, start, end, room, from: entry }
+const movedOnto = (classes, date) => classes.flatMap(item => (item.moved || []).filter(entry => entry.to === date)
+  .map(entry => Object.assign({}, item, { start: entry.start, end: entry.end, room: entry.room || item.room, day: dateFrom(date).getDay(), from: entry, fromStart: item.start })));
+// A group's topic for notifications: "cs-stage2-group-a"
+const groupTopic = (deptId, stageId, group) => deptId + "-" + stageId + "-group-" + String(group).toLowerCase().replace(/[^a-z0-9]/g, "");
+// The groups a stage's classes are split into ("A", "B"...), in order
+function groupsOf(classes) {
+  return [...new Set(classes.map(item => (item.group || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+}
+// One semester's classes; with a group chosen, the classes of that group and the ones for everyone
+function classesOf(dept, stage, semester, group) {
+  const all = (stage.schedule || []).filter(item => (item.semester || 1) === semester && item.start && item.end &&
+    (!item.course || stage.courses.some(course => course.id === item.course))); // a deleted or archived course's classes are gone
+  const chosen = group === undefined ? myGroup(dept, stage) : group;
+  return all.filter(item => !chosen || !item.group || item.group.trim() === chosen)
+    .sort((a, b) => minutesOf(a.start) - minutesOf(b.start));
+}
+// What a class shows: its course's title and colour, or its own title
+function classInfo(stage, item) {
+  const course = item.course ? stage.courses.find(c => c.id === item.course) : null;
+  return {
+    title: course ? course.title : (item.title || t("Class")),
+    code: course ? course.code : "",
+    color: course ? courseColor(stage, course) : "gray",
+    teacher: item.teacher || (course && course.instructor) || ""
+  };
+}
+// The class going on now, or the next one this week (looking up to 7 days ahead)
+function nextClass(dept, stage) {
+  const classes = classesOf(dept, stage, currentSemester(stage));
+  if (!classes.length) return null;
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  for (let ahead = 0; ahead < 8; ahead++) {
+    const day = (now.getDay() + ahead) % 7;
+    const date = dateAhead(ahead);
+    const list = classes.filter(other => other.day === day && !movedFrom(other, date)).concat(movedOnto(classes, date))
+      .sort((a, b) => minutesOf(a.start) - minutesOf(b.start));
+    for (const item of list) {
+      if (ahead === 0 && minutesOf(item.end) <= nowMinutes) continue; // already over
+      const startsIn = ahead * 1440 + minutesOf(item.start) - nowMinutes;
+      return { item: item, ahead: ahead, now: ahead === 0 && minutesOf(item.start) <= nowMinutes, startsIn: startsIn,
+        cancelled: cancelledOn(item, dateAhead(ahead)) };
+    }
+  }
+  return null;
+}
+// The bar's calendar button: the stage's schedule. A small dot when a class starts within 30 minutes.
+function scheduleItem(dept, stage) {
+  if (!dept || !stage || (!classesOf(dept, stage, currentSemester(stage), "").length && !finalsSeason(stage) &&
+    !(stage.dates || []).some(item => item.date >= todayText()))) return null;
+  const next = nextClass(dept, stage);
+  const soon = !!(next && !next.now && !next.cancelled && next.startsIn <= 30);
+  return { href: "#" + dept.id + "-" + stage.id + "-schedule", round: true, icon: "calendar", dot: soon,
+    label: t("Schedule") + (soon ? SEP + t("A class starts soon") : "") };
+}
+// My stage's schedule, for the home page's bar
+function myScheduleItem() {
+  const mine = myStage();
+  const mineDept = mine && departments.find(d => d.id === mine.dept);
+  const stages = mineDept && stagesOf(mineDept);
+  const stage = stages && stages.find(s => s.id === mine.stage);
+  return stage ? scheduleItem(mineDept, stage) : null;
+}
+// Inside the Coming up card, small: the class going on now, or the next one. It opens the schedule.
+function classChip(dept, stage) {
+  const next = nextClass(dept, stage);
+  if (!next) return "";
+  const info = classInfo(stage, next.item);
+  let when, state = "";
+  if (next.cancelled) {
+    const words = t("Cancelled") + ": " + info.title + SEP + (next.ahead === 0 ? t("Today") : next.ahead === 1 ? t("Tomorrow") : dayName(next.item.day)) +
+      SEP + clockText(next.item.start) + (next.cancelled.note ? SEP + next.cancelled.note : "");
+    return `<a class="up-class cancelled" href="#${dept.id}-${stage.id}-schedule" aria-label="${esc(words)}" title="${esc(words)}">
+    ${icon("calendar")}<span class="up-class-when">${esc(t("Cancelled"))}</span><span class="up-class-title">${esc(info.title)}</span></a>`;
+  }
+  if (next.now) { when = t("Now"); state = "now"; }
+  else if (next.ahead === 0) { when = next.startsIn <= 30 ? t("In {n} min", { n: next.startsIn }) : clockText(next.item.start); state = next.startsIn <= 30 ? "soon" : ""; }
+  else when = (next.ahead === 1 ? t("Tomorrow") : dayName(next.item.day, "short")) + " " + clockText(next.item.start);
+  const words = (next.now ? t("Now") : t("Next class")) + ": " + info.title + SEP + (next.now ? t("Until {time}", { time: clockText(next.item.end) }) : when) + (next.item.room ? SEP + next.item.room : "");
+  return `<a class="up-class${state ? " " + state : ""}" href="#${dept.id}-${stage.id}-schedule" aria-label="${esc(words)}" title="${esc(words)}">
+    ${icon("calendar")}<span class="up-class-when">${esc(when)}</span><span class="up-class-title">${esc(info.title)}</span></a>`;
+}
+
+// ----- The schedule page: a day at a time, today first -----
+let scheduleDay = null; // the day shown (it starts on today, or the next day with classes)
+let scheduleFor = "";   // the stage whose schedule that day belongs to
+function showSchedule(dept, stage, semesterAsked, viewAsked) {
+  const base = "#" + dept.id + "-" + stage.id;
+  const semester = semesterAsked || currentSemester(stage); // only the current semester is shown
+  const everyClass = classesOf(dept, stage, semester, "");
+  const groups = groupsOf(everyClass.concat(stage.dates || []));
+  let group = myGroup(dept, stage);
+  if (group && !groups.includes(group)) group = ""; // a group that no longer exists
+  const classes = classesOf(dept, stage, semester, group);
+  const dates = datesOf(dept, stage);
+  const season = finalsSeason(stage);
+  document.title = t("Schedule") + SEP + stageName(stage) + " | " + localName(dept);
+  // In the finals season: Weekly or Finals. Finals by itself from a week before the first exam.
+  const weekBefore = season ? dateFrom(season.first) : null;
+  if (weekBefore) weekBefore.setDate(weekBefore.getDate() - 7);
+  const view = !season ? "weekly" : viewAsked || (todayText() >= isoDate(weekBefore) ? "finals" : "weekly");
+  const switcher = season ? `<nav class="segments" aria-label="${t("Schedule")}">
+      <a class="segment" href="${base}-schedule-weekly" ${view === "weekly" ? 'aria-current="page"' : ""}>${t("Weekly")}</a>
+      <a class="segment" href="${base}-schedule-finals" ${view === "finals" ? 'aria-current="page"' : ""}>${t("Final exams")}</a></nav>` : "";
+
+  // The bar: My stage, and My group (like "Make this my stage"): its letter once chosen
+  const dockUp = () => {
+    const groupButton = !groups.length ? null : group
+      ? { id: "myGroupButton", round: true, letter: group, here: true, label: t("My group: {name}", { name: group }) + SEP + t("Change") }
+      : { id: "myGroupButton", main: true, icon: "people", label: t("Choose my group") };
+    setDock([myStageItem(false, true), groupButton]);
+    const button = document.getElementById("myGroupButton");
+    if (button) button.addEventListener("click", () => pickMyGroup(dept, stage, groups, group));
+  };
+
+  // ---- The final exams: one list, in date order; done ones fade, the next one is marked ----
+  if (view === "finals") {
+    const today = todayText();
+    const nextExam = season.finals.find(item => item.date >= today && !item.status);
+    const rows = season.finals.map(item => {
+      const course = item.course ? stage.courses.find(c => c.id === item.course) : null;
+      const date = dateFrom(item.date);
+      const done = item.date < today;
+      const left = timeUntil(item.start ? item.date + "T" + item.start : item.date);
+      const badge = done ? "" : item.status ? statusBadge(item) : item === nextExam ? `<span class="class-badge soon">${esc(left.words)}</span>` : "";
+      const when = [item.start ? clockText(item.start) + (item.end ? "–" + clockText(item.end) : "") : "", item.room].filter(Boolean).map(esc).join(SEP);
+      return `<li class="class-row final-row ${esc(course ? courseColor(stage, course) : "orange")}${done ? " is-over" : ""}${isCancelled(item) ? " is-cancelled" : ""}">
+        <span class="class-time final-date"><b>${date.getDate()}</b><small>${esc(date.toLocaleDateString(locale, { weekday: "short" }))}</small></span>
+        <span class="class-text"><span class="class-title">${esc(dateTitle(stage, item))}</span>${when ? `<span class="class-details">${when}</span>` : ""}${statusNote(item)}${item.note ? `<span class="class-note plain-note">${esc(item.note)}</span>` : ""}</span>
+        ${badge}
+      </li>`;
+    }).join("");
+    app.innerHTML = `
+      <a class="back" href="${base}">${esc(stageName(stage))}</a>
+      <h1>${t("Schedule")}</h1>
+      ${switcher}
+      <ul class="group class-list finals-list">${rows}</ul>`;
+    return dockUp();
+  }
+
+  // ---- The week: the coming school days, starting today, in date order (Sunday to Thursday always;
+  // Saturday or Friday only when they have classes or dates) ----
+  const days = WEEK.filter(day => (day >= 0 && day <= 4) || everyClass.some(item => item.day === day) || dates.some(item => item.date === weekDate(day)) ||
+      movedOnto(everyClass, weekDate(day)).length)
+    .sort((a, b) => weekDate(a).localeCompare(weekDate(b)));
+  const today = new Date().getDay();
+  if (scheduleFor !== dept.id + "-" + stage.id) scheduleDay = null; // another stage: start again on today
+  scheduleFor = dept.id + "-" + stage.id;
+  if (scheduleDay === null || !days.includes(scheduleDay)) {
+    const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
+    const todayLeft = days.includes(today) && classes.some(item => item.day === today && minutesOf(item.end) > nowMinutes);
+    const ahead = [1, 2, 3, 4, 5, 6, 7].map(n => (today + n) % 7).filter(day => days.includes(day)); // the coming days, in order
+    scheduleDay = todayLeft ? today : ahead.find(day => classes.some(item => item.day === day) || dates.some(item => item.date === weekDate(day)));
+    if (scheduleDay === undefined) scheduleDay = days.includes(today) ? today : ahead[0];
+  }
+
+  const dayTabs = days.map(day => {
+    const date = new Date(weekDate(day) + "T12:00"); // its next date: today, or the coming one
+    const marked = dates.some(item => item.date === weekDate(day) && !isCancelled(item)) || movedOnto(classes, weekDate(day)).length > 0; // an exam, a quiz, a moved class: the orange dot
+    return `<button class="segment day-tab news-tab${day === today ? " is-today" : ""}${marked ? " has-items" : ""}" type="button" data-day="${day}" ${day === scheduleDay ? 'aria-current="true"' : ""}
+      aria-label="${esc(date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }))}"><span>${esc(dayName(day, "short"))}</span><b>${date.getDate()}</b></button>`;
+  }).join("");
+  const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
+  const isToday = scheduleDay === today;
+  const date = weekDate(scheduleDay); // the date of the day shown
+  const dayClasses = classes.filter(item => item.day === scheduleDay && !movedFrom(item, date)).concat(movedOnto(classes, date))
+    .sort((a, b) => minutesOf(a.start) - minutesOf(b.start));
+  const movedAway = classes.filter(item => item.day === scheduleDay && movedFrom(item, date));
+  const dayDates = dates.filter(item => item.date === date);
+  // A quiz or exam during a class of the same course joins that class (one small orange line), not a row of its own
+  const inside = (item, lesson) => item.time && !item.status && lesson.course && item.course === lesson.course && !endOfDay(item) &&
+    minutesOf(item.time) >= minutesOf(lesson.start) && minutesOf(item.time) < minutesOf(lesson.end);
+  const joined = new Set();
+  const nextUp = isToday ? dayClasses.find(item => minutesOf(item.end) > nowMinutes && !cancelledOn(item, date)) : null;
+  const entries = dayClasses.map(item => {
+    const info = classInfo(stage, item);
+    const cancelled = cancelledOn(item, date);
+    const over = isToday && minutesOf(item.end) <= nowMinutes;
+    const now = isToday && !over && !cancelled && minutesOf(item.start) <= nowMinutes;
+    const next = !now && item === nextUp;
+    const kind = item.kind === "lab" ? t("Lab") : t("Lecture");
+    const details = [kind, item.room, info.teacher].filter(Boolean).map(esc).join(SEP);
+    const extra = dayDates.filter(other => inside(other, item));
+    extra.forEach(other => joined.add(other));
+    const badge = cancelled ? `<span class="class-badge cancelled">${t("Cancelled")}</span>`
+      : now ? `<span class="class-badge now">${t("Now")}</span>` : next ? `<span class="class-badge">${t("Next")}</span>`
+      : item.from ? `<span class="class-badge soon">${t("Rescheduled")}</span>`
+      : item.group && !group ? `<span class="class-badge plain">${esc(t("Group {name}", { name: item.group }))}</span>` : "";
+    return { at: minutesOf(item.start), html: `<li class="class-row ${esc(info.color)}${over ? " is-over" : ""}${now ? " is-now" : ""}${cancelled ? " is-cancelled" : ""}">
+      <span class="class-time"><b>${esc(clockText(item.start))}</b><small>${esc(clockText(item.end))}</small></span>
+      <span class="class-text">
+        <span class="class-title">${esc(info.title)}</span>
+        <span class="class-details">${details}</span>
+        ${cancelled && cancelled.note ? `<span class="class-note">${esc(cancelled.note)}</span>` : ""}
+        ${item.from ? `<span class="class-note plain-note">${esc(t("Was {when}", { when: shortDay(item.from.date) + SEP + clockText(item.fromStart) }))}</span>${item.from.note ? `<span class="class-note plain-note">${esc(item.from.note)}</span>` : ""}` : ""}
+        ${extra.map(other => `<span class="class-date">${esc(t(DATE_KINDS[other.kind] || "Event"))}${SEP}${esc(clockText(other.time))}${other.note ? SEP + esc(other.note) : ""}</span>`).join("")}
+      </span>
+      ${badge}
+    </li>` };
+  });
+  // The other dates: at their time; all-day ones first; deadlines at the end of the day
+  dayDates.filter(item => !joined.has(item)).forEach(item => {
+    const deadline = endOfDay(item);
+    entries.push({ at: deadline ? 1440 : item.time ? minutesOf(item.time) : -1, html: `<li class="class-row date-row orange${isCancelled(item) ? " is-cancelled" : ""}">
+      <span class="class-time"><b>${esc(item.time ? clockText(item.time) : t("All day"))}</b></span>
+      <span class="class-text">
+        <span class="class-title">${esc(dateTitle(stage, item))}</span>
+        <span class="kind-row">${kindLabel(item.kind)}${[item.room, item.note].filter(Boolean).length ? `<span class="class-details">${[item.room, item.note].filter(Boolean).map(esc).join(SEP)}</span>` : ""}</span>
+        ${statusNote(item)}
+      </span>
+      ${item.status ? statusBadge(item) : ""}
+    </li>` });
+  });
+  // A class moved to another day or time, on its own date: crossed out, with where it went
+  movedAway.forEach(item => {
+    const info = classInfo(stage, item);
+    const entry = movedFrom(item, date);
+    entries.push({ at: minutesOf(item.start), html: `<li class="class-row ${esc(info.color)} is-cancelled">
+      <span class="class-time"><b>${esc(clockText(item.start))}</b><small>${esc(clockText(item.end))}</small></span>
+      <span class="class-text">
+        <span class="class-title">${esc(info.title)}</span>
+        <span class="class-note plain-note">${esc(t("Moved to {when}", { when: (entry.to === date ? "" : shortDay(entry.to) + SEP) + clockText(entry.start) }))}</span>
+        ${entry.note ? `<span class="class-note plain-note">${esc(entry.note)}</span>` : ""}
+      </span>
+      <span class="class-badge soon">${t("Rescheduled")}</span>
+    </li>` });
+  });
+  // A postponed one, on its first date: crossed out, with where it went
+  dates.filter(item => isPostponed(item) && !noNewDate(item) && item.was.date === date).forEach(item => {
+    const was = item.was.time || "";
+    entries.push({ at: was ? minutesOf(was) : -1, html: `<li class="class-row date-row orange is-cancelled">
+      <span class="class-time"><b>${esc(was ? clockText(was) : t("All day"))}</b></span>
+      <span class="class-text">
+        <span class="class-title">${esc(dateTitle(stage, item))}</span>
+        <span class="kind-row">${kindLabel(item.kind)}</span>
+        <span class="class-note plain-note">${esc(t("Moved to {when}", { when: shortDay(item.date) + (item.time ? SEP + clockText(item.time) : "") }))}</span>
+      </span>
+      <span class="class-badge soon">${t("Postponed")}</span>
+    </li>` });
+  });
+  const rows = entries.sort((a, b) => a.at - b.at).map(entry => entry.html).join("");
+
+  app.innerHTML = `
+    <a class="back" href="${base}">${esc(stageName(stage))}</a>
+    <h1>${t("Schedule")}</h1>
+    ${switcher}
+    <div class="segments day-tabs schedule-days" role="tablist" aria-label="${t("Days")}" style="grid-template-columns:repeat(${days.length},1fr)">${dayTabs}</div>
+    ${rows ? `<ul class="group class-list">${rows}</ul>` : emptyState("calendar", "No classes on this day.")}`;
+
+  app.querySelectorAll(".day-tab").forEach(button => button.addEventListener("click", () => {
+    scheduleDay = Number(button.dataset.day);
+    route(true); // the same page, drawn again on that day
+  }));
+  dockUp();
+}
+// Which group: one short list. The choice shows only that group's classes (and the ones for everyone),
+// in the schedule, in Coming up, and in notifications.
+async function pickMyGroup(dept, stage, groups, now) {
+  const choices = groups.map(name => ({ label: t("Group {name}", { name: name }) + (name === now ? "  ✓" : ""), value: name }))
+    .concat([{ label: t("Show every group"), value: "" }]);
+  const picked = await chooseFrom(t("Which group are you in?"), choices);
+  if (picked === undefined || picked === null || picked === now) return;
+  setMyGroup(dept, stage, picked);
+  // Notifications follow the group: the helper is told (nothing is asked again)
+  const saved = savedNotify();
+  if (saved && saved.topics.includes(dept.id + "-" + stage.id) && pushSupport() === "yes" && Notification.permission === "granted") {
+    notifySetup().then(setup => setup && subscribe(setup, saved.topics)).catch(() => { /* tried again next time */ });
+  }
+  route(true);
+}
+
 // ----- A stage’s channel: pick a semester, then see its courses -----
 function showStage(dept, stage, semester) {
   const base = "#" + dept.id + "-" + stage.id;
@@ -1357,7 +1783,7 @@ function showStage(dept, stage, semester) {
   app.innerHTML = `
     <a class="back" href="#${dept.id}">${esc(localName(dept))}</a>
     <h1>${esc(stageName(stage))}</h1>
-    ${comingUpCard(dept, stage.id)}
+    ${comingUpCard(dept, stage.id, stage)}
     <nav class="segments" aria-label="${t("Semester")}">${segments}</nav>
     ${courses.length
       ? `<div class="courses">${courseWidgets}</div>`
@@ -1369,8 +1795,9 @@ function showStage(dept, stage, semester) {
   const go = continueItem(true);
   // The same bar as the home page (Continue, My stage), and the stage's announcements, with how many are new
   const news = newsItem(dept, announcementsFor(dept, stage.id), stage.id);
-  if (mine) return nextStepDock(isMine, news);
-  setDock([go, { id: "myStageButton", main: !go, icon: "plus", name: t("Make this my stage") }, news]);
+  const schedule = scheduleItem(dept, stage);
+  if (mine) return nextStepDock(isMine, news, schedule);
+  setDock([go, { id: "myStageButton", main: !go, icon: "plus", name: t("Make this my stage") }, schedule, news]);
   document.getElementById("myStageButton").addEventListener("click", () => {
     setMyStage({ dept: dept.id, stage: stage.id });
     route(true);
@@ -2324,19 +2751,72 @@ function keyBytes(text) {
   return Uint8Array.from(plain, c => c.charCodeAt(0));
 }
 // Turns notifications on (or changes the stages): asks the browser, then tells the helper
-async function subscribe(setup, topics) {
-  const permission = await Notification.requestPermission();
-  if (permission !== "granted") throw new Error(t("Notifications are blocked. Allow them for Opely in the browser’s settings."));
-  const registration = await navigator.serviceWorker.register("sw.js");
-  await navigator.serviceWorker.ready;
-  let subscription = await registration.pushManager.getSubscription();
-  if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(setup.key) });
-  const response = await fetch(setup.worker.replace(/\/+$/, "") + "/subscribe", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ subscription: subscription.toJSON(), topics: topics, lang: lang })
-  });
-  if (!response.ok) throw new Error(t("Couldn’t reach Opely’s notifications. Try again later."));
-  setSavedNotify({ topics: topics, endpoint: subscription.endpoint, lang: lang });
+// The stages a student follows, and the group chosen in each ("cs-stage2-group-a"), so a cancelled lab
+// of group B doesn't reach group A
+function withGroups(topics) {
+  const groups = savedGroups();
+  return topics.concat(topics.filter(topic => groups[topic]).map(topic => {
+    const [deptId, ...rest] = topic.split("-");
+    return groupTopic(deptId, rest.join("-"), groups[topic]);
+  }));
+}
+// Asks the browser for permission. It must be the first thing a tap does: iPhones (and Firefox) refuse the
+// question once anything else has been waited for, like loading a file. Pass the result to subscribe().
+function askPermission() {
+  if (!("Notification" in window)) return Promise.resolve("denied");
+  if (Notification.permission === "granted") return Promise.resolve("granted");
+  try {
+    const asked = Notification.requestPermission();
+    return asked && asked.then ? asked : Promise.resolve(Notification.permission); // old Safari answers without a promise
+  } catch (error) { return Promise.resolve(Notification.permission); }
+}
+// Gives up on a step that never finishes (a phone that never answers), with a clear message
+function inTime(promise, seconds) {
+  return Promise.race([promise, new Promise((_, fail) => setTimeout(() => fail(Object.assign(new Error("timeout"), { name: "TimeoutError" })), seconds * 1000))]);
+}
+// The same key? (a phone that turned notifications on before the owner made new keys keeps the old one)
+function sameKey(buffer, bytes) {
+  if (!buffer) return true; // the browser doesn't tell: keep it
+  const old = new Uint8Array(buffer);
+  return old.length === bytes.length && old.every((byte, i) => byte === bytes[i]);
+}
+// What went wrong, in words a student understands (and a short code to tell the admins)
+function notifyProblem(error) {
+  const name = (error && error.name) || "";
+  const text = String((error && error.message) || error || "");
+  if (error && error.opely) return text; // our own message
+  if (name === "NotAllowedError" || /permission|denied|blocked/i.test(text)) return t("Notifications are blocked. Allow them for Opely in the browser’s settings.");
+  if (name === "TimeoutError") return t("This took too long. Check your internet and try again.") + " (timeout)";
+  if (name === "AbortError" || /push service|registration failed|not supported/i.test(text))
+    return t("This phone or browser can’t receive Opely’s notifications. Try them in Chrome, Safari or Firefox.") + " (" + (name || "push") + ")";
+  if (/fetch|network|load failed/i.test(text)) return t("Couldn’t reach Opely’s notifications. Try again later.");
+  return t("Notifications couldn’t be turned on.") + " (" + (name || text.slice(0, 40)) + ")";
+}
+const ourError = text => Object.assign(new Error(t(text)), { opely: true });
+
+async function subscribe(setup, topics, permission) {
+  const answer = await (permission || askPermission());
+  if (answer !== "granted") throw ourError("Notifications are blocked. Allow them for Opely in the browser’s settings.");
+  try {
+    const registration = await inTime(navigator.serviceWorker.register("sw.js"), 20);
+    if (!registration.active) await inTime(navigator.serviceWorker.ready, 20);
+    const key = keyBytes(setup.key);
+    let subscription = await registration.pushManager.getSubscription();
+    if (subscription && !sameKey(subscription.options && subscription.options.applicationServerKey, key)) {
+      await subscription.unsubscribe().catch(() => { /* replaced below anyway */ }); // an old key: start again with the new one
+      subscription = null;
+    }
+    if (!subscription) subscription = await inTime(registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }), 30);
+    const response = await inTime(fetch(setup.worker.replace(/\/+$/, "") + "/subscribe", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subscription: subscription.toJSON(), topics: withGroups(topics), lang: lang })
+    }), 20);
+    if (!response.ok) throw ourError("Couldn’t reach Opely’s notifications. Try again later.");
+    setSavedNotify({ topics: topics, endpoint: subscription.endpoint, lang: lang });
+    if (!savedNotify()) throw ourError("This browser doesn’t keep Opely’s settings (private browsing?). Open Opely normally and try again.");
+  } catch (error) {
+    throw Object.assign(new Error(notifyProblem(error)), { opely: true });
+  }
 }
 async function unsubscribe(setup) {
   const saved = savedNotify();
@@ -2393,12 +2873,13 @@ async function showNotifications() {
   const tell = (text, bad) => { message.textContent = text; message.classList.toggle("error-text", !!bad); };
   const busy = on => { toggle.disabled = on; app.querySelectorAll("[data-topic]").forEach(chip => { chip.disabled = on; }); };
   async function apply() {
+    const permission = toggle.checked ? askPermission() : null; // first, while it is still the tap (iPhone)
     busy(true);
     try {
       if (toggle.checked) {
         if (!chosen.size) { toggle.checked = false; tell(t("Choose at least one stage first."), true); return; }
         tell(t("Saving…"));
-        await subscribe(setup, Array.from(chosen));
+        await subscribe(setup, Array.from(chosen), permission);
         tell(t("You’ll get a notification when something new is added."));
       } else {
         await unsubscribe(setup);
@@ -2596,6 +3077,8 @@ async function showSettings(page) {
   // Notifications: one switch. Turning it on follows My stage (or the stages chosen before).
   on("notifySwitch", "change", async event => {
     const toggle = event.target;
+    // The phone's question comes first, in the tap itself: iPhones ignore it after anything is loaded
+    const permission = toggle.checked && pushSupport() === "yes" ? askPermission() : null;
     const sayIt = (text, bad) => { const line = document.getElementById("notifySay"); if (line) { line.textContent = t(text); line.classList.toggle("error-text", !!bad); } };
     toggle.disabled = true;
     try {
@@ -2610,7 +3093,7 @@ async function showSettings(page) {
       const topics = before ? before.topics : mine ? [mine.dept + "-" + mine.stage] : [];
       if (!topics.length) { location.hash = "#notifications"; return; } // no stage yet: choose them there
       sayIt("Saving…");
-      await subscribe(setup, topics);
+      await subscribe(setup, topics, permission);
       route(true); // redrawn the normal way, so its back link moves into the top bar
     } catch (error) {
       toggle.checked = !!savedNotify();
@@ -2752,7 +3235,7 @@ function depthOf(name) {
   if (name === "" || name === "home" || name === "settings") return 0;
   if (name === "about" || name === "search" || name === "notifications") return 1;
   const parts = name.split("-");
-  if (/^(sem\d|sources|labs)$/.test(parts[parts.length - 1])) parts.pop();
+  if (/^(sem\d|sources|labs|d\d{8}|weekly|finals|up|ann)$/.test(parts[parts.length - 1])) parts.pop();
   if (parts[3] === "archive") return parts.length + 1; // the archive sits deeper than the course
   if (parts[2] === "archived") return 2.5; // a stage's archived courses: between the stage and a course
   return parts.length;
@@ -2802,6 +3285,7 @@ function drawRoute(name) {
   // Tidy up after a PDF that was being viewed
   viewNumber += 1;
   closeReader();
+  if (!/-schedule(-sem\d|-weekly|-finals)?$/.test(name)) scheduleDay = null; // the schedule opens on today again next time
   if (fileUrl) { URL.revokeObjectURL(fileUrl); fileUrl = null; }
   if (pageWatcher) { pageWatcher.disconnect(); pageWatcher = null; }
 
@@ -2829,13 +3313,20 @@ function drawRoute(name) {
   if (!content[dept.id]) return showLoading();
   const stages = content[dept.id].stages;
   if (stageId === undefined) return showDepartment(dept, stages);
-  if (stageId === "news") return showNews(dept, stages, courseId); // #cs-news, or one stage's: #cs-news-stage1
+  if (stageId === "news") { // #cs-news, one stage's: #cs-news-stage1, and a day: #cs-news-stage1-d20261208
+    const rest = name.split("-").slice(2);
+    const day = rest.find(part => /^d\d{8}$/.test(part));
+    const stagePart = rest.find(part => !/^(d\d{8}|up|ann)$/.test(part));
+    return showNews(dept, stages, stagePart, rest.includes("up") ? "up" : rest.includes("ann") ? "news" : null);
+  }
 
   const stage = stages.find(s => s.id === stageId);
   if (!stage) return showNotFound();
   if (courseId === undefined) return showStage(dept, stage, currentSemester(stage));
   if (courseId === "sem1") return showStage(dept, stage, 1);
   if (courseId === "sem2") return showStage(dept, stage, 2);
+  if (courseId === "schedule") return showSchedule(dept, stage, lectureKey === "sem1" ? 1 : lectureKey === "sem2" ? 2 : 0,
+    lectureKey === "finals" || lectureKey === "weekly" ? lectureKey : null);
 
   if (courseId === "archived") return showArchivedCourses(dept, stage);
   const course = stage.courses.find(s => s.id === courseId) || archivedCourse(stage, courseId);
@@ -3045,6 +3536,21 @@ async function refreshFile(path, shownText, use) {
   return true;
 }
 
+// The home page: My stage's department, checked once for news (its schedule shows in the bar).
+// Nothing is downloaded again when the file hasn't changed.
+let myDepartmentChecked = false;
+async function refreshMyDepartment() {
+  if (myDepartmentChecked) return;
+  const mine = myStage();
+  const dept = mine && departments.find(d => d.id === mine.dept);
+  if (!dept) return;
+  myDepartmentChecked = true;
+  try {
+    const shown = content[dept.id] ? content[dept.id].text : savedCopy(dept.data);
+    if (await refreshFile(dept.data, shown, text => useDepartment(dept.id, text)) && (!shownName || shownName === "home")) route(true);
+  } catch (error) { /* offline: the saved copy stays */ }
+}
+
 // Refreshes the catalog and the department being viewed, then redraws if anything changed
 async function refresh() {
   try {
@@ -3099,21 +3605,32 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   if (!standalone && !window.OPELY_SWIPE) return;
   const rtl = () => document.documentElement.dir === "rtl";
   let startX = null, startY = 0, moved = 0, sliding = false;
+  // Puts the page back in its place (sliding back when it was dragged). Called whenever a swipe ends in any way,
+  // so the page can never stay stuck half-way or pushed to the side.
+  const settle = animate => {
+    app.style.transition = animate ? "transform 0.22s, opacity 0.22s" : "none";
+    app.style.transform = "";
+    app.style.opacity = "";
+    setTimeout(() => { app.style.transition = ""; }, 240);
+  };
+  const stop = () => { const was = sliding; startX = null; sliding = false; moved = 0; if (was) settle(true); };
   addEventListener("touchstart", event => {
-    startX = null;
-    if (event.touches.length !== 1 || !shownName || shownName === "home" || document.querySelector(".sheet-backdrop")) return;
+    if (event.touches.length !== 1) { stop(); return; } // a second finger: no swipe, the page goes back
+    startX = null; sliding = false;
+    if (!shownName || shownName === "home" || document.querySelector(".sheet-backdrop")) return;
     const x = event.touches[0].clientX;
     if ((rtl() ? innerWidth - x : x) > 24) return; // only from the very edge
-    startX = x; startY = event.touches[0].clientY; moved = 0; sliding = false;
+    startX = x; startY = event.touches[0].clientY; moved = 0;
   }, { passive: true });
   addEventListener("touchmove", event => {
     if (startX === null) return;
+    if (event.touches.length !== 1) { stop(); return; }
     const touch = event.touches[0];
     const along = (touch.clientX - startX) * (rtl() ? -1 : 1);
     const across = Math.abs(touch.clientY - startY);
     if (!sliding) {
       if (across > 12 && across > along) { startX = null; return; } // scrolling, not going back
-      if (along > 10) sliding = true;
+      if (along > 10 && along > across) sliding = true; // clearly sideways
     }
     if (sliding) {
       moved = Math.max(0, along);
@@ -3124,14 +3641,15 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   }, { passive: true });
   addEventListener("touchend", () => {
     if (startX === null) return;
-    startX = null;
     const go = sliding && moved > Math.min(100, innerWidth * 0.28);
-    app.style.transition = go ? "none" : "transform 0.22s, opacity 0.22s";
-    app.style.transform = "";
-    app.style.opacity = "";
-    setTimeout(() => { app.style.transition = ""; }, 240);
+    startX = null; sliding = false; moved = 0;
+    settle(!go);
     if (go) { skipMotion = true; location.hash = dockBack || "#home"; }
   });
+  // Interrupted (a notification, the phone's own gesture) or put in the background: the page goes back
+  addEventListener("touchcancel", stop);
+  addEventListener("blur", stop);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 })();
 
 // Start: show the copies saved in this browser, then ask the site for the newest

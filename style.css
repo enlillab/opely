@@ -15,8 +15,8 @@
 :root {
   --bg: #F2F2F7;
   --label: #0B0B10;
-  --secondary: rgba(28, 28, 40, 0.6);
-  --tertiary: rgba(28, 28, 40, 0.34);
+  --secondary: rgba(28, 28, 40, 0.68); /* strong enough for small grey text on white and on grey */
+  --tertiary: rgba(28, 28, 40, 0.38);
   --separator: rgba(20, 20, 45, 0.09);
   --tint: #007AFF;
   --red: #FF3B30;
@@ -168,7 +168,7 @@ h1, .title, .text-block, .message, .grow { unicode-bidi: plaintext; }
 @keyframes push-rtl { from { opacity: 0; transform: translateX(-28%); } to { opacity: 1; transform: none; } }
 @keyframes pop-rtl  { from { opacity: 0; transform: translateX(18%); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #app.push, #app.pop, #app.fade { animation: fade 0.2s ease both; } }
-body { overflow-x: clip; } /* the slide never makes the page scroll sideways */
+body { overflow-x: hidden; overflow-x: clip; } /* the page never scrolls sideways ("hidden" for older iPhones) */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Icons (see icons.js) ---------- */
@@ -594,6 +594,8 @@ input[type="file"]:disabled::file-selector-button { opacity: 0.5; cursor: defaul
 .toast.error { color: var(--red); }
 .toast.done { color: var(--green); }
 .toast .ic { margin-inline-end: 6px; }
+/* Above the bottom bar when there is one, so a message never covers its buttons */
+body.has-dock .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 88px); }
 
 /* ---------- File viewer (a PDF shown inside the page) ---------- */
 .pages { display: grid; gap: 10px; margin: 20px -16px 0; } /* edge to edge on a phone */
@@ -2053,3 +2055,169 @@ body.reading .nav { background: none !important; box-shadow: none !important; -w
 .reader-find:not([hidden]) ~ .page-badge { top: calc(env(safe-area-inset-top, 0px) + 112px); }
 /* while reading, nothing clips the reader (the wide-screen background trick of .wrap would cut its top) */
 body.reading .wrap { clip-path: none !important; box-shadow: none !important; }
+
+/* =====================================================================
+   THE WEEKLY SCHEDULE: day tabs, then the day's classes as a list (each with its course's colour)
+   ===================================================================== */
+.day-tabs { margin-top: 16px; }
+.day-tabs .segment { position: relative; padding: 4px 2px; font-size: 14px; }
+.day-tabs .segment.is-today::after { /* a small blue dot under today */
+  content: ""; position: absolute; bottom: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px;
+  border-radius: 50%; background: var(--tint);
+}
+h2.schedule-day { margin: 22px 16px 8px; }
+.class-list > li + li::before { inset-inline-start: 102px; }
+.class-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; }
+.class-time { flex: none; width: 74px; white-space: nowrap; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.class-time b { font-size: 15px; font-weight: 650; color: var(--label); }
+.class-time small { font-size: 13px; color: var(--secondary); }
+.class-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--c, var(--tertiary)); line-height: 1.3; }
+.class-title { font-weight: 600; overflow-wrap: anywhere; }
+.class-details { font-size: 13px; color: var(--secondary); overflow-wrap: anywhere; }
+.class-badge { flex: none; padding: 4px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 700;
+  color: var(--tint); background: color-mix(in srgb, var(--tint) 14%, transparent); }
+.class-badge.now { color: #FFFFFF; background: var(--green); }
+.class-badge.plain { color: var(--secondary); background: var(--field); font-weight: 600; }
+.class-row.is-over { opacity: 0.45; }
+.class-row.is-now { background: color-mix(in srgb, var(--green) 9%, transparent); }
+/* The bar's calendar: a small dot when a class starts within 30 minutes */
+.dock-dot { position: absolute; top: 9px; inset-inline-end: 9px; width: 9px; height: 9px; border-radius: 50%;
+  background: #FF9500; box-shadow: 0 0 0 2px var(--surface); animation: badge-pop 0.45s var(--spring, ease) both; }
+
+/* Admin: a stage's schedule, day by day */
+.schedule-admin h2.label { margin: 22px 16px 8px; }
+.schedule-admin .class-list .row { gap: 12px; }
+.row .class-text.grow { padding-inline-start: 12px; }
+
+/* Coming up: its header holds the next class, small, as a pill that opens the schedule */
+.up-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.up-head .kicker { flex: none; }
+.up-class { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 72%; padding: 3px 9px 3px 7px;
+  border-radius: var(--r-pill); font-size: 12px; line-height: 1.3; color: var(--label);
+  background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.up-class .ic { flex: none; width: 13px; height: 13px; color: var(--secondary); }
+.up-class-when { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.up-class-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--secondary); }
+.up-class.now .ic, .up-class.now .up-class-when { color: var(--green); }
+.up-class.soon .ic, .up-class.soon .up-class-when { color: #C93400; }
+.up-class:active { transform: scale(0.96); }
+
+/* A cancelled class: still in its place, faded and crossed out, with the admin's note */
+.class-row.is-cancelled .class-title { text-decoration: line-through; color: var(--secondary); }
+.class-row.is-cancelled .class-time, .class-row.is-cancelled .class-details { opacity: 0.55; }
+.class-row.is-cancelled .class-text { border-inline-start-color: var(--red); }
+.class-note { font-size: 13px; font-weight: 600; color: var(--red); overflow-wrap: anywhere; }
+.class-badge.cancelled { color: var(--red); background: color-mix(in srgb, var(--red) 13%, transparent); }
+.up-class.cancelled .ic, .up-class.cancelled .up-class-when { color: var(--red); }
+/* The bar's My group button: the group's letter */
+.dock-letter { font-family: var(--font-display); font-size: 19px; font-weight: 750; line-height: 1; }
+.dock .dock-button.is-here .dock-letter { color: var(--green); }
+
+/* Announcements, day by day: the week's name with arrows, then the days (with their date) */
+.week-nav { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.week-words { flex: 1; font-size: 15px; font-weight: 600; color: var(--label); }
+.week-nav button { min-height: 0; min-width: 0; box-shadow: none; }
+.week-step { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+  color: var(--tint); background: var(--field); cursor: pointer; }
+.week-step .ic { width: 16px; height: 16px; }
+.week-step.prev .ic { transform: scaleX(-1); }
+[dir="rtl"] .week-step.prev .ic { transform: none; }
+[dir="rtl"] .week-step:not(.prev) .ic { transform: scaleX(-1); }
+.week-today { flex: none; height: 30px; border: 0; padding: 0 12px; border-radius: var(--r-pill); font: inherit; font-size: 14px; font-weight: 600;
+  color: var(--tint); background: color-mix(in srgb, var(--tint) 12%, transparent); cursor: pointer; }
+.week-nav + .day-tabs { margin-top: 10px; }
+.news-tab { display: flex; flex-direction: column; gap: 1px; min-height: 52px; line-height: 1.1; }
+.news-tab span { font-size: 12px; color: var(--secondary); font-weight: 500; }
+.news-tab b { font-size: 17px; font-weight: 600; color: var(--tertiary); font-variant-numeric: tabular-nums; }
+.news-tab.has-items b { color: var(--label); font-weight: 700; }
+.news-tab.has-items::before, .admin-day.has-items::before { /* a small orange dot: something on this day */
+  content: ""; position: absolute; top: 5px; inset-inline-end: 8px; width: 6px; height: 6px; border-radius: 50%; background: #FF9500; }
+.news-tab.is-today b { color: var(--tint); }
+.news-text { font-size: 14px; color: var(--label); line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
+.news-row { align-items: flex-start; }
+.news-row .class-badge { margin-top: 2px; }
+.news-icon .ic { width: 20px; height: 20px; color: var(--tint); }
+.news-list .class-time { width: 64px; }
+.news-list > li + li::before { inset-inline-start: 92px; }
+.class-badge.soon { color: #C93400; background: color-mix(in srgb, #FF9500 16%, transparent); }
+
+/* Without a heading over it, the day's list sits just under the days */
+.day-tabs + .class-list, .day-tabs + .empty-state { margin-top: 16px; }
+.schedule-days .news-tab b { color: var(--label); } /* the schedule: every day has its classes */
+.schedule-days .news-tab.is-today b { color: var(--tint); }
+.day-tabs + .schedule-admin { margin-top: 16px; }
+.day-tabs + .news-list { margin-top: 16px; }
+#app > h1 + .day-tabs, body.title-nav #app > .day-tabs:first-of-type { margin-top: 8px; }
+
+/* Academic dates in the schedule: a quiz inside its class (one orange line), or a row of its own */
+.class-date { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 13px; font-weight: 700; color: #C93400; overflow-wrap: anywhere; }
+.class-date::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #FF9500; flex: none; }
+.date-row .class-text { border-inline-start-color: #FF9500; }
+/* The final exams: the day's number, big, then the course */
+.final-date b { font-family: var(--font-display); font-size: 24px; font-weight: 750; line-height: 1; }
+.final-date small { margin-top: 2px; }
+.segments + .finals-list { margin-top: 16px; }
+.segments + .day-tabs { margin-top: 10px; }
+
+/* Announcements: plain news, newest first */
+.news-feed { margin-top: 12px; }
+.news-item { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; }
+.news-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.news-title { font-weight: 650; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.news-meta { font-size: 13px; color: var(--secondary); }
+
+/* An activity's type: a small coloured label with its icon (Discussion, Submission, Quiz, Midterm) */
+.kind-label { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 2px; padding: 2px 8px 2px 6px;
+  border-radius: var(--r-pill); font-size: 12px; font-weight: 650; color: var(--c, var(--secondary));
+  background: color-mix(in srgb, var(--c, var(--secondary)) 13%, transparent); }
+.kind-label .ic { width: 12px; height: 12px; }
+.kind-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.kind-row .kind-label { margin-top: 0; }
+.class-note.plain-note { color: var(--secondary); font-weight: 500; }
+.seg-dot { display: inline-block; width: 7px; height: 7px; margin-inline-start: 4px; border-radius: 50%; background: var(--red); vertical-align: middle; }
+.final-date small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* ---- Spacing and contrast (the schedule, activities and their lists) ---- */
+/* A little more room in each row, and between its lines */
+.class-row { padding: 12px 16px; }
+.class-text { gap: 4px; }
+.class-list .class-title { line-height: 1.3; }
+.kind-row { margin-top: 1px; }
+.class-note, .class-date { margin-top: 1px; }
+/* Coloured labels: the colour darkened in light mode (and lightened in dark mode), so their text is easy to read */
+.kind-label { color: color-mix(in srgb, var(--c, var(--secondary)) 52%, #000000); background: color-mix(in srgb, var(--c, var(--secondary)) 15%, transparent); }
+.class-badge { color: color-mix(in srgb, var(--tint) 82%, #000000); }
+.class-badge.soon { color: #A42E00; background: color-mix(in srgb, #FF9500 18%, transparent); }
+.class-badge.cancelled { color: #C4170D; }
+.class-date { color: #A42E00; }
+.class-note { color: #C4170D; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .kind-label { color: color-mix(in srgb, var(--c, var(--secondary)) 72%, #FFFFFF); background: color-mix(in srgb, var(--c, var(--secondary)) 22%, transparent); }
+  :root:not([data-theme="light"]) .class-badge { color: color-mix(in srgb, var(--tint) 70%, #FFFFFF); }
+  :root:not([data-theme="light"]) .class-badge.soon, :root:not([data-theme="light"]) .class-date { color: #FFB340; }
+  :root:not([data-theme="light"]) .class-badge.cancelled, :root:not([data-theme="light"]) .class-note { color: #FF6961; }
+}
+:root[data-theme="dark"] .kind-label { color: color-mix(in srgb, var(--c, var(--secondary)) 72%, #FFFFFF); background: color-mix(in srgb, var(--c, var(--secondary)) 22%, transparent); }
+:root[data-theme="dark"] .class-badge { color: color-mix(in srgb, var(--tint) 70%, #FFFFFF); }
+:root[data-theme="dark"] .class-badge.soon, :root[data-theme="dark"] .class-date { color: #FFB340; }
+:root[data-theme="dark"] .class-badge.cancelled, :root[data-theme="dark"] .class-note { color: #FF6961; }
+.class-badge.now { color: #FFFFFF; }
+.class-note.plain-note { color: var(--secondary); }
+/* The admin stage page: Schedule and Activities cards, then the semesters */
+.stage-tools { margin-top: 12px; }
+.stage-tools + .segments { margin-top: 18px; }
+.segments + .schedule-admin, .segments + .news-list { margin-top: 16px; }
+
+/* Postponed or cancelled: the switch on an edit form; crossed out in lists */
+.form-list > .status-switch { margin: 14px 0 8px; }
+.form-list > .status-was { margin: 0 0 10px; }
+.is-cancelled .class-title { text-decoration: line-through; color: var(--secondary); }
+.class-row.is-cancelled .kind-row { opacity: 0.55; }
+.class-row.is-cancelled .class-note.plain-note { opacity: 1; }
+:root .class-note.plain-note, :root:not([data-theme="light"]) .class-note.plain-note { color: var(--secondary); } /* grey in dark mode too */
+.class-note.plain-note { white-space: pre-line; } /* details written on more than one line */
+.moved-list + form.form-list { margin-top: 12px; }
+.segments + .moved-list { margin-top: 16px; }
+a.up-card:active { transform: scale(0.98); }
+.up-head .chev, .up-head > svg { flex: none; }

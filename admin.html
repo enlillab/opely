@@ -363,7 +363,7 @@ function isFullName(name) {
 // Makes an id like "cs101" from a course code like "CS 101"
 function makeCourseId(code, stage) {
   let id = code.toLowerCase().replace(/[^a-z0-9]/g, "") || "course";
-  if (["sem1", "sem2", "news", "archived"].includes(id)) id = "c" + id; // these words are used in page addresses
+  if (["sem1", "sem2", "news", "archived", "schedule", "activities"].includes(id)) id = "c" + id; // these words are used in page addresses
   let unique = id;
   let n = 2;
   const taken = stage.courses.concat(stage.archivedCourses || []); // an archived course keeps its address
@@ -853,16 +853,36 @@ function showStage(stage, semester) {
   app.innerHTML = `
     ${ownerView ? `<a class="back" href="#home">${esc(localName(dept))}</a>` : ""}
     <h1 class="${ownerView ? "" : "home-title"}">${esc(stageName(stage))}</h1>
+    ${stageTools(stage, semester)}
     <nav class="segments" aria-label="${t("Semester")}">${segments}</nav>
     ${courses.length ? `<div class="courses">${courseWidgets}</div>` : emptyState("book", "No courses yet.")}
     ${archivedCoursesRow(stage)}
     ${ownerView ? "" : `${settings.owner ? `<ul class="group icons settings-list"><li><a class="row" href="#admins">${tile("people", "indigo")}<span class="grow">${t("Admins")}</span><span class="end">${admins.length}</span></a></li></ul>` : ""}
     ${accountRows()}`}`;
   if ($("heroSignOut")) $("heroSignOut").addEventListener("click", () => $("changeButton").click());
-  // The bar: add a course, and the stage's announcements
-  setDock([
-    { href: `${base}-sem${semester}-add`, main: true, icon: "plus", label: t("Add course") },
-    { href: ownerView ? base + "-news" : "#news", icon: "megaphone", label: t("Announcements") }]);
+  // The bar: one + for everything (Schedule and Activities are the two cards at the top)
+  setDock([{ id: "quickAdd", main: true, icon: "plus", label: t("Add") }]);
+  $("quickAdd").addEventListener("click", () => quickAdd(stage, semester, true));
+}
+
+// The stage's Schedule and Activities: two cards the size of the course cards, at the top of its page
+function stageTools(stage, semester) {
+  const base = "#" + stage.id;
+  const classes = (stage.schedule || []).filter(item => (item.semester || 1) === semester).length;
+  const coming = (stage.dates || []).filter(item => item.date >= today()).length + (stage.finals || []).filter(item => item.date >= today()).length;
+  const arrow = icon("chevron", "flip chev");
+  return `<div class="courses stage-tools">
+    <a class="widget card-size tinted teal" href="${base}-schedule-sem${semester}">
+      <span class="head">${tile("calendar", "teal")}${arrow}</span>
+      <span class="title">${t("Schedule")}</span>
+      <span class="foot">${classes ? esc(t(classes === 1 ? "{n} class a week" : "{n} classes a week", { n: classes })) : t("No classes yet")}</span>
+    </a>
+    <a class="widget card-size tinted orange" href="${base}-activities">
+      <span class="head">${tile("megaphone", "orange")}${arrow}</span>
+      <span class="title">${t("Activities")}</span>
+      <span class="foot">${coming ? esc(t("{n} coming up", { n: coming })) : t("Nothing coming up")}</span>
+    </a>
+  </div>`;
 }
 
 // ---------- The owner's home: every stage of a department, and a switch between departments ----------
@@ -2150,8 +2170,8 @@ function chooseFrom(title, choices) {
     backdrop.className = "sheet-backdrop";
     backdrop.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(title)}">
       <p class="sheet-title">${esc(title)}</p>
-      <div class="group">${choices.map((choice, i) => `<button type="button" class="row sheet-option${choice.current ? " current" : ""}" data-i="${i}">
-        <span class="grow">${esc(choice.label)}</span>${choice.current ? icon("check") : ""}</button>`).join("")}</div>
+      <div class="group${choices.some(choice => choice.icon) ? " icons" : ""}">${choices.map((choice, i) => `<button type="button" class="row sheet-option${choice.current ? " current" : ""}" data-i="${i}">
+        ${choice.icon ? tile(choice.icon, choice.color || "blue") : ""}<span class="grow">${esc(choice.label)}</span>${choice.current ? icon("check") : ""}</button>`).join("")}</div>
       <button type="button" class="sheet-cancel">${t("Cancel")}</button>
     </div>`;
     const close = value => { backdrop.classList.add("closing"); setTimeout(() => backdrop.remove(), 200); resolve(value); };
@@ -2423,7 +2443,7 @@ function timeFields(item) {
   const [eventDay, eventTime] = (item && item.event || "").split("T");
   const [untilDay, untilTime] = (item && item.until || "").split("T");
   return `
-      <div class="field"><label for="newsEventDay">${t("Exam or event (optional)")}</label>
+      <div class="field"${item && item.event ? "" : " hidden"}><label for="newsEventDay">${t("Exam or event (optional)")}</label>
         <div class="two"><input id="newsEventDay" type="date" value="${esc(eventDay || "")}" aria-label="${t("Date")}"><input id="newsEventTime" type="time" value="${esc(eventTime || "")}" aria-label="${t("Time")}"></div>
 </div>
       <div class="field"><label for="newsUntilDay">${t("Remove it after (optional)")}</label>
@@ -2467,6 +2487,7 @@ function showNews(stage) {
       ${removable(item) ? `<a class="edit-button" href="#newsedit-${esc(item.id || "")}" aria-label="${t("Edit")}">${icon("pencil")}</a>` : ""}
       ${removable(item) ? `<button class="delete" type="button" aria-label="${t("Delete")}" data-key="${i}">${icon("trash")}${t("Delete")}</button>` : `<span class="end small">${t("From the owner")}</span>`}
     </span></li>`).join("");
+  const dayView = news.length ? `<ul class="group news-list">${rows}</ul>` : emptyState("megaphone", "No announcements yet.");
 
   // The owner chooses who receives it: all stages, or any of them
   const chosen = new Set(fromStage ? [own.id] : []);
@@ -2491,9 +2512,9 @@ function showNews(stage) {
   const back = owner ? (fromStage ? "#" + own.id : "#home") : "#home";
   app.innerHTML = `
     <a class="back" href="${back}">${esc(owner && !fromStage ? localName(dept) : stageName(own))}</a>
-    <h1>${t("Announcements")}</h1>
-    <p class="lead secondary">${owner && !fromStage ? esc(localName(dept)) : esc(t("Students of {stage} see these.", { stage: stageName(own) }))}</p>
-    ${news.length ? `<ul class="group news-list">${rows}</ul>` : emptyState("megaphone", "No announcements yet.")}
+    <h1>${owner && !fromStage ? t("Announcements") : t("Activities")}</h1>
+    ${owner && !fromStage ? "" : activityParts(own, "news")}
+    ${dayView}
     <form class="card" novalidate id="newsForm" hidden>
       <div class="card-head"><h2>${t("New announcement")}</h2></div>
       ${recipients}
@@ -2503,6 +2524,7 @@ function showNews(stage) {
       <button class="primary" type="submit" data-icon="megaphone">${icon("megaphone")}${t("Post announcement")}</button>
     </form>`;
   openFormFromBar("newsForm", t("New announcement"), "newsTitle");
+  if (openNewsForm) { openNewsForm = false; $("openForm").click(); } // from the + sheet: straight to the form
 
   // A group of pills: tapping one adds or removes it; the "All" pill clears the others;
   // choosing every one is the same as All, and nothing chosen means All
@@ -2622,6 +2644,611 @@ function showNewsEdit(id) {
   });
 }
 
+// ---------- A stage's weekly schedule: the classes of each day, for each semester ----------
+// Saved in the stage: stage.schedule = [{ id, semester, day (0 Sunday … 6 Saturday), start "08:30",
+// end "10:00", course (a course's id) or title, kind "lecture"|"lab", room, teacher, group ("" = everyone) }]
+const WEEK = [6, 0, 1, 2, 3, 4, 5]; // Saturday first, as in Iraq
+const dayName = (day, style) => new Date(2023, 0, 1 + day).toLocaleDateString(locale, { weekday: style || "long" });
+const clockText = time => new Date("2000-01-01T" + time).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+const minutesOf = time => { const [h, m] = String(time || "0:0").split(":").map(Number); return h * 60 + (m || 0); };
+function classTitle(stage, item) {
+  const course = item.course ? stage.courses.find(c => c.id === item.course) : null;
+  if (item.course && !course) return t("A removed course (students don’t see it)");
+  return course ? course.title : (item.title || t("Class"));
+}
+// The form for a class (new, or one being changed)
+// The groups to choose from: A to D, and any other a class of this stage already uses
+function groupChoices(stage, keep) {
+  const used = (stage.schedule || []).map(item => (item.group || "").trim()).filter(Boolean);
+  return [...new Set(["A", "B", "C", "D", ...used, ...(keep ? [keep] : [])])].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+}
+function classForm(stage, semester, item, day) {
+  const courses = stage.courses.filter(course => course.semester === semester)
+    .sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
+  const value = item || { day: day === undefined ? new Date().getDay() : day, start: "08:30", end: "10:00", kind: "lecture", course: courses[0] ? courses[0].id : "" };
+  const other = !value.course;
+  return `
+      <div class="field"><label for="classCourse">${t("Course")}</label>
+        <select id="classCourse">
+          ${courses.map(course => `<option value="${esc(course.id)}" ${course.id === value.course ? "selected" : ""}>${esc(course.code + " · " + course.title)}</option>`).join("")}
+          <option value="" ${other ? "selected" : ""}>${t("Something else…")}</option>
+        </select></div>
+      <div class="field" id="classTitleField" ${other ? "" : "hidden"}><label for="classTitle">${t("Title")}</label>
+        <input id="classTitle" type="text" autocomplete="off" placeholder="${t("Seminar")}" value="${esc(value.title || "")}"></div>
+      <div class="two">
+        <div class="field"><label for="classDay">${t("Day")}</label>
+          <select id="classDay">${WEEK.map(day => `<option value="${day}" ${day === value.day ? "selected" : ""}>${esc(dayName(day))}</option>`).join("")}</select></div>
+        <div class="field"><label for="classKind">${t("Type")}</label>
+          <select id="classKind"><option value="lecture" ${value.kind !== "lab" ? "selected" : ""}>${t("Lecture")}</option><option value="lab" ${value.kind === "lab" ? "selected" : ""}>${t("Lab")}</option></select></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="classStart">${t("Starts")}</label><input id="classStart" type="time" value="${esc(value.start || "")}"></div>
+        <div class="field"><label for="classEnd">${t("Ends")}</label><input id="classEnd" type="time" value="${esc(value.end || "")}"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="classRoom">${t("Room (optional)")}</label><input id="classRoom" type="text" autocomplete="off" placeholder="${t("Hall 3")}" value="${esc(value.room || "")}"></div>
+        <div class="field"><label for="classGroup">${t("Group")}</label>
+          <select id="classGroup">${["", ...groupChoices(stage, value.group)].map(name => `<option value="${esc(name)}" ${name === (value.group || "") ? "selected" : ""}>${name ? esc(t("Group {name}", { name: name })) : t("Everyone")}</option>`).join("")}</select></div>
+      </div>
+      <div class="field"><label for="classTeacher">${t("Teacher (optional)")}</label><input id="classTeacher" type="text" autocomplete="off" value="${esc(value.teacher || "")}"></div>
+`;
+}
+// After the form is drawn: the course's lecturer as the teacher's hint, and the title for "Something else"
+function wireClassForm(stage) {
+  const course = $("classCourse");
+  const update = () => {
+    const chosen = stage.courses.find(c => c.id === course.value);
+    $("classTitleField").hidden = !!course.value;
+    $("classTeacher").placeholder = chosen && chosen.instructor ? chosen.instructor : "";
+  };
+  course.addEventListener("change", update);
+  update();
+  stylePickers();
+}
+// Reads the form into a class. Returns null (with a message) when something is missing.
+function readClass(semester) {
+  const item = {
+    semester: semester, day: Number($("classDay").value), start: $("classStart").value, end: $("classEnd").value,
+    kind: $("classKind").value === "lab" ? "lab" : "lecture",
+    room: typed("classRoom"), teacher: typed("classTeacher"), group: $("classGroup").value
+  };
+  if ($("classCourse").value) item.course = $("classCourse").value;
+  else item.title = typed("classTitle");
+  if (!item.course && !item.title) { say("Choose the course, or type the class’s title.", "error"); return null; }
+  if (!item.start || !item.end) { say("Enter when the class starts and ends.", "error"); return null; }
+  if (minutesOf(item.end) <= minutesOf(item.start)) { say("The class must end after it starts.", "error"); return null; }
+  ["room", "teacher", "group"].forEach(key => { if (!item[key]) delete item[key]; });
+  return item;
+}
+
+let adminDay = null, adminDayFor = ""; // the day being looked at (it starts on today)
+function showScheduleAdmin(stage, semester) {
+  document.title = t("Schedule") + SEP + stageName(stage) + " | " + t("Admin");
+  const base = "#" + stage.id + "-schedule";
+  const classes = (stage.schedule || []).filter(item => (item.semester || 1) === semester);
+  const segments = [1, 2].map(number => `
+    <a class="segment" href="${base}-sem${number}" ${number === semester ? 'aria-current="page"' : ""}>${t("Semester {n}", { n: number })}</a>`).join("");
+  // The days, like on the student page: Sunday to Thursday, and Saturday or Friday when they have classes
+  const days = WEEK.filter(day => (day >= 0 && day <= 4) || classes.some(item => item.day === day));
+  if (adminDayFor !== stage.id + semester) { adminDayFor = stage.id + semester; adminDay = null; }
+  if (adminDay === null || !days.includes(adminDay)) adminDay = days.includes(new Date().getDay()) ? new Date().getDay() : days[0];
+  const tabs = days.map(day => `
+    <button class="segment day-tab admin-day${classes.some(item => item.day === day) ? " has-items" : ""}" type="button" data-day="${day}"
+      ${day === adminDay ? 'aria-current="true"' : ""} aria-label="${esc(dayName(day))}">${esc(dayName(day, "short"))}</button>`).join("");
+  const rows = classes.filter(item => item.day === adminDay).sort((a, b) => minutesOf(a.start) - minutesOf(b.start)).map(item => {
+    const course = item.course ? stage.courses.find(c => c.id === item.course) : null;
+    const details = [item.kind === "lab" ? t("Lab") : t("Lecture"), item.room, item.group ? t("Group {name}", { name: item.group }) : ""].filter(Boolean).map(esc).join(SEP);
+    const off = upcomingCancels(item);
+    const moves = upcomingMoves(item);
+    return `<li class="${esc(course ? courseColor(stage, course) : "gray")}"><span class="row">
+      <span class="class-time"><b>${esc(clockText(item.start))}</b><small>${esc(clockText(item.end))}</small></span>
+      <span class="class-text grow"><span class="class-title">${esc(classTitle(stage, item))}</span><span class="class-details">${details}</span>
+        ${off.length ? `<span class="class-note">${esc(t("Cancelled: {dates}", { dates: off.map(entry => shortDate(entry.date)).join(SEP) }))}</span>` : ""}
+        ${moves.map(entry => `<span class="class-note plain-note">${esc(t("Rescheduled: {from} → {to}", { from: shortDate(entry.date), to: shortDate(entry.to) + " " + clockText(entry.start) }))}</span>`).join("")}</span>
+      <a class="edit-button cancel-button" href="${base}-sem${semester}-${esc(item.id)}-cancel" aria-label="${t("Cancel or reschedule")}" title="${t("Cancel or reschedule")}">${icon("cancel")}</a>
+      <a class="edit-button" href="${base}-sem${semester}-${esc(item.id)}" aria-label="${t("Edit")}">${icon("pencil")}</a>
+    </span></li>`;
+  }).join("");
+
+  app.innerHTML = `
+    <a class="back" href="#${stage.id}-sem${semester}">${esc(stageName(stage))}</a>
+    <h1>${t("Schedule")}</h1>
+    ${scheduleParts(stage, "weekly", semester)}
+    <nav class="segments" aria-label="${t("Semester")}">${segments}</nav>
+    <div class="segments day-tabs" role="tablist" aria-label="${t("Days")}" style="grid-template-columns:repeat(${days.length},1fr)">${tabs}</div>
+    <div class="schedule-admin">${rows ? `<ul class="group class-list">${rows}</ul>` : emptyState("calendar", "No classes on this day.")}</div>
+    <form class="card form-list" novalidate id="classForm" hidden>
+      <div class="card-head"><h2>${t("New class")}</h2></div>
+      ${classForm(stage, semester, null, adminDay)}
+      <button class="primary" type="submit" data-icon="plus">${icon("plus")}${t("Add class")}</button>
+    </form>`;
+  wireClassForm(stage);
+  openFormFromBar("classForm", t("Add class"), "classStart");
+  app.querySelectorAll(".admin-day").forEach(button => button.addEventListener("click", () => { adminDay = Number(button.dataset.day); route(true); }));
+
+  onSubmit(async () => {
+    const item = readClass(semester);
+    if (!item) return;
+    item.id = "k" + Date.now().toString(36);
+    const saved = await save("Add class: " + classTitle(stage, item), fresh => {
+      const freshStage = findStage(fresh, stage.id);
+      freshStage.schedule = freshStage.schedule || [];
+      freshStage.schedule.push(item);
+    }, "Class added.");
+    if (saved) { adminDay = item.day; route(true); } // the new class's day
+  });
+}
+
+// The three parts of a stage's schedule: the weekly classes, one-off dates (quizzes, exams, deadlines), the final exams
+function scheduleParts(stage, part, semester) {
+  const base = "#" + stage.id + "-schedule";
+  const link = (key, href, words) => `<a class="segment" href="${href}" ${part === key ? 'aria-current="page"' : ""}>${t(words)}</a>`;
+  return `<nav class="segments" aria-label="${t("Schedule")}">
+    ${link("weekly", base + "-sem" + (semester || 1), "Weekly")}${link("finals", base + "-finals", "Final exams")}</nav>`;
+}
+// The activities admins add most: each with its icon and colour (the same on the student site)
+const DATE_KINDS = [["discussion", "Discussion"], ["submission", "Submission"], ["quiz", "Quiz"], ["midterm", "Midterm"]];
+const KIND_LOOK = { discussion: ["people", "purple"], submission: ["upload", "blue"], quiz: ["pencil", "orange"], midterm: ["doc", "red"] };
+const OLD_KINDS = { exam: "Exam", deadline: "Submission", other: "Event" }; // dates saved before these four
+const kindWord = kind => t((DATE_KINDS.find(entry => entry[0] === kind) || [kind, OLD_KINDS[kind] || "Event"])[1]);
+// The + sheet: the four activities, an announcement, and (on a stage page) a course
+function quickChoices(withCourse) {
+  return DATE_KINDS.map(([key, words]) => ({ label: t(words), value: key, icon: KIND_LOOK[key][0], color: KIND_LOOK[key][1] }))
+    .concat([{ label: t("Announcement"), value: "news", icon: "megaphone", color: "teal" }])
+    .concat(withCourse ? [{ label: t("Course"), value: "course", icon: "book", color: "gray" }] : []);
+}
+let openNewsForm = false; // "Announcement" from the + sheet: the announcements page opens with its form
+async function quickAdd(stage, semester, withCourse) {
+  const picked = await chooseFrom(t("Add"), quickChoices(withCourse));
+  if (!picked) return;
+  if (picked === "course") return go("#" + stage.id + "-sem" + semester + "-add");
+  if (picked === "news") { openNewsForm = true; return go(isOwner() ? "#" + stage.id + "-news" : "#news"); }
+  go("#" + stage.id + "-activities-add-" + picked);
+}
+// The two parts of a stage's activities: what is coming up, and the announcements
+function activityParts(stage, part) {
+  const news = isOwner() ? "#" + stage.id + "-news" : "#news";
+  return `<nav class="segments" aria-label="${t("Activities")}">
+    <a class="segment" href="#${stage.id}-activities" ${part === "up" ? 'aria-current="page"' : ""}>${t("Coming up")}</a>
+    <a class="segment" href="${news}" ${part === "news" ? 'aria-current="page"' : ""}>${t("Announcements")}</a></nav>`;
+}
+// The courses to choose from (both semesters), and "Something else" with its own title
+function courseField(stage, chosen, title) {
+  const courses = stage.courses.slice().sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
+  const other = !chosen;
+  return `
+      <div class="field"><label for="classCourse">${t("Course")}</label>
+        <select id="classCourse">
+          ${courses.map(course => `<option value="${esc(course.id)}" ${course.id === chosen ? "selected" : ""}>${esc(course.code + " · " + course.title)}</option>`).join("")}
+          <option value="" ${other ? "selected" : ""}>${t("Something else…")}</option>
+        </select></div>
+      <div class="field" id="classTitleField" ${other ? "" : "hidden"}><label for="classTitle">${t("Title")}</label>
+        <input id="classTitle" type="text" autocomplete="off" value="${esc(title || "")}"></div>`;
+}
+function wireCourseField() {
+  const course = $("classCourse");
+  const update = () => { $("classTitleField").hidden = !!course.value; };
+  course.addEventListener("change", update);
+  update();
+  stylePickers();
+}
+const shownDay = date => new Date(date + "T12:00");
+function dateRow(stage, item, href, done) {
+  const course = item.course ? stage.courses.find(c => c.id === item.course) : null;
+  const day = shownDay(item.date);
+  return `<li class="${esc(course ? courseColor(stage, course) : "orange")}${done ? " is-over" : ""}${item.status === "cancelled" ? " is-cancelled" : ""}"><span class="row">
+    <span class="class-time final-date"><b>${day.getDate()}</b><small>${esc(day.toLocaleDateString(locale, { weekday: "short" }))}</small></span>
+    <span class="class-text grow"><span class="class-title">${esc(classTitle(stage, item))}</span>
+      ${item.kind ? `<span class="kind-label ${esc((KIND_LOOK[item.kind] || ["", "gray"])[1])}">${icon((KIND_LOOK[item.kind] || ["calendar"])[0])}${esc(kindWord(item.kind))}</span>` : ""}
+      <span class="class-details">${[item.time ? clockText(item.time) : item.start ? clockText(item.start) + (item.end ? "–" + clockText(item.end) : "") : "", item.room, item.group ? t("Group {name}", { name: item.group }) : ""].filter(Boolean).map(esc).join(SEP)}</span></span>
+    ${item.status === "cancelled" ? `<span class="class-badge cancelled">${t("Cancelled")}</span>` : item.status === "postponed" ? `<span class="class-badge soon">${t("Postponed")}</span>` : ""}
+    <a class="edit-button" href="${href}" aria-label="${t("Edit")}">${icon("pencil")}</a>
+  </span></li>`;
+}
+
+// ---------- Postponed or cancelled: an activity or a final exam keeps its place, marked for students ----------
+// item.status "postponed"|"cancelled"; item.was { date, time | start, end }: its first date; item.reason
+const STATUSES = [["", "Scheduled"], ["postponed", "Postponed"], ["cancelled", "Cancelled"]];
+const wasWords = (item, keys) => shortDate(item.date) + (item[keys[0]] ? SEP + clockText(item[keys[0]]) : "");
+// The switch, on top of an edit form. Postponed: the date below becomes the new date.
+function statusField(item, keys) {
+  const now = item.status || "";
+  const first = item.was ? Object.assign({}, item, item.was) : item;
+  return `
+      <div class="segments three status-switch" role="radiogroup" aria-label="${t("Status")}">
+        ${STATUSES.map(([value, words]) => `<button class="segment" type="button" role="radio" data-status="${value}" aria-checked="${value === now}" ${value === now ? 'aria-current="true"' : ""}>${t(words)}</button>`).join("")}
+      </div>
+      <input type="hidden" id="itemStatus" value="${esc(now)}">
+      <p class="hint-below status-was" id="statusWas" ${now === "postponed" ? "" : "hidden"}>${esc(t("Was {when}", { when: wasWords(first, keys) }))}. ${t("Choose the new date.")}</p>
+      <div class="field" id="reasonField" ${now ? "" : "hidden"}><label for="itemReason">${t("Reason (optional)")}</label>
+        <input id="itemReason" type="text" autocomplete="off" value="${esc(item.reason || "")}"></div>`;
+}
+function wireStatus(dateField) {
+  app.querySelectorAll(".status-switch .segment").forEach(button => button.addEventListener("click", () => {
+    const value = button.dataset.status;
+    $("itemStatus").value = value;
+    app.querySelectorAll(".status-switch .segment").forEach(other => {
+      const on = other === button;
+      other.setAttribute("aria-checked", on);
+      if (on) other.setAttribute("aria-current", "true"); else other.removeAttribute("aria-current");
+    });
+    $("statusWas").hidden = value !== "postponed";
+    $("reasonField").hidden = !value;
+    if (value === "postponed") $(dateField).focus();
+  }));
+}
+// The saved item with its status: postponed keeps the first date it had
+function withStatus(item, changed, keys) {
+  const status = $("itemStatus") ? $("itemStatus").value : "";
+  delete changed.status; delete changed.was; delete changed.reason;
+  if (!status) return changed;
+  changed.status = status;
+  const reason = typed("itemReason");
+  if (reason) changed.reason = reason;
+  if (status === "postponed") {
+    const was = item.was || { date: item.date };
+    if (!item.was) keys.forEach(key => { if (item[key]) was[key] = item[key]; });
+    changed.was = was;
+  }
+  return changed;
+}
+
+// ---------- One-off dates: a quiz, an exam, a deadline. Students see them on their day. ----------
+function dateForm(stage, item, kind) {
+  const value = item || { kind: kind || "quiz", date: today(), time: "", course: (stage.courses[0] || {}).id || "" };
+  return `
+      <input type="hidden" id="dateKind" value="${esc(value.kind)}">
+      ${courseField(stage, value.course, value.title)}
+      <div class="two">
+        <div class="field"><label for="dateDay">${t("Date")}</label><input id="dateDay" type="date" value="${esc(value.date || "")}"></div>
+        <div class="field"><label for="dateTime">${t("Time (optional)")}</label><input id="dateTime" type="time" value="${esc(value.time || "")}"></div>
+      </div>
+      <div class="field"><label for="dateNote">${t("Details (optional)")}</label><textarea id="dateNote" rows="2" placeholder="${t("Chapters 1–3, bring a calculator")}">${esc(value.note || "")}</textarea></div>
+      <div class="two">
+        <div class="field"><label for="dateRoom">${t("Room (optional)")}</label><input id="dateRoom" type="text" autocomplete="off" value="${esc(value.room || "")}"></div>
+        <div class="field"><label for="classGroup">${t("Group")}</label>
+          <select id="classGroup">${["", ...groupChoices(stage, value.group)].map(name => `<option value="${esc(name)}" ${name === (value.group || "") ? "selected" : ""}>${name ? esc(t("Group {name}", { name: name })) : t("Everyone")}</option>`).join("")}</select></div>
+      </div>`;
+}
+function readDate() {
+  const item = { kind: $("dateKind").value, date: $("dateDay").value, time: $("dateTime").value, room: typed("dateRoom"), note: typed("dateNote"), group: $("classGroup").value };
+  if ($("classCourse").value) item.course = $("classCourse").value; else item.title = typed("classTitle");
+  if (!item.course && !item.title) { say("Choose the course, or type the title.", "error"); return null; }
+  if (!item.date) { say("Choose the date.", "error"); return null; }
+  ["time", "room", "note", "group"].forEach(key => { if (!item[key]) delete item[key]; });
+  return item;
+}
+function showActivitiesAdmin(stage) {
+  document.title = t("Activities") + SEP + stageName(stage) + " | " + t("Admin");
+  const base = "#" + stage.id + "-activities";
+  const coming = (stage.dates || []).filter(item => item.date >= today()).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+  app.innerHTML = `
+    <a class="back" href="#${stage.id}">${esc(stageName(stage))}</a>
+    <h1>${t("Activities")}</h1>
+    ${activityParts(stage, "up")}
+    <div class="schedule-admin">${coming.length ? `<ul class="group class-list">${coming.map(item => dateRow(stage, item, base + "-" + item.id)).join("")}</ul>` : emptyState("calendar", "Nothing coming up.")}</div>`;
+  setDock([{ id: "quickAdd", main: true, icon: "plus", label: t("Add") }]);
+  $("quickAdd").addEventListener("click", () => quickAdd(stage, 1, false));
+}
+// A new activity, its type already chosen in the + sheet
+function showActivityAdd(stage, kind) {
+  if (!KIND_LOOK[kind]) return showNotFound();
+  document.title = kindWord(kind) + " | " + t("Admin");
+  app.innerHTML = `
+    <a class="back" href="#${stage.id}-activities">${t("Activities")}</a>
+    <h1>${t("New {kind}", { kind: kindWord(kind) })}</h1>
+    <form class="card form-list" novalidate>
+      ${dateForm(stage, null, kind)}
+      <button class="primary" type="submit" data-icon="plus">${icon("plus")}${t("Add")}</button>
+    </form>`;
+  wireCourseField();
+  onSubmit(async () => {
+    const item = readDate();
+    if (!item) return;
+    item.id = "q" + Date.now().toString(36);
+    const saved = await save("Add " + kind + ": " + classTitle(stage, item), fresh => {
+      const freshStage = findStage(fresh, stage.id);
+      freshStage.dates = (freshStage.dates || []).filter(other => other.date >= today()); // past ones are tidied away
+      freshStage.dates.push(item);
+    }, "Saved.");
+    if (saved) go("#" + stage.id + "-activities");
+  });
+}
+function showDateEdit(stage, id) {
+  const item = (stage.dates || []).find(other => other.id === id);
+  if (!item) return showNotFound();
+  document.title = t("Edit") + " | " + t("Admin");
+  app.innerHTML = `
+    <a class="back" href="#${stage.id}-activities">${t("Activities")}</a>
+    <h1>${esc(kindWord(item.kind))}</h1>
+    <form class="card form-list" novalidate>
+      ${statusField(item, ["time"])}
+      ${dateForm(stage, item)}
+      <button class="primary" type="submit" data-icon="check">${icon("check")}${t("Save changes")}</button>
+    </form>
+    <button class="danger" type="button" data-key="date">${icon("trash")}${t("Delete")}</button>`;
+  wireCourseField();
+  wireStatus("dateDay");
+  onSubmit(async () => {
+    const changed = readDate();
+    if (!changed) return;
+    withStatus(item, changed, ["time"]);
+    const saved = await save("Edit date: " + classTitle(stage, changed), fresh => {
+      const list = findStage(fresh, stage.id).dates || [];
+      const i = list.findIndex(other => other.id === id);
+      if (i === -1) throw new Error(t("That date is already gone. Reload the page."));
+      list[i] = Object.assign({ id: id }, changed);
+    }, "Saved.");
+    if (saved) go("#" + stage.id + "-activities");
+  });
+  onDelete(async () => {
+    const saved = await save("Delete date: " + classTitle(stage, item), fresh => {
+      const freshStage = findStage(fresh, stage.id);
+      freshStage.dates = (freshStage.dates || []).filter(other => other.id !== id);
+    }, "Deleted.");
+    if (saved) go("#" + stage.id + "-activities");
+  });
+}
+
+// ---------- The final exams: one timetable for the whole stage ----------
+function finalForm(stage, item) {
+  const value = item || { date: today(), start: "09:00", end: "11:00", course: (stage.courses[0] || {}).id || "" };
+  return `
+      ${courseField(stage, value.course, value.title)}
+      <div class="field"><label for="finalDay">${t("Date")}</label><input id="finalDay" type="date" value="${esc(value.date || "")}"></div>
+      <div class="two">
+        <div class="field"><label for="finalStart">${t("Starts")}</label><input id="finalStart" type="time" value="${esc(value.start || "")}"></div>
+        <div class="field"><label for="finalEnd">${t("Ends")}</label><input id="finalEnd" type="time" value="${esc(value.end || "")}"></div>
+      </div>
+      <div class="field"><label for="finalRoom">${t("Room (optional)")}</label><input id="finalRoom" type="text" autocomplete="off" value="${esc(value.room || "")}"></div>
+      <div class="field"><label for="finalNote">${t("Details (optional)")}</label><textarea id="finalNote" rows="2" placeholder="${t("Chapters 1–3, bring a calculator")}">${esc(value.note || "")}</textarea></div>`;
+}
+function readFinal() {
+  const item = { date: $("finalDay").value, start: $("finalStart").value, end: $("finalEnd").value, room: typed("finalRoom"), note: typed("finalNote") };
+  if ($("classCourse").value) item.course = $("classCourse").value; else item.title = typed("classTitle");
+  if (!item.course && !item.title) { say("Choose the course, or type the title.", "error"); return null; }
+  if (!item.date) { say("Choose the date.", "error"); return null; }
+  if (item.start && item.end && minutesOf(item.end) <= minutesOf(item.start)) { say("The exam must end after it starts.", "error"); return null; }
+  ["start", "end", "room", "note"].forEach(key => { if (!item[key]) delete item[key]; });
+  return item;
+}
+function showFinalsAdmin(stage) {
+  document.title = t("Final exams") + SEP + stageName(stage) + " | " + t("Admin");
+  const base = "#" + stage.id + "-schedule-finals";
+  const finals = (stage.finals || []).slice().sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
+  app.innerHTML = `
+    <a class="back" href="#${stage.id}">${esc(stageName(stage))}</a>
+    <h1>${t("Schedule")}</h1>
+    ${scheduleParts(stage, "finals")}
+    <div class="schedule-admin">${finals.length ? `<ul class="group class-list">${finals.map(item => dateRow(stage, item, base + "-" + item.id, item.date < today())).join("")}</ul>` : emptyState("calendar", "No final exams yet.")}</div>
+    <form class="card form-list" novalidate id="finalForm" hidden>
+      <div class="card-head"><h2>${t("New final exam")}</h2></div>
+      ${finalForm(stage, null)}
+      <button class="primary" type="submit" data-icon="plus">${icon("plus")}${t("Add final exam")}</button>
+    </form>`;
+  wireCourseField();
+  openFormFromBar("finalForm", t("Add final exam"), "finalDay");
+  onSubmit(async () => {
+    const item = readFinal();
+    if (!item) return;
+    item.id = "f" + Date.now().toString(36);
+    const saved = await save("Add final exam: " + classTitle(stage, item), fresh => {
+      const freshStage = findStage(fresh, stage.id);
+      freshStage.finals = freshStage.finals || [];
+      freshStage.finals.push(item);
+    }, "Saved.");
+    if (saved) route(true);
+  });
+}
+function showFinalEdit(stage, id) {
+  const item = (stage.finals || []).find(other => other.id === id);
+  if (!item) return showNotFound();
+  document.title = t("Final exam") + " | " + t("Admin");
+  app.innerHTML = `
+    <a class="back" href="#${stage.id}-schedule-finals">${t("Final exams")}</a>
+    <h1>${t("Final exam")}</h1>
+    <form class="card form-list" novalidate>
+      ${statusField(item, ["start", "end"])}
+      ${finalForm(stage, item)}
+      <button class="primary" type="submit" data-icon="check">${icon("check")}${t("Save changes")}</button>
+    </form>
+    <button class="danger" type="button" data-key="final">${icon("trash")}${t("Delete")}</button>`;
+  wireCourseField();
+  wireStatus("finalDay");
+  onSubmit(async () => {
+    const changed = readFinal();
+    if (!changed) return;
+    withStatus(item, changed, ["start", "end"]);
+    const saved = await save("Edit final exam: " + classTitle(stage, changed), fresh => {
+      const list = findStage(fresh, stage.id).finals || [];
+      const i = list.findIndex(other => other.id === id);
+      if (i === -1) throw new Error(t("That exam is already gone. Reload the page."));
+      list[i] = Object.assign({ id: id }, changed);
+    }, "Saved.");
+    if (saved) go("#" + stage.id + "-schedule-finals");
+  });
+  onDelete(async () => {
+    const saved = await save("Delete final exam: " + classTitle(stage, item), fresh => {
+      const freshStage = findStage(fresh, stage.id);
+      freshStage.finals = (freshStage.finals || []).filter(other => other.id !== id);
+    }, "Deleted.");
+    if (saved) go("#" + stage.id + "-schedule-finals");
+  });
+}
+
+// The class's next dates (its weekday, from today), and its cancellations still to come
+function nextDates(item, count) {
+  const dates = [];
+  const date = new Date();
+  for (let i = 0; dates.length < count && i < 70; i++) {
+    if (date.getDay() === item.day) dates.push(date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0"));
+    date.setDate(date.getDate() + 1);
+  }
+  return dates;
+}
+const upcomingMoves = item => (item.moved || []).filter(entry => entry.date >= today() || entry.to >= today()).sort((a, b) => a.date.localeCompare(b.date));
+const upcomingCancels = item => (item.cancelled || []).filter(entry => entry.date >= today()).sort((a, b) => a.date.localeCompare(b.date));
+const shortDate = date => new Date(date + "T12:00").toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
+
+// ---------- Cancel a class on some dates (the lecturer is away): students see it crossed out ----------
+function showClassCancel(stage, semester, id) {
+  const item = (stage.schedule || []).find(other => other.id === id);
+  if (!item) return showNotFound();
+  document.title = t("Cancel or reschedule") + " | " + t("Admin");
+  const off = upcomingCancels(item);
+  const chosen = new Set(off.map(entry => entry.date));
+  const movedAway = new Set(upcomingMoves(item).map(entry => entry.date));
+  const dates = [...new Set(nextDates(item, 6).concat([...chosen]))].filter(date => !movedAway.has(date)).sort();
+  app.innerHTML = `
+    <a class="back" href="#${stage.id}-schedule-sem${semester}">${t("Schedule")}</a>
+    <h1>${esc(classTitle(stage, item))}</h1>
+    ${classChangeParts(stage, semester, item, "cancel")}
+    <form class="card form-list" novalidate>
+      <div class="field">
+        <label>${t("Which dates?")}</label>
+        <div class="chips" role="group" aria-label="${t("Which dates?")}">
+          ${dates.map(date => `<button type="button" class="chip-toggle" data-date="${date}" aria-pressed="${chosen.has(date)}">${esc(shortDate(date))}</button>`).join("")}
+        </div>
+      </div>
+      <div class="field"><label for="cancelNote">${t("A note for students (optional)")}</label>
+        <input id="cancelNote" type="text" autocomplete="off" placeholder="${t("The lecturer is travelling")}" value="${esc(off[0] ? off[0].note || "" : "")}"></div>
+      <p class="hint-below">${t(item.group ? "Students of this group see it crossed out on those dates, and the ones with notifications on are told." : "Students see it crossed out on those dates, and the ones with notifications on are told.")}</p>
+      <button class="primary" type="submit" data-icon="check">${icon("check")}${t("Save")}</button>
+    </form>`;
+  app.querySelectorAll(".chip-toggle").forEach(chip => chip.addEventListener("click", () =>
+    chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"))));
+  onSubmit(async () => {
+    const picked = [...app.querySelectorAll(".chip-toggle[aria-pressed=true]")].map(chip => chip.dataset.date);
+    const note = typed("cancelNote");
+    const saved = await save((picked.length ? "Cancel class: " : "Uncancel class: ") + classTitle(stage, item), fresh => {
+      const found = (findStage(fresh, stage.id).schedule || []).find(other => other.id === id);
+      if (!found) throw new Error(t("That class is already gone. Reload the page."));
+      // Past cancellations are dropped; the chosen dates keep (or get) the note
+      if (picked.length) found.cancelled = picked.map(date => note ? { date: date, note: note } : { date: date });
+      else delete found.cancelled;
+    }, picked.length ? "Saved. Students will see it cancelled." : "Saved.");
+    if (saved) go("#" + stage.id + "-schedule-sem" + semester);
+  });
+}
+
+// The class, and its two kinds of change: cancel some dates, or move one date to another day or time
+function classChangeParts(stage, semester, item, part) {
+  const base = "#" + stage.id + "-schedule-sem" + semester + "-" + item.id;
+  return `<p class="lead secondary">${esc(dayName(item.day))}${SEP}${esc(clockText(item.start))}–${esc(clockText(item.end))}${item.group ? SEP + esc(t("Group {name}", { name: item.group })) : ""}</p>
+    <nav class="segments" aria-label="${t("Cancel or reschedule")}">
+      <a class="segment" href="${base}-cancel" ${part === "cancel" ? 'aria-current="page"' : ""}>${t("Cancel")}</a>
+      <a class="segment" href="${base}-move" ${part === "move" ? 'aria-current="page"' : ""}>${t("Reschedule")}</a></nav>`;
+}
+// ---------- Reschedule one date of a class (a make-up day, another time): students see it on its new day ----------
+// item.moved: [{ date (the class's own date), to, start, end, room, note }]
+function showClassMove(stage, semester, id) {
+  const item = (stage.schedule || []).find(other => other.id === id);
+  if (!item) return showNotFound();
+  document.title = t("Reschedule") + " | " + t("Admin");
+  const moves = upcomingMoves(item);
+  const off = new Set(upcomingCancels(item).map(entry => entry.date));
+  const dates = [...new Set(nextDates(item, 6).filter(date => !off.has(date)).concat(moves.map(entry => entry.date)))].sort();
+  app.innerHTML = `
+    <a class="back" href="#${stage.id}-schedule-sem${semester}">${t("Schedule")}</a>
+    <h1>${esc(classTitle(stage, item))}</h1>
+    ${classChangeParts(stage, semester, item, "move")}
+    ${moves.length ? `<ul class="group settings-list moved-list">${moves.map(entry => `<li><span class="row">
+      <span class="grow">${esc(shortDate(entry.date))} → <b>${esc(shortDate(entry.to))}</b>${SEP}${esc(clockText(entry.start))}–${esc(clockText(entry.end))}${entry.room ? SEP + esc(entry.room) : ""}</span>
+      <button class="delete" type="button" data-date="${entry.date}" >${icon("trash")}${t("Undo")}</button></span></li>`).join("")}</ul>` : ""}
+    <form class="card form-list" novalidate>
+      <div class="field">
+        <label>${t("Which date?")}</label>
+        <div class="chips" role="radiogroup" aria-label="${t("Which date?")}">
+          ${dates.map(date => `<button type="button" class="chip-toggle move-date" data-date="${date}" aria-pressed="false">${esc(shortDate(date))}</button>`).join("")}
+        </div>
+      </div>
+      <div class="field"><label for="moveDay">${t("New date")}</label><input id="moveDay" type="date" min="${today()}" value=""></div>
+      <div class="two">
+        <div class="field"><label for="moveStart">${t("Starts")}</label><input id="moveStart" type="time" value="${esc(item.start)}"></div>
+        <div class="field"><label for="moveEnd">${t("Ends")}</label><input id="moveEnd" type="time" value="${esc(item.end)}"></div>
+      </div>
+      <div class="field"><label for="moveRoom">${t("Room (optional)")}</label><input id="moveRoom" type="text" autocomplete="off" placeholder="${esc(item.room || "")}"></div>
+      <div class="field"><label for="moveNote">${t("A note for students (optional)")}</label><input id="moveNote" type="text" autocomplete="off"></div>
+      <button class="primary" type="submit" data-icon="check">${icon("check")}${t("Save")}</button>
+    </form>`;
+  let picked = "";
+  app.querySelectorAll(".move-date").forEach(chip => chip.addEventListener("click", () => {
+    picked = chip.dataset.date;
+    app.querySelectorAll(".move-date").forEach(other => other.setAttribute("aria-pressed", String(other === chip)));
+    const had = moves.find(entry => entry.date === picked); // moved before: its new day and time to change
+    $("moveDay").value = had ? had.to : "";
+    $("moveStart").value = had ? had.start : item.start;
+    $("moveEnd").value = had ? had.end : item.end;
+    $("moveRoom").value = had ? had.room || "" : "";
+    $("moveNote").value = had ? had.note || "" : "";
+    if (!had) $("moveDay").focus();
+  }));
+  const keep = (fresh, change) => {
+    const found = (findStage(fresh, stage.id).schedule || []).find(other => other.id === id);
+    if (!found) throw new Error(t("That class is already gone. Reload the page."));
+    change(found);
+    if (!found.moved.length) delete found.moved;
+  };
+  app.querySelectorAll(".moved-list .delete").forEach(button => button.addEventListener("click", async () => {
+    const date = button.dataset.date;
+    const saved = await save("Undo reschedule: " + classTitle(stage, item), fresh => keep(fresh, found => {
+      found.moved = (found.moved || []).filter(entry => entry.date !== date);
+    }), "Saved.");
+    if (saved) route(true);
+  }));
+  onSubmit(async () => {
+    const entry = { date: picked, to: $("moveDay").value, start: $("moveStart").value, end: $("moveEnd").value, room: typed("moveRoom"), note: typed("moveNote") };
+    if (!entry.date) { say("Choose the date that moves.", "error"); return; }
+    if (!entry.to) { say("Choose the new date.", "error"); return; }
+    if (!entry.start || !entry.end || minutesOf(entry.end) <= minutesOf(entry.start)) { say("The class must end after it starts.", "error"); return; }
+    if (entry.to === entry.date && entry.start === item.start && entry.end === item.end) { say("Choose another day or time.", "error"); return; }
+    ["room", "note"].forEach(key => { if (!entry[key]) delete entry[key]; });
+    const saved = await save("Reschedule class: " + classTitle(stage, item), fresh => keep(fresh, found => {
+      // past ones are tidied away; that date is no longer cancelled
+      found.moved = (found.moved || []).filter(other => other.date !== entry.date && (other.date >= today() || other.to >= today())).concat([entry]);
+      if (found.cancelled) { found.cancelled = found.cancelled.filter(other => other.date !== entry.date); if (!found.cancelled.length) delete found.cancelled; }
+    }), "Saved. Students will see it on the new date.");
+    if (saved) go("#" + stage.id + "-schedule-sem" + semester);
+  });
+}
+
+function showClassEdit(stage, semester, id) {
+  const item = (stage.schedule || []).find(other => other.id === id);
+  if (!item) return showNotFound();
+  document.title = t("Edit class") + " | " + t("Admin");
+  app.innerHTML = `
+    <a class="back" href="#${stage.id}-schedule-sem${semester}">${t("Schedule")}</a>
+    <h1>${t("Edit class")}</h1>
+    <ul class="group icons settings-list"><li><a class="row" href="#${stage.id}-schedule-sem${semester}-${esc(id)}-cancel">${tile("cancel", "red")}<span class="grow">${t("Cancel or reschedule a date")}</span></a></li></ul>
+    <form class="card form-list" novalidate>
+      ${classForm(stage, semester, item)}
+      <button class="primary" type="submit" data-icon="check">${icon("check")}${t("Save changes")}</button>
+    </form>
+    <button class="danger" type="button" data-key="class">${icon("trash")}${t("Delete class")}</button>`;
+  wireClassForm(stage);
+  onDelete(async () => {
+    const saved = await save("Delete class: " + classTitle(stage, item), fresh => {
+      const freshStage = findStage(fresh, stage.id);
+      const i = (freshStage.schedule || []).findIndex(other => other.id === id);
+      if (i === -1) throw new Error(t("That class is already gone. Reload the page."));
+      freshStage.schedule.splice(i, 1);
+    }, "Class deleted.");
+    if (saved) go("#" + stage.id + "-schedule-sem" + semester);
+  });
+  onSubmit(async () => {
+    const changed = readClass(semester);
+    if (!changed) return;
+    const saved = await save("Edit class: " + classTitle(stage, changed), fresh => {
+      const list = findStage(fresh, stage.id).schedule || [];
+      const i = list.findIndex(other => other.id === id);
+      if (i === -1) throw new Error(t("That class is already gone. Reload the page."));
+      list[i] = Object.assign({ id: id }, changed, list[i].cancelled && changed.day === list[i].day ? { cancelled: list[i].cancelled } : {},
+        list[i].moved && changed.day === list[i].day ? { moved: list[i].moved } : {});
+    }, "Saved.");
+    if (saved) go("#" + stage.id + "-schedule-sem" + semester);
+  });
+}
+
 // ---------- Admins (owner only): register a token for someone, or remove them ----------
 function showAdmins() {
   document.title = localTitle("Admins | Admin");
@@ -2721,7 +3348,8 @@ function depthOf(name) {
   if (name === "news" || name === "admins" || name === "updates" || name === "notify") return 1;
   if (name.startsWith("newsedit-")) return 3;
   const parts = name.split("-");
-  if (/^(sem\d|sources|details|labs)$/.test(parts[parts.length - 1])) parts.pop();
+  if (/^(sem\d|sources|details|labs|dates|finals)$/.test(parts[parts.length - 1])) parts.pop();
+  if (parts[1] === "activities" && parts[2] === "add") return 3;
   if (parts[2] === "archive") return 3;
   if (/^sem\d$/.test(parts[1] || "")) parts.splice(1, 1);
   return parts.length;
@@ -2759,29 +3387,51 @@ let dockBack = "#home";
   if (!standalone && !window.OPELY_SWIPE) return;
   const rtl = () => document.documentElement.dir === "rtl";
   let startX = null, startY = 0, moved = 0, sliding = false;
+  // Puts the page back in its place (sliding back when it was dragged). Called whenever a swipe ends in any way,
+  // so the page can never stay stuck half-way or pushed to the side.
+  const settle = animate => {
+    app.style.transition = animate ? "transform 0.22s, opacity 0.22s" : "none";
+    app.style.transform = "";
+    app.style.opacity = "";
+    setTimeout(() => { app.style.transition = ""; }, 240);
+  };
+  const stop = () => { const was = sliding; startX = null; sliding = false; moved = 0; if (was) settle(true); };
   addEventListener("touchstart", event => {
-    startX = null;
-    if (event.touches.length !== 1 || $("navMoves").hidden) return;
+    if (event.touches.length !== 1) { stop(); return; } // a second finger: no swipe, the page goes back
+    startX = null; sliding = false;
+    if ($("navMoves").hidden) return;
     const x = event.touches[0].clientX;
-    if ((rtl() ? innerWidth - x : x) > 24) return;
-    startX = x; startY = event.touches[0].clientY; moved = 0; sliding = false;
+    if ((rtl() ? innerWidth - x : x) > 24) return; // only from the very edge
+    startX = x; startY = event.touches[0].clientY; moved = 0;
   }, { passive: true });
   addEventListener("touchmove", event => {
     if (startX === null) return;
+    if (event.touches.length !== 1) { stop(); return; }
     const touch = event.touches[0];
     const along = (touch.clientX - startX) * (rtl() ? -1 : 1);
     const across = Math.abs(touch.clientY - startY);
-    if (!sliding) { if (across > 12 && across > along) { startX = null; return; } if (along > 10) sliding = true; }
-    if (sliding) { moved = Math.max(0, along); app.style.transition = "none"; app.style.transform = `translateX(${(rtl() ? -1 : 1) * moved}px)`; }
+    if (!sliding) {
+      if (across > 12 && across > along) { startX = null; return; } // scrolling, not going back
+      if (along > 10 && along > across) sliding = true; // clearly sideways
+    }
+    if (sliding) {
+      moved = Math.max(0, along);
+      app.style.transition = "none";
+      app.style.transform = `translateX(${(rtl() ? -1 : 1) * moved}px)`;
+      
+    }
   }, { passive: true });
   addEventListener("touchend", () => {
     if (startX === null) return;
-    startX = null;
     const go = sliding && moved > Math.min(100, innerWidth * 0.28);
-    app.style.transition = go ? "none" : "transform 0.22s"; app.style.transform = "";
-    setTimeout(() => { app.style.transition = ""; }, 240);
+    startX = null; sliding = false; moved = 0;
+    settle(!go);
     if (go) { skipMotion = true; location.hash = dockBack; }
   });
+  // Interrupted (a notification, the phone's own gesture) or put in the background: the page goes back
+  addEventListener("touchcancel", stop);
+  addEventListener("blur", stop);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 })();
 
 // After a page is drawn: its back link moves into the bar, and its title appears small when scrolled away
@@ -2846,6 +3496,19 @@ function drawRoute(name) {
   if (!stage) return showNotFound();
   if (!canManage(stage)) return showNotFound(); // an admin stays inside their own stage
   if (courseId === "news") return showNews(stage);
+  if (courseId === "activities") { // #stage1-activities, #stage1-activities-add-quiz, #stage1-activities-<id>
+    if (part === undefined) return showActivitiesAdmin(stage);
+    if (part === "add") return showActivityAdd(stage, extra);
+    return showDateEdit(stage, part);
+  }
+  if (courseId === "schedule" && part === "dates") return go("#" + stage.id + "-activities"); // the old address
+  if (courseId === "schedule" && part === "finals") return extra ? showFinalEdit(stage, extra) : showFinalsAdmin(stage);
+  if (courseId === "schedule") { // #stage1-schedule, #stage1-schedule-sem2, #stage1-schedule-sem2-<class>
+    const semester = part === "sem2" ? 2 : 1;
+    if (name.split("-")[4] === "cancel") return showClassCancel(stage, semester, extra);
+    if (name.split("-")[4] === "move") return showClassMove(stage, semester, extra);
+    return extra ? showClassEdit(stage, semester, extra) : showScheduleAdmin(stage, semester);
+  }
   if (courseId === undefined || courseId === "sem1" || courseId === "sem2") {
     const semester = courseId === "sem2" ? 2 : 1;
     return part === "add" ? showAddCourse(stage, semester) : showStage(stage, semester);
