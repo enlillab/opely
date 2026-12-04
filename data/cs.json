@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T19:10:11.732Z",
+  "updated": "2026-12-04T19:11:23.502Z",
   "stages": [
     {
       "id": "stage1",
@@ -1427,6 +1427,17 @@
           "group": "A",
           "course": "04",
           "id": "kmx9cyzur"
+        },
+        {
+          "semester": 1,
+          "day": 1,
+          "start": "10:30",
+          "end": "12:30",
+          "kind": "lecture",
+          "room": "مختبر 4",
+          "group": "B",
+          "course": "01",
+          "id": "kmx9d0j8a"
         }
       ]
     },
