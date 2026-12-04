@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T14:12:39.801Z",
+  "updated": "2026-12-04T18:58:22.046Z",
   "stages": [
     {
       "id": "stage1",
@@ -1348,6 +1348,17 @@
             }
           ],
           "lecturesOrdered": true
+        }
+      ],
+      "schedule": [
+        {
+          "semester": 1,
+          "day": 0,
+          "start": "08:30",
+          "end": "10:00",
+          "kind": "lecture",
+          "course": "01",
+          "id": "kmx9cjsfm"
         }
       ]
     },
