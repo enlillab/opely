@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T19:20:57.654Z",
+  "updated": "2026-12-05T14:01:23.921Z",
   "stages": [
     {
       "id": "stage1",
@@ -850,6 +850,19 @@
                 {
                   "label": "LECTURE 7.pdf",
                   "url": "files/cs/stage3/01/mwqhmmuy-lecture-7.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxahdqz5",
+              "title": "LECTURE 8",
+              "date": "2026-12-05",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Flutter StatefulWidget and TabBar Projects.pdf",
+                  "url": "files/cs/stage3/01/mxahdo5h-flutter-statefulwidget-and-tabbar-projects.pdf"
                 }
               ]
             }
