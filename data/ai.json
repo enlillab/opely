@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:59:47.543Z",
+  "updated": "2026-12-05T15:01:06.278Z",
   "stages": [
     {
       "id": "stage1",
@@ -1143,6 +1143,18 @@
           "group": "A",
           "course": "ai017",
           "id": "kmxajgtk8"
+        },
+        {
+          "semester": 1,
+          "day": 0,
+          "start": "11:00",
+          "end": "13:00",
+          "kind": "lecture",
+          "room": "قاعة 1",
+          "teacher": "Dr. Ahmed saadi",
+          "group": "A",
+          "course": "ai013",
+          "id": "kmxajii74"
         }
       ]
     },
