@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:58:58.140Z",
+  "updated": "2026-12-05T14:59:47.543Z",
   "stages": [
     {
       "id": "stage1",
@@ -1131,6 +1131,18 @@
           "group": "B",
           "course": "ai017",
           "id": "kmxajfio4"
+        },
+        {
+          "semester": 1,
+          "day": 0,
+          "start": "09:00",
+          "end": "11:00",
+          "kind": "lab",
+          "room": "مختبر 1",
+          "teacher": "Dr. Mustafa nuri",
+          "group": "A",
+          "course": "ai017",
+          "id": "kmxajgtk8"
         }
       ]
     },
