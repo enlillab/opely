@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:04:07.199Z",
+  "updated": "2026-12-05T14:04:35.374Z",
   "stages": [
     {
       "id": "stage1",
@@ -1007,6 +1007,19 @@
                 {
                   "label": "panda 3.pdf",
                   "url": "files/cs/stage3/02-labs/mx3pweot-panda-3.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxahhupa",
+              "title": "matplotlib",
+              "date": "2026-12-05",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "matplotlib third.pdf",
+                  "url": "files/cs/stage3/02-labs/mxahhsn7-matplotlib-third.pdf"
                 }
               ]
             }
