@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:53:37.500Z",
+  "updated": "2026-12-05T14:57:20.617Z",
   "stages": [
     {
       "id": "stage1",
@@ -1105,6 +1105,20 @@
           ],
           "hasLabs": true,
           "labs": []
+        }
+      ],
+      "schedule": [
+        {
+          "semester": 1,
+          "day": 0,
+          "start": "09:00",
+          "end": "10:30",
+          "kind": "lecture",
+          "room": "قاعة 1 صيدلة",
+          "teacher": "Dr. Ahmed saadi",
+          "group": "B",
+          "course": "ai013",
+          "id": "kmxajdo6s"
         }
       ]
     },
