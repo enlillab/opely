@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T14:42:01.460Z",
+  "updated": "2026-12-05T14:53:37.500Z",
   "stages": [
     {
       "id": "stage1",
@@ -1121,5 +1121,13 @@
       "courses": []
     }
   ],
-  "announcements": []
+  "announcements": [
+    {
+      "id": "nmxaj8wf8",
+      "title": "تيست",
+      "text": "",
+      "date": "2026-12-05",
+      "stage": "stage2"
+    }
+  ]
 }
