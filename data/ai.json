@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T15:01:06.278Z",
+  "updated": "2026-12-06T14:42:08.563Z",
   "stages": [
     {
       "id": "stage1",
@@ -1155,6 +1155,18 @@
           "group": "A",
           "course": "ai013",
           "id": "kmxajii74"
+        },
+        {
+          "semester": 1,
+          "day": 1,
+          "start": "08:30",
+          "end": "10:30",
+          "kind": "lecture",
+          "room": "قاعة 1",
+          "teacher": "Dr. zaidoon Tariq",
+          "group": "A",
+          "course": "ai15",
+          "id": "kmxby9yyf"
         }
       ]
     },
