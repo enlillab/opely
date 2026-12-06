@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T15:26:08.606Z",
+  "updated": "2026-12-06T15:27:26.258Z",
   "stages": [
     {
       "id": "stage1",
@@ -564,6 +564,19 @@
                 {
                   "label": "Lecture 7.pdf",
                   "url": "files/ai/stage2/ai15/mxbzu5dj-lecture-7.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxbzw8xe",
+              "title": "L8 ( polymorphism )",
+              "date": "2026-11-30",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Lecture 8.pdf",
+                  "url": "files/ai/stage2/ai15/mxbzvob8-lecture-8.pdf"
                 }
               ]
             }
