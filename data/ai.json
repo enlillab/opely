@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T14:57:32.319Z",
+  "updated": "2026-12-06T15:16:43.239Z",
   "stages": [
     {
       "id": "stage1",
@@ -100,7 +100,47 @@
             }
           ],
           "hasLabs": true,
-          "labs": [],
+          "labs": [
+            {
+              "id": "bmxbzhqh10",
+              "title": "Lab 1 ( Sum of products )",
+              "date": "2026-09-27",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Lab 1 NN.pdf",
+                  "url": "files/ai/stage2/ai013/mxbzhqh10-lab-1-nn.pdf"
+                }
+              ]
+            },
+            {
+              "id": "bmxbzhqh11",
+              "title": "Lab 2 ( Single-Layer Perceptron )",
+              "date": "2026-10-04",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Lab 2: Single-Layer Perceptron N.N.pdf",
+                  "url": "files/ai/stage2/ai013/mxbzhqh11-lab-2-single-layer-perceptron-n.n.pdf"
+                }
+              ]
+            },
+            {
+              "id": "bmxbzhqh12",
+              "title": "Lab 3 ( Activation Functions )",
+              "date": "2026-10-25",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Lab 3: Activation Functions N.N.pdf",
+                  "url": "files/ai/stage2/ai013/mxbzhqh12-lab-3-activation-functions-n.n.pdf"
+                }
+              ]
+            }
+          ],
           "archive": {
             "versions": [],
             "removed": [
