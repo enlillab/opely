@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:29:52.693Z",
+  "updated": "2026-12-06T06:13:26.973Z",
   "stages": [
     {
       "id": "stage1",
@@ -1596,6 +1596,14 @@
           "room": "قاعة 3",
           "course": "05",
           "id": "kmx9d9uew"
+        }
+      ],
+      "dates": [
+        {
+          "kind": "quiz",
+          "date": "2026-12-20",
+          "course": "06",
+          "id": "qmxbg3sq5"
         }
       ]
     },
