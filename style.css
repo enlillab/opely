@@ -1006,7 +1006,7 @@ button.delete:active { transform: scale(0.92); }
 .reader-done { display: none; min-height: 34px; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--tint); background: none; }
 /* Long files scroll inside the reader, so the page stays put; the full-screen button shows more */
 .reader-scroll { max-height: min(70vh, 640px); overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.reader.bare .reader-scroll { max-height: none; }
+.reader.bare .reader-scroll { max-height: none; overflow-y: hidden; overscroll-behavior-y: auto; } /* notebook cells: swiping up and down scrolls the page */
 .reader-lines {
   margin: 0; padding: 10px 0 14px; min-width: max-content;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: var(--reader-size); line-height: 1.6;
