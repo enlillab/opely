@@ -249,11 +249,28 @@ async function showInPage(holder, blob, type, name) {
   const join = part => Array.isArray(part) ? part.join("") : (part || "");
   const cells = (notebook.cells || []).map(cell => {
     const source = join(cell.source);
-    if (cell.cell_type === "markdown") return `<div class="text-card markdown notebook-note" dir="auto">${markdownToHtml(source)}</div>`;
+    if (cell.cell_type === "markdown") {
+      // Pictures pasted into a note are kept inside the notebook as "attachments"
+      const attached = cell.attachments || {};
+      const picture = address => {
+        const named = address.startsWith("attachment:") && attached[decodeURIComponent(address.slice(11))];
+        if (!named) return address;
+        const kind = Object.keys(named).find(each => each.startsWith("image/"));
+        return kind ? `data:${kind};base64,${join(named[kind]).replace(/\s/g, "")}` : "";
+      };
+      return `<div class="text-card markdown notebook-note" dir="auto">${markdownToHtml(source, picture)}</div>`;
+    }
     if (cell.cell_type !== "code") return source.trim() ? `<pre class="text-card" dir="auto">${escapeHtml(source)}</pre>` : "";
     const outputs = (cell.outputs || []).map(output => {
       const data = output.data || {};
-      if (data["image/png"]) return `<div class="picture-card"><img src="data:image/png;base64,${join(data["image/png"]).replace(/\s/g, "")}" alt=""></div>`;
+      for (const kind of ["image/png", "image/jpeg", "image/gif"]) {
+        if (data[kind]) return `<div class="picture-card"><img src="data:${kind};base64,${join(data[kind]).replace(/\s/g, "")}" alt=""></div>`;
+      }
+      if (data["image/svg+xml"]) return `<div class="picture-card"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(join(data["image/svg+xml"]))}" alt=""></div>`;
+      if (data["text/html"]) {
+        const table = safeTable(join(data["text/html"]));
+        if (table) return `<div class="notebook-output notebook-table" dir="ltr">${table}</div>`;
+      }
       const shown = output.text || data["text/plain"] || (output.traceback ? output.traceback.join("\n").replace(/\x1b\[[0-9;]*m/g, "") : "");
       return shown ? `<pre class="notebook-output" dir="ltr">${escapeHtml(join(shown))}</pre>` : "";
     }).join("");
@@ -263,12 +280,33 @@ async function showInPage(holder, blob, type, name) {
   return { text: null, lines: 0 };
 }
 
-// A small Markdown reader: headings, lists, quotes, code blocks, bold, italic, code and links
-function markdownToHtml(markdown) {
+// A table from a notebook's HTML output (like a pandas table), rebuilt from its text only, so nothing
+// else in that HTML (scripts, styles, links) reaches the page. Null when the output has no table.
+function safeTable(html) {
+  const table = new DOMParser().parseFromString(html, "text/html").querySelector("table");
+  if (!table) return null;
+  const rows = [...table.querySelectorAll("tr")].map(row => "<tr>" + [...row.children]
+    .filter(cell => cell.tagName === "TH" || cell.tagName === "TD")
+    .map(cell => { const tag = cell.tagName.toLowerCase(); return `<${tag}>${escapeHtml(cell.textContent.trim())}</${tag}>`; })
+    .join("") + "</tr>");
+  return rows.length ? `<table>${rows.join("")}</table>` : null;
+}
+
+// A small Markdown reader: headings, lists, quotes, code blocks, bold, italic, code, links and pictures.
+// `picture` (optional) turns a picture's address into the one to show (a notebook's attached pictures).
+function markdownToHtml(markdown, picture) {
+  const unescape = text => text.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const image = (whole, alt, address) => {
+    const src = picture ? picture(unescape(address)) : unescape(address);
+    // Only pictures inside the file, or on the web; anything else shows its description instead
+    if (!/^(data:image\/|https?:)/i.test(src)) return alt ? `<em>${alt}</em>` : "";
+    return `<img class="note-picture" src="${escapeHtml(src)}" alt="${alt}" loading="lazy">`;
+  };
   const inline = text => escapeHtml(text)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>")
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^)]*&quot;)?\)/g, image)
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   const out = [];
   let list = null, code = null, paragraph = [];
