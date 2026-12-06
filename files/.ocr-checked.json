@@ -23,6 +23,18 @@
   "result": "read",
   "size": 13232497
  },
+ "files/ai/stage2/ai013/mxbzhqh10-lab-1-nn.pdf": {
+  "result": "has text",
+  "size": 138204
+ },
+ "files/ai/stage2/ai013/mxbzhqh11-lab-2-single-layer-perceptron-n.n.pdf": {
+  "result": "has text",
+  "size": 368672
+ },
+ "files/ai/stage2/ai013/mxbzhqh12-lab-3-activation-functions-n.n.pdf": {
+  "result": "read",
+  "size": 219189
+ },
  "files/ai/stage2/ai014-labs/mx3dh9ja-data-structures-80-scenarios.pdf": {
   "result": "has text",
   "size": 149962
