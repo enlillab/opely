@@ -965,6 +965,11 @@ button.delete:active { transform: scale(0.92); }
 .picture-card img { max-width: 100%; height: auto; border-radius: 14px; display: block; }
 .notebook { display: grid; gap: 10px; }
 .notebook-output { padding: 10px 14px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--secondary); margin-top: -4px; }
+.markdown .note-picture { display: block; max-width: 100%; height: auto; margin: 6px auto 10px; border-radius: 12px; background: #FFFFFF; }
+.notebook-table { overflow-x: auto; white-space: normal; }
+.notebook-table table { border-collapse: collapse; font-size: 12.5px; color: var(--label); }
+.notebook-table th, .notebook-table td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--separator); white-space: nowrap; }
+.notebook-table th { font-weight: 600; }
 
 /* Code colours, after Xcode, in light and dark */
 :root { --code-keyword: #AD3DA4; --code-string: #D12F1B; --code-number: #272AD8; --code-comment: #707F8C; --code-title: #3E8087; --code-type: #703DAA; --code-attr: #947100; }
@@ -1986,7 +1991,8 @@ body.title-nav #app > h1 + form.form-list { margin-top: 8px; }
    THE PDF READER: the document fills the screen, pages are cards, the bars slide away while reading
    ===================================================================== */
 .reader-frame { position: fixed; inset: 0; z-index: 5; background: var(--bg); }
-.reader { position: absolute; top: 0; bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
+/* Only the PDF reader's own scroller: `.reader` alone is also the code, text and notebook cards of viewer.js */
+.reader-frame > .reader { position: absolute; top: 0; bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
   overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; outline: none; }
 .reader .pdfViewer { padding: calc(env(safe-area-inset-top, 0px) + 64px) 0 calc(env(safe-area-inset-bottom, 0px) + 100px); }
 /* Pages: light to draw while scrolling (no clipped corners, one small shadow, no animation) */
