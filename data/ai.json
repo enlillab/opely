@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T14:56:36.901Z",
+  "updated": "2026-12-06T14:57:19.756Z",
   "stages": [
     {
       "id": "stage1",
@@ -1364,6 +1364,16 @@
           "group": "B",
           "course": "ai013",
           "id": "kmxbys036"
+        },
+        {
+          "semester": 1,
+          "day": 1,
+          "start": "00:30",
+          "end": "14:30",
+          "kind": "lecture",
+          "room": "قاعة 1",
+          "title": "جرائم حزب البعث",
+          "id": "kmxbytho1"
         }
       ]
     },
