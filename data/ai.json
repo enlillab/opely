@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T15:16:43.239Z",
+  "updated": "2026-12-06T15:26:08.606Z",
   "stages": [
     {
       "id": "stage1",
@@ -551,6 +551,19 @@
                 {
                   "label": "Lecture 6.pdf",
                   "url": "files/ai/stage2/ai15/mwm21t5s5-lecture-6.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxbzul0e",
+              "title": "L7 ( super in inheritance )",
+              "date": "2026-11-16",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Lecture 7.pdf",
+                  "url": "files/ai/stage2/ai15/mxbzu5dj-lecture-7.pdf"
                 }
               ]
             }
