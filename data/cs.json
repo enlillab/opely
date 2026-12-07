@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T09:33:03.759Z",
+  "updated": "2026-12-07T19:44:41.219Z",
   "stages": [
     {
       "id": "stage1",
@@ -1399,7 +1399,9 @@
               ]
             }
           ],
-          "lecturesOrdered": true
+          "lecturesOrdered": true,
+          "hasLabs": true,
+          "labs": []
         }
       ],
       "schedule": [
