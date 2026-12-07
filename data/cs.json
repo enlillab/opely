@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T07:07:38.330Z",
+  "updated": "2026-12-07T09:33:03.759Z",
   "stages": [
     {
       "id": "stage1",
@@ -1499,7 +1499,12 @@
           "kind": "lecture",
           "room": "قاعة 3",
           "course": "01",
-          "id": "kmx9d1kkb"
+          "id": "kmx9d1kkb",
+          "cancelled": [
+            {
+              "date": "2026-12-07"
+            }
+          ]
         },
         {
           "semester": 1,
