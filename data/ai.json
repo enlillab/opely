@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T15:33:06.593Z",
+  "updated": "2026-12-08T19:06:42.522Z",
   "stages": [
     {
       "id": "stage1",
@@ -137,6 +137,19 @@
                 {
                   "label": "Lab 3: Activation Functions N.N.pdf",
                   "url": "files/ai/stage2/ai013/mxbzhqh12-lab-3-activation-functions-n.n.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxf2lxp6",
+              "title": "Lab 4 ( Activation functions 2 )",
+              "date": "2026-11-26",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Lab_4_examples.pdf",
+                  "url": "files/ai/stage2/ai013-labs/mxf2luo7-lab-4-examples.pdf"
                 }
               ]
             }
