@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T19:08:16.099Z",
+  "updated": "2026-12-08T19:08:30.305Z",
   "stages": [
     {
       "id": "stage1",
@@ -143,7 +143,7 @@
             {
               "id": "lmxf2lxp6",
               "title": "Lab 4 ( Activation functions 2 )",
-              "date": "2026-11-26",
+              "date": "2026-11-19",
               "summary": "",
               "video": "",
               "files": [
