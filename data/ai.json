@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T19:08:39.833Z",
+  "updated": "2026-12-08T19:18:16.762Z",
   "stages": [
     {
       "id": "stage1",
@@ -1061,6 +1061,19 @@
                 {
                   "label": "Lec 2.pdf",
                   "url": "files/ai/stage2/ai016/mwml7y2q1-lec-2.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxf30tdm",
+              "title": "L3 ( Memory Transfer )",
+              "date": "2026-12-08",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "L3 ( Memory Transfer ).pdf",
+                  "url": "files/ai/stage2/ai016/mxf30oht-l3-memory-transfer.pdf"
                 }
               ]
             }
