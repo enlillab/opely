@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T19:06:42.522Z",
+  "updated": "2026-12-08T19:08:16.099Z",
   "stages": [
     {
       "id": "stage1",
@@ -150,6 +150,19 @@
                 {
                   "label": "Lab_4_examples.pdf",
                   "url": "files/ai/stage2/ai013-labs/mxf2luo7-lab-4-examples.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxf2nxwj",
+              "title": "Lab 5 ( Loss Functions )",
+              "date": "2026-11-26",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "lab-5 loss function.pdf",
+                  "url": "files/ai/stage2/ai013-labs/mxf2ntcp-lab-5-loss-function.pdf"
                 }
               ]
             }
