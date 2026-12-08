@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T19:18:16.762Z",
+  "updated": "2026-12-08T19:18:51.429Z",
   "stages": [
     {
       "id": "stage1",
@@ -1129,6 +1129,19 @@
                 {
                   "label": "LAB WORK 4.pdf",
                   "url": "files/ai/stage2/ai016-labs/mx3dmk7i-lab-work-4.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxf31k4l",
+              "title": "Lab 5 ( Program Control )",
+              "date": "2026-12-08",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Lab 5 ( Program Control ).pdf",
+                  "url": "files/ai/stage2/ai016-labs/mxf31hk7-lab-5-program-control.pdf"
                 }
               ]
             }
