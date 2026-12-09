@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09T12:05:56.477Z",
+  "updated": "2026-12-09T12:06:38.657Z",
   "stages": [
     {
       "id": "stage1",
@@ -1655,6 +1655,15 @@
           "group": "B",
           "course": "01",
           "id": "qmxg30nip"
+        },
+        {
+          "kind": "discussion",
+          "date": "2026-12-13",
+          "time": "11:00",
+          "room": "3",
+          "note": "مناقشة نهائية لكل الطلاب",
+          "course": "03",
+          "id": "qmxg31jzv"
         }
       ]
     },
