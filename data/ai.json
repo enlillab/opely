@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T17:51:20.769Z",
+  "updated": "2026-12-10T17:51:29.115Z",
   "stages": [
     {
       "id": "stage1",
@@ -1560,12 +1560,11 @@
           "title": "جرائم حزب البعث"
         },
         {
+          "id": "qmxh69luf",
           "kind": "discussion",
           "date": "2026-12-15",
-          "time": "10:30",
           "note": "بريزنتيشن للكودات بعد التعديل",
-          "course": "ai15",
-          "id": "qmxh69luf"
+          "course": "ai15"
         },
         {
           "kind": "midterm",
