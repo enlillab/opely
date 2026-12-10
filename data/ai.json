@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T16:25:41.709Z",
+  "updated": "2026-12-10T17:41:41.574Z",
   "stages": [
     {
       "id": "stage1",
@@ -1249,6 +1249,15 @@
           ],
           "hasLabs": true,
           "labs": []
+        },
+        {
+          "id": "ai18",
+          "code": "AI 18",
+          "semester": 1,
+          "title": "جرائم حزب البعث",
+          "instructor": "",
+          "sources": [],
+          "lectures": []
         }
       ],
       "schedule": [
