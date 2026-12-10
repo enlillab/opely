@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T17:41:41.574Z",
+  "updated": "2026-12-10T17:42:41.643Z",
   "stages": [
     {
       "id": "stage1",
@@ -1257,7 +1257,29 @@
           "title": "جرائم حزب البعث",
           "instructor": "",
           "sources": [],
-          "lectures": []
+          "lectures": [
+            {
+              "id": "lmxhuhlgr",
+              "title": "مادة المد",
+              "date": "2026-12-10",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "جرائم نظام البعث - المقرر المختصر.pdf",
+                  "url": "files/ai/stage2/ai18/mxhuh21f-جرائم-نظام-البعث-المقرر-المختصر.pdf"
+                },
+                {
+                  "label": "‎⁨تلخيص_الحريمه_جرائم_حزب_البعث_⁩.pdf",
+                  "url": "files/ai/stage2/ai18/mxhuhf7m-تلخيص-الحريمه-جرائم-حزب-البعث.pdf"
+                },
+                {
+                  "label": "ملخص الفصل الثاني.pdf",
+                  "url": "files/ai/stage2/ai18/mxhuhi6f-ملخص-الفصل-الثاني.pdf"
+                }
+              ]
+            }
+          ]
         }
       ],
       "schedule": [
