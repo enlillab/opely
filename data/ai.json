@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T16:06:25.321Z",
+  "updated": "2026-12-10T16:24:42.345Z",
   "stages": [
     {
       "id": "stage1",
@@ -407,6 +407,19 @@
                 {
                   "label": "7.pdf",
                   "url": "files/ai/stage2/ai014/mwszkjkc-7.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxhrpaw9",
+              "title": "L8 ( Tree )",
+              "date": "2026-12-10",
+              "summary": "الخوارزمية حذف",
+              "video": "",
+              "files": [
+                {
+                  "label": "8.pdf",
+                  "url": "files/ai/stage2/ai014/mxhrp78d-8.pdf"
                 }
               ]
             }
