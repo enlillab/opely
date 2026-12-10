@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T06:28:28.685Z",
+  "updated": "2026-12-10T16:06:25.321Z",
   "stages": [
     {
       "id": "stage1",
@@ -1217,6 +1217,19 @@
                 {
                   "label": "ML_Lecture4_Linear_Regression.pdf",
                   "url": "files/ai/stage2/ai017/mwmm4ugn4-ml-lecture4-linear-regression.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxhr1sfd",
+              "title": "L5 ( Logistic Regression )",
+              "date": "2026-12-09",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "ML_Lecture5_Logistic_Regression.pdf",
+                  "url": "files/ai/stage2/ai017/mxhr1o9b-ml-lecture5-logistic-regression.pdf"
                 }
               ]
             }
