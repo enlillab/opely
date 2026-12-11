@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T17:51:46.270Z",
+  "updated": "2026-12-11T18:10:00.618Z",
   "stages": [
     {
       "id": "stage1",
@@ -95,6 +95,19 @@
                 {
                   "label": "5.pdf",
                   "url": "files/ai/stage2/ai013/mx0gdiit-5.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxjawkrt",
+              "title": "L7 ( CNN )",
+              "date": "2026-12-06",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "7 (1).pdf",
+                  "url": "files/ai/stage2/ai013/mxjawhla-7-1.pdf"
                 }
               ]
             }
