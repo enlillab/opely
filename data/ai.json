@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T18:16:17.996Z",
+  "updated": "2026-12-11T18:16:48.198Z",
   "stages": [
     {
       "id": "stage1",
@@ -1100,6 +1100,19 @@
                 {
                   "label": "L3 ( Memory Transfer ).pdf",
                   "url": "files/ai/stage2/ai016/mxf30oht-l3-memory-transfer.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxjb5b9h",
+              "title": "دليل التقرير",
+              "date": "2026-12-11",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "a-comparative-study-of-64-bit-microprocessors-apple-intel-and-amd-IJERTCONV4IS22028.pdf",
+                  "url": "files/ai/stage2/ai016/mxjb58ge-a-comparative-study-of-64-bit-microprocessors-apple-intel-and-amd-ijertconv4is22028.pdf"
                 }
               ]
             }
