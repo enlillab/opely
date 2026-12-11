@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T18:15:26.390Z",
+  "updated": "2026-12-11T18:15:44.590Z",
   "stages": [
     {
       "id": "stage1",
@@ -1606,13 +1606,6 @@
           "note": "كوز بمحاضرة 8 نظري ( Tree )\nالخوارزميات والكودات محذوفة",
           "course": "ai014",
           "id": "qmxhrqjsv"
-        },
-        {
-          "kind": "submission",
-          "date": "2026-12-15",
-          "note": "Please use the paper attached below and write an Article \" Paper \" about  ( The Differences and Similarities between Intel and AMD Processors ). Your article should be about 5-7 pages.\nبأستخدام التقرير المرفق كدليل اكتب مقالة عن ( الفروقات والتشابهات بين معالجات انتل و اي ام دي ) يجب ان تكون 5-7 صفحات مع المصادر\nملاحظة الدليل مرفوع كمحاضرة نظري 4 بعنوان ( دليل التقرير )",
-          "course": "ai016",
-          "id": "qmxjb3jb5"
         }
       ]
     },
