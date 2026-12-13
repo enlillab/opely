@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T06:32:11.504Z",
+  "updated": "2026-12-13T06:33:11.242Z",
   "stages": [
     {
       "id": "stage1",
@@ -31,7 +31,21 @@
           "title": ".",
           "instructor": ".",
           "sources": [],
-          "lectures": []
+          "lectures": [
+            {
+              "id": "lmxlgw5s9",
+              "title": ".",
+              "date": "2026-12-13",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "bustani.zip",
+                  "url": "files/cyber/stage4/course/mxlgw2lw-bustani.zip"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
