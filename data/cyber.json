@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T06:40:26.204Z",
+  "updated": "2026-12-13T06:40:37.039Z",
   "stages": [
     {
       "id": "stage1",
@@ -23,21 +23,7 @@
       "id": "stage4",
       "name": "Stage 4",
       "color": "purple",
-      "courses": [
-        {
-          "id": "course",
-          "code": ".",
-          "semester": 1,
-          "title": ".",
-          "instructor": ".",
-          "sources": [],
-          "lectures": [],
-          "archive": {
-            "versions": [],
-            "removed": []
-          }
-        }
-      ]
+      "courses": []
     }
   ],
   "announcements": []
