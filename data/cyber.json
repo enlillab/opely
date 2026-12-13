@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T06:33:11.242Z",
+  "updated": "2026-12-13T06:40:13.653Z",
   "stages": [
     {
       "id": "stage1",
@@ -31,21 +31,31 @@
           "title": ".",
           "instructor": ".",
           "sources": [],
-          "lectures": [
-            {
-              "id": "lmxlgw5s9",
-              "title": ".",
-              "date": "2026-12-13",
-              "summary": "",
-              "video": "",
-              "files": [
-                {
-                  "label": "bustani.zip",
-                  "url": "files/cyber/stage4/course/mxlgw2lw-bustani.zip"
+          "lectures": [],
+          "archive": {
+            "versions": [],
+            "removed": [
+              {
+                "id": "rmxlh57pu",
+                "kind": "lecture",
+                "removedAt": "2026-12-13",
+                "item": {
+                  "id": "lmxlgw5s9",
+                  "title": ".",
+                  "date": "2026-12-13",
+                  "summary": "",
+                  "video": "",
+                  "files": [
+                    {
+                      "label": "bustani.zip",
+                      "url": "files/cyber/stage4/course/mxlgw2lw-bustani.zip",
+                      "commit": "eff655c43f7f989de54cd3fc1d82fe862ea8d855"
+                    }
+                  ]
                 }
-              ]
-            }
-          ]
+              }
+            ]
+          }
         }
       ]
     }
