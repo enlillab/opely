@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T16:30:35.648Z",
+  "updated": "2026-12-13T05:33:26.290Z",
   "stages": [
     {
       "id": "stage1",
@@ -1415,7 +1415,13 @@
           "teacher": "قبس عامر",
           "group": "A",
           "course": "01",
-          "id": "kmx9cm4pz"
+          "id": "kmx9cm4pz",
+          "cancelled": [
+            {
+              "date": "2026-12-13",
+              "note": "التدريسي غير متواجد"
+            }
+          ]
         },
         {
           "semester": 1,
