@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T05:33:26.290Z",
+  "updated": "2026-12-13T11:22:13.316Z",
   "stages": [
     {
       "id": "stage1",
@@ -1677,11 +1677,11 @@
           "id": "qmxhrtw71"
         },
         {
+          "id": "qmxhruk8o",
           "kind": "quiz",
-          "date": "2026-12-13",
+          "date": "2026-12-15",
           "note": "ملزمة matplot",
-          "course": "02",
-          "id": "qmxhruk8o"
+          "course": "02"
         },
         {
           "kind": "discussion",
