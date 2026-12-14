@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T06:30:02.169Z",
+  "updated": "2026-12-14T06:30:12.745Z",
   "stages": [
     {
       "id": "stage1",
@@ -23,41 +23,7 @@
       "id": "stage4",
       "name": "Stage 4",
       "color": "purple",
-      "courses": [
-        {
-          "id": "course",
-          "code": ".",
-          "semester": 1,
-          "title": ".",
-          "instructor": ".",
-          "sources": [],
-          "lectures": [],
-          "archive": {
-            "versions": [],
-            "removed": [
-              {
-                "id": "rmxmw7yk8",
-                "kind": "lecture",
-                "removedAt": "2026-12-14",
-                "item": {
-                  "id": "lmxmw3rog",
-                  "title": ".",
-                  "date": "2026-12-14",
-                  "summary": "",
-                  "video": "",
-                  "files": [
-                    {
-                      "label": "bustani.zip",
-                      "url": "files/cyber/stage4/course/mxmw3i31-bustani.zip",
-                      "commit": "8760e96dc8da6758959649ea11c728c0626020b3"
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        }
-      ]
+      "courses": []
     }
   ],
   "announcements": []
