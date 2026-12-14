@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T07:19:52.991Z",
+  "updated": "2026-12-14T07:23:22.020Z",
   "stages": [
     {
       "id": "stage1",
@@ -31,21 +31,31 @@
           "title": ".",
           "instructor": ".",
           "sources": [],
-          "lectures": [
-            {
-              "id": "lmxmy02an",
-              "title": ".",
-              "date": "2026-12-14",
-              "summary": "",
-              "video": "",
-              "files": [
-                {
-                  "label": "The_Context_Gap.pdf",
-                  "url": "files/cyber/stage4/course/mxmxzse6-the-context-gap.pdf"
+          "lectures": [],
+          "archive": {
+            "versions": [],
+            "removed": [
+              {
+                "id": "rmxmy4jky",
+                "kind": "lecture",
+                "removedAt": "2026-12-14",
+                "item": {
+                  "id": "lmxmy02an",
+                  "title": ".",
+                  "date": "2026-12-14",
+                  "summary": "",
+                  "video": "",
+                  "files": [
+                    {
+                      "label": "The_Context_Gap.pdf",
+                      "url": "files/cyber/stage4/course/mxmxzse6-the-context-gap.pdf",
+                      "commit": "071db568b8b8087d93151408deff5491928f942f"
+                    }
+                  ]
                 }
-              ]
-            }
-          ]
+              }
+            ]
+          }
         }
       ]
     }
