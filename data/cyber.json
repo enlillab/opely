@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T07:18:35.166Z",
+  "updated": "2026-12-14T07:19:52.991Z",
   "stages": [
     {
       "id": "stage1",
@@ -31,7 +31,21 @@
           "title": ".",
           "instructor": ".",
           "sources": [],
-          "lectures": []
+          "lectures": [
+            {
+              "id": "lmxmy02an",
+              "title": ".",
+              "date": "2026-12-14",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "The_Context_Gap.pptx",
+                  "url": "files/cyber/stage4/course/mxmxzse6-the-context-gap.pptx"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
