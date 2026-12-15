@@ -963,7 +963,9 @@ button.delete:active { transform: scale(0.92); }
 .code-body code { font: inherit; white-space: pre; background: none; padding: 0; }
 .picture-card { padding: 8px; display: grid; place-items: center; }
 .picture-card img { max-width: 100%; height: auto; border-radius: 14px; display: block; }
-.notebook { display: grid; gap: 10px; }
+.notebook { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; } /* one column, never wider than the screen: long code lines scroll inside their card */
+.notebook > * { min-width: 0; }
+.notebook img { max-width: 100%; height: auto; }
 .notebook-output { padding: 10px 14px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--secondary); margin-top: -4px; }
 
 /* Code colours, after Xcode, in light and dark */
@@ -1383,21 +1385,11 @@ body.has-dock .wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84
   direction: ltr; unicode-bidi: isolate; white-space: nowrap; color: var(--c);
 }
 .usage-ch { position: relative; display: inline-block; }
-/* Each digit: deep blue on the light wash (light mode), near-white blue on the dark wash (dark mode).
-   A gentle top-to-bottom shade, but always strong against the card: 8:1 or more. */
-.usage-card { --hero-top: color-mix(in srgb, var(--c) 58%, #000000); --hero-bottom: color-mix(in srgb, var(--c) 42%, #000000); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .usage-card { --hero-top: color-mix(in srgb, var(--c) 18%, #FFFFFF); --hero-bottom: color-mix(in srgb, var(--c) 42%, #FFFFFF); }
-}
-:root[data-theme="dark"] .usage-card { --hero-top: color-mix(in srgb, var(--c) 18%, #FFFFFF); --hero-bottom: color-mix(in srgb, var(--c) 42%, #FFFFFF); }
-.usage-number { color: var(--hero-bottom); }
-.usage-ch > span, .usage-ghost {
-  display: inline-block; color: var(--hero-bottom);
-  background: linear-gradient(180deg, var(--hero-top), var(--hero-bottom));
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-}
+/* Each digit: plain black on light, plain white on dark, the strongest the card can have */
+.usage-number { color: var(--label); }
+.usage-ch > span, .usage-ghost { display: inline-block; color: var(--label); }
 .usage-ghost { position: absolute; inset: 0; pointer-events: none; }
-.usage-unit { font-size: 17px; font-weight: 700; line-height: 1.2; color: var(--hero-bottom); }
+.usage-unit { font-size: 17px; font-weight: 700; line-height: 1.2; color: var(--label); opacity: 0.7; }
 
 /* A stage card: just its name, its ring and what is new */
 .widget.stage.slim { min-height: 0; gap: 14px; padding: 14px 16px 16px; }
@@ -1986,7 +1978,8 @@ body.title-nav #app > h1 + form.form-list { margin-top: 8px; }
    THE PDF READER: the document fills the screen, pages are cards, the bars slide away while reading
    ===================================================================== */
 .reader-frame { position: fixed; inset: 0; z-index: 5; background: var(--bg); }
-.reader { position: absolute; top: 0; bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
+/* (only the PDF reader inside its frame: the code and notebook readers are also .reader, and must stay in the page) */
+.reader-frame > .reader { position: absolute; top: 0; bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
   overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; outline: none; }
 .reader .pdfViewer { padding: calc(env(safe-area-inset-top, 0px) + 64px) 0 calc(env(safe-area-inset-bottom, 0px) + 100px); }
 /* Pages: light to draw while scrolling (no clipped corners, one small shadow, no animation) */
@@ -2221,3 +2214,6 @@ h2.schedule-day { margin: 22px 16px 8px; }
 .segments + .moved-list { margin-top: 16px; }
 a.up-card:active { transform: scale(0.98); }
 .up-head .chev, .up-head > svg { flex: none; }
+/* Notebook cells: long lines wrap inside their card (no sideways scrolling cell by cell on a phone) */
+.notebook .reader-lines { min-width: 0; }
+.notebook .reader .lc { white-space: pre-wrap; overflow-wrap: anywhere; }
