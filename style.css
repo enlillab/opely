@@ -965,11 +965,6 @@ button.delete:active { transform: scale(0.92); }
 .picture-card img { max-width: 100%; height: auto; border-radius: 14px; display: block; }
 .notebook { display: grid; gap: 10px; }
 .notebook-output { padding: 10px 14px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--secondary); margin-top: -4px; }
-.markdown .note-picture { display: block; max-width: 100%; height: auto; margin: 6px auto 10px; border-radius: 12px; background: #FFFFFF; }
-.notebook-table { overflow-x: auto; white-space: normal; }
-.notebook-table table { border-collapse: collapse; font-size: 12.5px; color: var(--label); }
-.notebook-table th, .notebook-table td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--separator); white-space: nowrap; }
-.notebook-table th { font-weight: 600; }
 
 /* Code colours, after Xcode, in light and dark */
 :root { --code-keyword: #AD3DA4; --code-string: #D12F1B; --code-number: #272AD8; --code-comment: #707F8C; --code-title: #3E8087; --code-type: #703DAA; --code-attr: #947100; }
@@ -1006,7 +1001,7 @@ button.delete:active { transform: scale(0.92); }
 .reader-done { display: none; min-height: 34px; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--tint); background: none; }
 /* Long files scroll inside the reader, so the page stays put; the full-screen button shows more */
 .reader-scroll { max-height: min(70vh, 640px); overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.reader.bare .reader-scroll { max-height: none; overflow-y: hidden; overscroll-behavior-y: auto; } /* notebook cells: swiping up and down scrolls the page */
+.reader.bare .reader-scroll { max-height: none; }
 .reader-lines {
   margin: 0; padding: 10px 0 14px; min-width: max-content;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: var(--reader-size); line-height: 1.6;
@@ -1378,31 +1373,24 @@ body.has-dock .wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84
 .stat-name { width: 100%; padding-top: 4px; border-top: 1px solid var(--separator); text-align: center; font-size: 12px; color: var(--secondary); font-variant-numeric: tabular-nums; }
 .stats-card + .widgets { margin-top: 12px; }
 
-/* Home: the Statistics card. The visits, big, with "visits" under them; the last 7 days small at the side.
-   (The same flat card as the other numbers: grey, no shadow, information and not a button.) */
-.stats-card.usage-card { height: 118px; align-items: stretch; gap: 16px; padding: 14px 16px 16px; } /* as tall as the department cards */
-.usage-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+/* Home: the Statistics card. Only the visits: one big, bold, blue number, and "visits" beside it.
+   (As tall as the department cards; a soft blue wash, no shadow: information and not a button.) */
+.stats-card.usage-card { height: 118px; flex-direction: column; justify-content: space-between; gap: 0; padding: 14px 18px 12px; overflow: hidden; }
+.usage-line { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .usage-number {
-  margin-top: auto; font-family: var(--font-display); font-size: clamp(40px, 12.5vw, 52px); font-weight: 750;
-  letter-spacing: -0.045em; line-height: 0.92; color: var(--label); font-variant-numeric: tabular-nums;
-  direction: ltr; unicode-bidi: isolate; white-space: nowrap; align-self: flex-start;
+  font-family: var(--font-display); font-size: clamp(54px, 17vw, 68px); font-weight: 800;
+  letter-spacing: -0.05em; line-height: 0.95; font-variant-numeric: tabular-nums;
+  direction: ltr; unicode-bidi: isolate; white-space: nowrap; color: var(--c);
 }
 .usage-ch { position: relative; display: inline-block; }
-.usage-ch > span { display: inline-block; }
+/* Each digit filled top to bottom, light to deep blue */
+.usage-ch > span, .usage-ghost {
+  display: inline-block; color: var(--c);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #FFFFFF) 0%, var(--c) 48%, color-mix(in srgb, var(--c) 72%, #000000) 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
 .usage-ghost { position: absolute; inset: 0; pointer-events: none; }
-.usage-unit { margin-top: 3px; font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--secondary); }
-.usage-week { flex: none; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
-.usage-week-label { font-size: 11px; font-weight: 600; color: var(--secondary); }
-.usage-bars { display: flex; align-items: flex-end; gap: 5px; }
-.usage-bar { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 9px; }
-.usage-track { display: flex; align-items: flex-end; width: 100%; height: 38px; }
-.usage-track i { display: block; width: 100%; border-radius: 3px; background: color-mix(in srgb, var(--tint) 38%, transparent);
-  transition: height 0.6s var(--ease); }
-.usage-bar.today .usage-track i { background: var(--tint); }
-.usage-track i[style*="height:0%"] { height: 2px !important; background: var(--separator); }
-.usage-day { font-size: 10px; line-height: 1; color: var(--tertiary); }
-.usage-bar.today .usage-day { color: var(--secondary); font-weight: 650; }
-@media (prefers-reduced-motion: reduce) { .usage-track i { transition: none; } }
+.usage-unit { font-size: 17px; font-weight: 650; line-height: 1.2; color: var(--c-ink); }
 
 /* A stage card: just its name, its ring and what is new */
 .widget.stage.slim { min-height: 0; gap: 14px; padding: 14px 16px 16px; }
@@ -1991,8 +1979,7 @@ body.title-nav #app > h1 + form.form-list { margin-top: 8px; }
    THE PDF READER: the document fills the screen, pages are cards, the bars slide away while reading
    ===================================================================== */
 .reader-frame { position: fixed; inset: 0; z-index: 5; background: var(--bg); }
-/* Only the PDF reader's own scroller: `.reader` alone is also the code, text and notebook cards of viewer.js */
-.reader-frame > .reader { position: absolute; top: 0; bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
+.reader { position: absolute; top: 0; bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
   overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; outline: none; }
 .reader .pdfViewer { padding: calc(env(safe-area-inset-top, 0px) + 64px) 0 calc(env(safe-area-inset-bottom, 0px) + 100px); }
 /* Pages: light to draw while scrolling (no clipped corners, one small shadow, no animation) */

@@ -1224,36 +1224,21 @@ async function refreshUsage(live) {
     if (response.ok) keepUsage(await response.json());
   } catch (error) { /* offline: the saved numbers stay */ }
 }
-// The Statistics card on the home page: the visits, big, and the last 7 days, small
+// The Statistics card on the home page: the visits, big and bold, and nothing else
 let shownVisits = null; // the number on screen now: a new one rolls in from it
 const visitText = n => Number(n || 0).toLocaleString("en-US");
-function usageWeek(stats) {
-  const most = Math.max(1, ...stats.days.map(day => day.opens));
-  const last = stats.days.length - 1;
-  const words = stats.days.map(day => niceDate(day.day) + ": " + t(day.opens === 1 ? "{n} visit" : "{n} visits", { n: visitText(day.opens) }));
-  return {
-    label: t("Last 7 days") + ": " + words.join(SEP),
-    bars: stats.days.map((day, i) => `<span class="usage-bar${i === last ? " today" : ""}" title="${esc(words[i])}">
-        <span class="usage-track"><i style="height:${day.opens ? Math.max(8, Math.round(day.opens / most * 100)) : 0}%"></i></span>
-        <span class="usage-day">${esc(new Date(day.day + "T12:00").toLocaleDateString(locale, { weekday: "narrow" }))}</span></span>`).join("")
-  };
-}
+const visitDigits = text => text.split("").map(ch => `<span class="usage-ch"><span>${ch}</span></span>`).join("");
 function usageCard() {
   const saved = savedUsage();
   const stats = saved && saved.stats;
   if (!stats || !stats.total || !stats.total.opens || !Array.isArray(stats.days)) return "";
   const total = stats.total.opens;
   const start = shownVisits === null ? total : shownVisits; // drawn with the old number, then rolled to the new one
-  const week = usageWeek(stats);
-  return `<section class="stats-card usage-card" aria-label="${t("Statistics")}">
-    <div class="usage-main">
-      <span class="kicker">${t("Statistics")}</span>
-      <b class="usage-number" data-n="${start}" data-to="${total}" aria-label="${visitText(total)}">${visitText(start)}</b>
+  return `<section class="stats-card usage-card tinted blue" aria-label="${t("Statistics")}">
+    <span class="kicker">${t("Statistics")}</span>
+    <div class="usage-line">
+      <b class="usage-number" data-n="${start}" data-to="${total}" aria-label="${visitText(total)}">${visitDigits(visitText(start))}</b>
       <span class="usage-unit">${t(total === 1 ? "visit" : "visits")}</span>
-    </div>
-    <div class="usage-week" role="img" aria-label="${esc(week.label)}">
-      <span class="usage-week-label">${t("Last 7 days")}</span>
-      <span class="usage-bars">${week.bars}</span>
     </div>
   </section>`;
 }
@@ -1262,7 +1247,7 @@ function rollNumber(el, from, to) {
   const before = visitText(from), after = visitText(to);
   el.dataset.n = to;
   el.setAttribute("aria-label", after);
-  el.innerHTML = after.split("").map(ch => `<span class="usage-ch"><span>${ch}</span></span>`).join("");
+  el.innerHTML = visitDigits(after);
   if (from === to || !el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const up = to > from;
   const timing = delay => ({ duration: 560, delay: delay, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
@@ -1285,27 +1270,14 @@ function rollNumber(el, from, to) {
     }
   });
 }
-// After the home page is drawn, or when new numbers arrive: the number rolls, the bars grow
+// After the home page is drawn, or when new numbers arrive: the number rolls
 function playUsage(stats) {
   const card = app.querySelector(".usage-card");
   if (!card) return false;
   const number = card.querySelector(".usage-number");
   const to = stats ? stats.total.opens : Number(number.dataset.to);
   const from = Number(number.dataset.n);
-  if (stats) {
-    const week = usageWeek(stats);
-    const old = [...card.querySelectorAll(".usage-bar i")].map(bar => bar.style.height);
-    card.querySelector(".usage-bars").innerHTML = week.bars;
-    card.querySelector(".usage-week").setAttribute("aria-label", week.label);
-    card.querySelector(".usage-unit").textContent = t(to === 1 ? "visit" : "visits");
-    const bars = [...card.querySelectorAll(".usage-bar i")];
-    bars.forEach((bar, i) => { // from their old height to the new one
-      const target = bar.style.height;
-      if (old[i] === undefined || old[i] === target) return;
-      bar.style.height = old[i];
-      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.height = target; }));
-    });
-  }
+  if (stats) card.querySelector(".usage-unit").textContent = t(to === 1 ? "visit" : "visits");
   if (from !== to) requestAnimationFrame(() => rollNumber(number, from, to));
   shownVisits = to;
   return true;
