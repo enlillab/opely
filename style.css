@@ -1383,14 +1383,21 @@ body.has-dock .wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84
   direction: ltr; unicode-bidi: isolate; white-space: nowrap; color: var(--c);
 }
 .usage-ch { position: relative; display: inline-block; }
-/* Each digit filled top to bottom, light to deep blue */
+/* Each digit: deep blue on the light wash (light mode), near-white blue on the dark wash (dark mode).
+   A gentle top-to-bottom shade, but always strong against the card: 8:1 or more. */
+.usage-card { --hero-top: color-mix(in srgb, var(--c) 58%, #000000); --hero-bottom: color-mix(in srgb, var(--c) 42%, #000000); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .usage-card { --hero-top: color-mix(in srgb, var(--c) 18%, #FFFFFF); --hero-bottom: color-mix(in srgb, var(--c) 42%, #FFFFFF); }
+}
+:root[data-theme="dark"] .usage-card { --hero-top: color-mix(in srgb, var(--c) 18%, #FFFFFF); --hero-bottom: color-mix(in srgb, var(--c) 42%, #FFFFFF); }
+.usage-number { color: var(--hero-bottom); }
 .usage-ch > span, .usage-ghost {
-  display: inline-block; color: var(--c);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #FFFFFF) 0%, var(--c) 48%, color-mix(in srgb, var(--c) 72%, #000000) 100%);
+  display: inline-block; color: var(--hero-bottom);
+  background: linear-gradient(180deg, var(--hero-top), var(--hero-bottom));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 .usage-ghost { position: absolute; inset: 0; pointer-events: none; }
-.usage-unit { font-size: 17px; font-weight: 650; line-height: 1.2; color: var(--c-ink); }
+.usage-unit { font-size: 17px; font-weight: 700; line-height: 1.2; color: var(--hero-bottom); }
 
 /* A stage card: just its name, its ring and what is new */
 .widget.stage.slim { min-height: 0; gap: 14px; padding: 14px 16px 16px; }
