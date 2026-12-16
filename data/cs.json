@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T13:07:58.652Z",
+  "updated": "2026-12-16T15:18:35.724Z",
   "stages": [
     {
       "id": "stage1",
@@ -1276,8 +1276,16 @@
               "video": "",
               "files": [
                 {
+                  "label": "Part1_Introduction_to_Networking (1).pdf",
+                  "url": "files/cs/stage3/05/mxq9zb2l-part1-introduction-to-networking-1.pdf"
+                }
+              ],
+              "earlier": [
+                {
                   "label": "Part I Introduction to Networking (2).pdf",
-                  "url": "files/cs/stage3/05/mwkzv24d0-part-i-introduction-to-networking-2.pdf"
+                  "url": "files/cs/stage3/05/mwkzv24d0-part-i-introduction-to-networking-2.pdf",
+                  "commit": "69df96715843ab2d8cbdb210dfdfc67cd902cd5c",
+                  "removedAt": "2026-12-16"
                 }
               ]
             },
