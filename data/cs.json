@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T14:46:39.817Z",
+  "updated": "2026-12-17T14:53:45.429Z",
   "stages": [
     {
       "id": "stage1",
@@ -474,6 +474,19 @@
                 {
                   "label": "lec4.pdf",
                   "url": "files/cs/stage2/fg33/mwq06ndc-lec4.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmxrojaz9",
+              "title": "LEC 4",
+              "date": "2026-12-17",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "lec 4.pdf",
+                  "url": "files/cs/stage2/fg33/mxroislq-lec-4.pdf"
                 }
               ]
             }
