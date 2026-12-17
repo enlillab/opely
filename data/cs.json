@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T11:23:31.856Z",
+  "updated": "2026-12-17T11:27:13.036Z",
   "stages": [
     {
       "id": "stage1",
@@ -323,8 +323,16 @@
               "video": "",
               "files": [
                 {
+                  "label": "المكدس محاضرة العملي 2027 Stack.pdf",
+                  "url": "files/cs/stage2/fg22-labs/mxrh5lmr-المكدس-محاضرة-العملي-2027-stack.pdf"
+                }
+              ],
+              "earlier": [
+                {
                   "label": "Lab.Lec.Stack.pdf",
-                  "url": "files/cs/stage2/fg22-labs/mwovxj9h-lab.lec.stack.pdf"
+                  "url": "files/cs/stage2/fg22-labs/mwovxj9h-lab.lec.stack.pdf",
+                  "commit": "7ec99b84ea38debf80f1664962e7b37c29edcf05",
+                  "removedAt": "2026-12-17"
                 }
               ]
             },
