@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T11:21:06.569Z",
+  "updated": "2026-12-17T11:23:06.393Z",
   "stages": [
     {
       "id": "stage1",
@@ -286,8 +286,16 @@
               "video": "",
               "files": [
                 {
+                  "label": "lec6-Linked_List_New_Lecture.pdf",
+                  "url": "files/cs/stage2/fg22/mxrh0bb5-lec6-linked-list-new-lecture.pdf"
+                }
+              ],
+              "earlier": [
+                {
                   "label": "lec6-Circular queue.pptx.pdf",
-                  "url": "files/cs/stage2/fg22/mwovpygg-lec6-circular-queue.pptx.pdf"
+                  "url": "files/cs/stage2/fg22/mwovpygg-lec6-circular-queue.pptx.pdf",
+                  "commit": "857af1b4077e40d9052bf9e63c214934aea8b303",
+                  "removedAt": "2026-12-17"
                 }
               ]
             },
