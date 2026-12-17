@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T14:29:01.607Z",
+  "updated": "2026-12-17T14:29:29.967Z",
   "stages": [
     {
       "id": "stage1",
@@ -828,6 +828,15 @@
           "group": "A",
           "course": "fg44",
           "id": "kmxrnnaz1"
+        },
+        {
+          "semester": 1,
+          "day": 1,
+          "start": "08:30",
+          "end": "10:30",
+          "kind": "lecture",
+          "course": "fg44",
+          "id": "kmxrno3fl"
         }
       ]
     },
