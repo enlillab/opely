@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T11:27:13.036Z",
+  "updated": "2026-12-17T11:28:57.345Z",
   "stages": [
     {
       "id": "stage1",
@@ -344,8 +344,16 @@
               "video": "",
               "files": [
                 {
+                  "label": "Queue_Lab_Study_File.pdf",
+                  "url": "files/cs/stage2/fg22-labs/mxrh7ujy-queue-lab-study-file.pdf"
+                }
+              ],
+              "earlier": [
+                {
                   "label": "QueueProgram..pdf",
-                  "url": "files/cs/stage2/fg22-labs/mwovzbo4-queueprogram..pdf"
+                  "url": "files/cs/stage2/fg22-labs/mwovzbo4-queueprogram..pdf",
+                  "commit": "6e387296895a3b7b0225add68430634a2ba8fb29",
+                  "removedAt": "2026-12-17"
                 }
               ]
             },
