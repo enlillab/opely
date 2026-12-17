@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T11:23:06.393Z",
+  "updated": "2026-12-17T11:23:31.856Z",
   "stages": [
     {
       "id": "stage1",
@@ -298,19 +298,6 @@
                   "removedAt": "2026-12-17"
                 }
               ]
-            },
-            {
-              "id": "lmwovrswe",
-              "title": "LEC 7",
-              "date": "2026-11-20",
-              "summary": "",
-              "video": "",
-              "files": [
-                {
-                  "label": "lec8-LinkedList.pptx.pdf",
-                  "url": "files/cs/stage2/fg22/mwovrl2l-lec8-linkedlist.pptx.pdf"
-                }
-              ]
             }
           ],
           "hasLabs": true,
@@ -388,7 +375,31 @@
               ]
             }
           ],
-          "lecturesOrdered": true
+          "lecturesOrdered": true,
+          "archive": {
+            "versions": [],
+            "removed": [
+              {
+                "id": "rmxrh0ya8",
+                "kind": "lecture",
+                "removedAt": "2026-12-17",
+                "item": {
+                  "id": "lmwovrswe",
+                  "title": "LEC 7",
+                  "date": "2026-11-20",
+                  "summary": "",
+                  "video": "",
+                  "files": [
+                    {
+                      "label": "lec8-LinkedList.pptx.pdf",
+                      "url": "files/cs/stage2/fg22/mwovrl2l-lec8-linkedlist.pptx.pdf",
+                      "commit": "296af3a23920cb80b68f2bf940f9dbe553507722"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
         },
         {
           "id": "fg33",
