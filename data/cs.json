@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T14:40:45.117Z",
+  "updated": "2026-12-17T14:46:39.817Z",
   "stages": [
     {
       "id": "stage1",
@@ -799,8 +799,16 @@
               "video": "",
               "files": [
                 {
+                  "label": "HTTP, UDP and TCP.pdf",
+                  "url": "files/cs/stage2/fg66/mxro921w-http-udp-and-tcp.pdf"
+                }
+              ],
+              "earlier": [
+                {
                   "label": "Networks Protocols HTTP.pdf",
-                  "url": "files/cs/stage2/fg66/mwq2tn8v-networks-protocols-http.pdf"
+                  "url": "files/cs/stage2/fg66/mwq2tn8v-networks-protocols-http.pdf",
+                  "commit": "12b8b37db187d1037932732c4482334461fa3f3c",
+                  "removedAt": "2026-12-17"
                 }
               ]
             }
