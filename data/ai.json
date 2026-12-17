@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T17:05:39.459Z",
+  "updated": "2026-12-17T16:28:21.153Z",
   "stages": [
     {
       "id": "stage1",
@@ -1579,38 +1579,10 @@
       ],
       "dates": [
         {
-          "id": "qmxh67vkr",
-          "kind": "midterm",
-          "date": "2026-12-14",
-          "note": "تم رفع المادة المطلوبة بعنوان ( مادة المد )",
-          "title": "جرائم حزب البعث"
-        },
-        {
-          "id": "qmxh69luf",
-          "kind": "discussion",
-          "date": "2026-12-15",
-          "note": "بريزنتيشن للكودات بعد التعديل",
-          "course": "ai15"
-        },
-        {
-          "id": "qmxh6b37x",
-          "kind": "midterm",
-          "date": "2026-12-16",
-          "note": "مد بمحاضرة 1٫2٫3٫4 نظري فقط \nالكودات ما داخلة\nالحاسبة مسموحة",
-          "course": "ai017"
-        },
-        {
           "id": "qmxh6d77j",
           "kind": "midterm",
           "date": "2026-12-17",
           "note": "امتحان بمادة العملي كل المحاضرات العملي المرفوعة \nبالاضافة الى كود الbackprobigation الي كتبناه بأخر مختبر",
-          "course": "ai013"
-        },
-        {
-          "id": "qmxh6ej07",
-          "kind": "quiz",
-          "date": "2026-12-13",
-          "note": "كوز بالمحاضرة النظري (CNN)",
           "course": "ai013"
         },
         {
@@ -1621,11 +1593,11 @@
           "id": "qmxhrqjsv"
         },
         {
-          "kind": "submission",
-          "date": "2026-12-15",
-          "note": "كتابة الورقة البحثية لمادة المعالجات المايكروية:\nتعليمات كتابة التقرير (ورقة بحثية) لمادة المعالجات المايكروية :\n1- تكون بعنوان (The Differences and Similarities between Intel and AMD Processors )\n2- تكون على غرار الورقة البحثية المرفوعة كمحاضرة 4\n3- تتكون من 5-7 صفحات\n4-يكون التسليم ورقي يوم الثلاثاء بدون مناقشة",
-          "course": "ai016",
-          "id": "qmxko1n06"
+          "kind": "discussion",
+          "date": "2026-12-20",
+          "note": "عرض سيمينار بمادة الشبكات العصبية حسب المواضيع الي حددها لكل طالب\nالمواضيع هي :\n1- Recurrent Neural Networks (RNNs) and Sequential data processing.\n2- Generative Adversarial Networks (GANs) and Image Generation\n3- Transfer Learning and Pre training Neural Networks. \n4- Attention Mechanisms and Transformer Architecture.\n5- Explainable Artificial Intelligence (XAI) in Neural Networks.",
+          "course": "ai013",
+          "id": "qmxrrwwsd"
         }
       ]
     },
