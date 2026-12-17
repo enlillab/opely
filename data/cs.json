@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T14:38:02.938Z",
+  "updated": "2026-12-17T14:39:02.111Z",
   "stages": [
     {
       "id": "stage1",
@@ -183,7 +183,7 @@
           "lectures": [
             {
               "id": "lmwovj0e2",
-              "title": "LUC 1",
+              "title": "LEC 1",
               "date": "2026-11-20",
               "summary": "",
               "video": "",
