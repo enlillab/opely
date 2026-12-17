@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T11:19:22.904Z",
+  "updated": "2026-12-17T11:21:06.569Z",
   "stages": [
     {
       "id": "stage1",
@@ -223,8 +223,16 @@
               "video": "",
               "files": [
                 {
+                  "label": "lec3-Stack.pdf",
+                  "url": "files/cs/stage2/fg22/mxrgxkle-lec3-stack.pdf"
+                }
+              ],
+              "earlier": [
+                {
                   "label": "Lec3-Array-Pointer.pptx.pdf",
-                  "url": "files/cs/stage2/fg22/mwovltpv-lec3-array-pointer.pptx.pdf"
+                  "url": "files/cs/stage2/fg22/mwovltpv-lec3-array-pointer.pptx.pdf",
+                  "commit": "efbb369581f2d488093714fb8e63a961b117b4bd",
+                  "removedAt": "2026-12-17"
                 }
               ]
             },
