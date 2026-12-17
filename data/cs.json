@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T14:34:01.169Z",
+  "updated": "2026-12-17T14:34:35.305Z",
   "stages": [
     {
       "id": "stage1",
@@ -905,6 +905,15 @@
           "room": "قاعه 5",
           "title": "محاضرة ارشاد",
           "id": "kmxrntwo6"
+        },
+        {
+          "semester": 1,
+          "day": 3,
+          "start": "08:30",
+          "end": "10:30",
+          "kind": "lecture",
+          "course": "fg33",
+          "id": "kmxrnumzc"
         }
       ]
     },
