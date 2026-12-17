@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T14:39:02.111Z",
+  "updated": "2026-12-17T14:40:45.117Z",
   "stages": [
     {
       "id": "stage1",
@@ -726,8 +726,16 @@
               "video": "",
               "files": [
                 {
+                  "label": "PPP, Electronic Mail and FTP.pdf",
+                  "url": "files/cs/stage2/fg66/mxro262s-ppp-electronic-mail-and-ftp.pdf"
+                }
+              ],
+              "earlier": [
+                {
                   "label": "Networks Protocols PPP.pdf",
-                  "url": "files/cs/stage2/fg66/mwq2kam0-networks-protocols-ppp.pdf"
+                  "url": "files/cs/stage2/fg66/mwq2kam0-networks-protocols-ppp.pdf",
+                  "commit": "35d94f0947f88a56304755d07b22270a462a51cf",
+                  "removedAt": "2026-12-17"
                 }
               ]
             },
