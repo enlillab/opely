@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T15:18:35.724Z",
+  "updated": "2026-12-17T11:19:22.904Z",
   "stages": [
     {
       "id": "stage1",
@@ -202,8 +202,16 @@
               "video": "",
               "files": [
                 {
+                  "label": "Lec2-Array&Pointer.pdf",
+                  "url": "files/cs/stage2/fg22/mxrgv6m3-lec2-array-pointer.pdf"
+                }
+              ],
+              "earlier": [
+                {
                   "label": "lec2-Complexity analysis.pdf",
-                  "url": "files/cs/stage2/fg22/mwovkwo2-lec2-complexity-analysis.pdf"
+                  "url": "files/cs/stage2/fg22/mwovkwo2-lec2-complexity-analysis.pdf",
+                  "commit": "31ad05299ab2bdb2dffedb11c024da6cf87c7369",
+                  "removedAt": "2026-12-17"
                 }
               ]
             },
