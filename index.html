@@ -2388,10 +2388,33 @@ async function openReader(blob, view, place) {
   let wide = false;
   const fit = () => readerSettings().pdf === "actual" ? "page-actual"
     : wide && innerWidth > innerHeight && innerHeight < 520 ? "page-fit" : "page-width";
-  eventBus.on("pagesinit", () => { pdfViewer.currentScaleValue = fit(); scroller.scrollTop = 0; });
+  // The size the pages open at (fitted to the screen) is also the smallest they zoom out to:
+  // zooming out always comes back exactly to it
+  let fitScale = 0;
+  const fitPages = () => { pdfViewer.currentScaleValue = fit(); fitScale = pdfViewer.currentScale; zoomedByHand = false; };
+  eventBus.on("pagesinit", () => { fitPages(); scroller.scrollTop = 0; });
   // Turning the phone: the pages fit the new width again (unless zoomed in by hand)
   let zoomedByHand = false;
-  const onResize = () => { if (!zoomedByHand && pdfViewer.pdfDocument) pdfViewer.currentScaleValue = fit(); };
+  const onResize = () => { if (!zoomedByHand && pdfViewer.pdfDocument) fitPages(); };
+  // The smallest size: the opening size; with "Actual size", as wide as the screen if that is smaller
+  const smallest = () => {
+    if (!fitScale) return 0.1;
+    if (readerSettings().pdf !== "actual") return fitScale;
+    const view = pdfViewer.getPageView(Math.max(0, pdfViewer.currentPageNumber - 1));
+    const across = view && view.viewport ? view.viewport.width / pdfViewer.currentScale : 0;
+    return across ? Math.min(fitScale, (scroller.clientWidth - 24) / across) : fitScale;
+  };
+  // A zoom to `scale`: at (or just past) the smallest size, the pages go back to exactly their opening size
+  const zoomTo = (factor, origin, delay) => {
+    const target = pdfViewer.currentScale * factor;
+    if (target <= smallest() * 1.03) {
+      if (readerSettings().pdf === "actual" && smallest() < fitScale) { pdfViewer.currentScaleValue = "page-width"; zoomedByHand = true; }
+      else fitPages();
+      return;
+    }
+    zoomedByHand = true;
+    pdfViewer.updateScale({ drawingDelay: delay, scaleFactor: factor, origin: origin });
+  };
   addEventListener("resize", onResize);
 
   // A scanned page whose text was read (OCR) keeps Arabic lines in a mirrored box,
@@ -2473,7 +2496,8 @@ async function openReader(blob, view, place) {
   scroller.addEventListener("touchmove", event => {
     if (!pinch || event.touches.length !== 2) return;
     event.preventDefault();
-    const wanted = Math.max(0.3, Math.min(6, pinch.scale * gap(event.touches) / pinch.start));
+    // A little past the smallest size while the fingers move (it springs back on letting go)
+    const wanted = Math.max(smallest() * 0.85, Math.min(6, pinch.scale * gap(event.touches) / pinch.start));
     pinch.ratio = wanted / pinch.scale;
     if (!pinch.frame) pinch.frame = requestAnimationFrame(() => { if (pinch) { pinch.frame = 0; pages.style.transform = "scale(" + pinch.ratio + ")"; } });
   }, { passive: false });
@@ -2482,10 +2506,7 @@ async function openReader(blob, view, place) {
     const done = pinch; pinch = null;
     cancelAnimationFrame(done.frame);
     pages.style.transform = ""; pages.style.transformOrigin = ""; pages.style.willChange = "";
-    if (Math.abs(done.ratio - 1) > 0.01) {
-      zoomedByHand = true;
-      pdfViewer.updateScale({ drawingDelay: 0, scaleFactor: done.ratio, origin: done.origin });
-    }
+    if (Math.abs(done.ratio - 1) > 0.01) zoomTo(done.ratio, done.origin, 0);
   };
   scroller.addEventListener("touchend", event => { if (event.touches.length < 2) endPinch(); }, { passive: true });
   scroller.addEventListener("touchcancel", endPinch, { passive: true });
@@ -2494,11 +2515,10 @@ async function openReader(blob, view, place) {
   scroller.addEventListener("wheel", event => {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
-    zoomedByHand = true;
     wheelZoom.factor *= Math.exp(-event.deltaY / 300);
     wheelZoom.origin = [event.clientX, event.clientY];
     if (!wheelZoom.frame) wheelZoom.frame = requestAnimationFrame(() => {
-      pdfViewer.updateScale({ drawingDelay: 250, scaleFactor: wheelZoom.factor, origin: wheelZoom.origin });
+      zoomTo(wheelZoom.factor, wheelZoom.origin, 250);
       wheelZoom.factor = 1; wheelZoom.frame = 0;
     });
   }, { passive: false });
