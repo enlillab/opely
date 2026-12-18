@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T14:53:45.429Z",
+  "updated": "2026-12-18T14:31:21.359Z",
   "stages": [
     {
       "id": "stage1",
@@ -1655,7 +1655,21 @@
           ],
           "lecturesOrdered": true,
           "hasLabs": true,
-          "labs": []
+          "labs": [
+            {
+              "id": "lmxt36cjz",
+              "title": "php exercises",
+              "date": "2026-12-18",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "PHP Lab Exercises for Beginners (1).pdf",
+                  "url": "files/cs/stage3/06-labs/mxt36a8w-php-lab-exercises-for-beginners-1.pdf"
+                }
+              ]
+            }
+          ]
         }
       ],
       "schedule": [
