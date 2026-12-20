@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T16:31:13.763Z",
+  "updated": "2026-12-20T18:23:38.622Z",
   "stages": [
     {
       "id": "stage1",
@@ -1593,11 +1593,11 @@
           "id": "qmxhrqjsv"
         },
         {
+          "id": "qmxrrwwsd",
           "kind": "discussion",
-          "date": "2026-12-20",
+          "date": "2026-12-22",
           "note": "عرض سيمينار بمادة الشبكات العصبية حسب المواضيع الي حددها لكل طالب\nالمواضيع هي :\n1- Recurrent Neural Networks (RNNs) and Sequential data processing.\n2- Generative Adversarial Networks (GANs) and Image Generation\n3- Transfer Learning and Pre training Neural Networks. \n4- Attention Mechanisms and Transformer Architecture.\n5- Explainable Artificial Intelligence (XAI) in Neural Networks.",
-          "course": "ai013",
-          "id": "qmxrrwwsd"
+          "course": "ai013"
         },
         {
           "kind": "midterm",
