@@ -2220,37 +2220,19 @@ a.up-card:active { transform: scale(0.98); }
 
 
 /* ---------- Christmas and New Year (20 December – 3 January; Settings → Appearance turns it off) ---------- */
-/* Snow drifting down, on the home page only: behind the top bar and the bottom bar, never caught by a tap */
-.snowfall { display: none; position: fixed; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; }
-.holiday.has-brand .snowfall { display: block; }
-.snowfall i {
-  position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
-  background: #FFFFFF; opacity: var(--o); box-shadow: 0 0 1px 0.5px rgba(40, 70, 120, 0.45), 0 1px 4px rgba(40, 70, 120, 0.3); /* seen on a light page too */
-  animation: snow-fall var(--t) linear var(--d) infinite; will-change: transform;
+/* The snow (falling flakes and the piles on the cards) is drawn on one layer over the home page:
+   behind the top and bottom bars, and never in the way of a tap */
+.snow-canvas { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; }
+.holiday.has-brand .snow-canvas { display: block; }
+/* A Santa hat on the Statistics card's corner */
+.stats-card.usage-card { overflow: visible; }
+.card-hat { display: none; }
+.holiday .card-hat {
+  display: block; position: absolute; z-index: 9; top: -24px; inset-inline-end: -12px; width: 60px; height: 50px; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'><defs><linearGradient id='r' x1='0.1' y1='0.1' x2='0.9' y2='0.9'><stop offset='0' stop-color='%23F2504A'/><stop offset='0.5' stop-color='%23D7252B'/><stop offset='1' stop-color='%23A3151B'/></linearGradient><linearGradient id='b' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FFFFFF'/><stop offset='0.55' stop-color='%23F5F7FA'/><stop offset='1' stop-color='%23DCE2EA'/></linearGradient><radialGradient id='p' cx='0.38' cy='0.32' r='0.7'><stop offset='0' stop-color='%23FFFFFF'/><stop offset='0.65' stop-color='%23F3F5F9'/><stop offset='1' stop-color='%23D3DAE4'/></radialGradient></defs><path d='M15 74 C15 52 26 30 46 20 C64 11 86 14 99 28 C107 37 109 50 104 59 C100 52 93 47 86 48 C80 49 77 57 77 74 Z' fill='url(%23r)'/><path d='M25 66 C26 50 34 35 48 27' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' fill='none' opacity='0.22'/><path d='M77 72 C76 60 80 51 87 49' stroke='%236E0A0E' stroke-width='3' stroke-linecap='round' fill='none' opacity='0.25'/><path d='M10 76 C10 69 15 66 22 66 C30 63 38 64 46 64 C55 63 63 64 71 66 C79 66 85 69 85 76 C85 84 80 88 72 88 C62 90 53 89 46 89 C38 90 29 90 21 88 C14 88 10 84 10 76 Z' fill='url(%23b)'/><path d='M16 72 C30 69 60 69 79 72' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round' fill='none' opacity='0.9'/><circle cx='104' cy='62' r='10.5' fill='url(%23p)'/></svg>") no-repeat center / contain; transform: rotate(14deg); transform-origin: 30% 80%;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.18));
 }
-@keyframes snow-fall {
-  0% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(var(--w), 52vh, 0); }
-  100% { transform: translate3d(0, 104vh, 0); }
-}
-@media (prefers-reduced-motion: reduce) { .holiday.has-brand .snowfall { display: none; } }
-
-/* A Santa hat on the logo in the top bar */
-.holiday .nav-brand::before {
-  content: ""; position: absolute; top: -11px; inset-inline-start: -9px; width: 30px; height: 26px; pointer-events: none;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'><path d='M6 26 C8 14 16 4 27 4 C33 4 36 9 36 15 L33 15 C32 11 30 9 27 9 C21 10 17 17 15 26 Z' fill='%23E5252A'/><path d='M9 22 C14 19 20 18 26 20' stroke='%23B5161B' stroke-width='1.4' fill='none' opacity='.5'/><rect x='2' y='24' width='26' height='8' rx='4' fill='%23FFFFFF'/><circle cx='35' cy='17' r='4.2' fill='%23FFFFFF'/></svg>") no-repeat center / contain; transform: rotate(-22deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
-}
-[dir="rtl"] .holiday .nav-brand::before { transform: scaleX(-1) rotate(-22deg); }
-
-/* Snow resting on top of the home page's cards. A tap shakes it off; it settles again after a few seconds. */
-.snowcap { display: none; }
-.holiday .has-snow { position: relative; } /* the snow sits on its own card */
-.holiday .snowcap {
-  display: block; position: absolute; top: 0; left: 0; right: 0; height: 15px; z-index: 3; pointer-events: none;
-  border-radius: var(--r-surface) var(--r-surface) 0 0; background: #FFFFFF;
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'><path d='M0 0H100V9C96 13 92 9 88 11C84 13 81 17 77 14C73 11 70 10 66 12C62 14 58 10 54 11C50 12 47 18 43 15C39 12 36 9 32 11C28 13 24 10 20 12C16 14 13 17 9 13C6 10 3 11 0 12Z'/></svg>") no-repeat top / 100% 100%; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'><path d='M0 0H100V9C96 13 92 9 88 11C84 13 81 17 77 14C73 11 70 10 66 12C62 14 58 10 54 11C50 12 47 18 43 15C39 12 36 9 32 11C28 13 24 10 20 12C16 14 13 17 9 13C6 10 3 11 0 12Z'/></svg>") no-repeat top / 100% 100%;
-  filter: drop-shadow(0 1px 1px rgba(20, 50, 100, 0.25)); transition: opacity 1.2s ease, transform 1.2s ease;
-}
-.stats-card.usage-card .snowcap { height: 13px; }
-.snow-off .snowcap { opacity: 0; transform: translateY(14px) scaleY(0.6); transition: opacity 0.45s ease-in, transform 0.45s ease-in; }
-@media (prefers-reduced-motion: reduce) { .holiday .snowcap, .snow-off .snowcap { transition: none; transform: none; } }
+[dir="rtl"] .holiday .card-hat { transform: scaleX(-1) rotate(14deg); }
+/* Room above the Statistics card for its snow and its hat */
+.holiday .home-title + .stats-card, .holiday body.title-nav #app > .home-title + .stats-card { margin-top: 34px; }
+.holiday .usage-card { position: relative; }

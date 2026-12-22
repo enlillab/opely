@@ -841,7 +841,7 @@ function showDepartments() {
     const heading = manyUniversities ? localName(faculty.university) + SEP + faculty.name : faculty.name;
     // A department card: its icon and its name (the numbers are in the Statistics card)
     const widgets = faculty.departments.map((dept, i, all) => {
-      return `<a class="widget dept slim card-size tinted ${esc(dept.color)}${holidayOn() ? " has-snow" : ""}" href="#${dept.id}">${snowcap()}
+      return `<a class="widget dept slim card-size tinted ${esc(dept.color)}" href="#${dept.id}"${snowAttrs("dept-" + dept.id)}>
         <span class="head">${tile(dept.icon || "school", dept.color)}${chevron()}</span>
         <span class="title">${esc(localName(dept))}</span>
       </a>`;
@@ -854,13 +854,16 @@ function showDepartments() {
     ${usageCard()}
     ${sections}`;
   playUsage();
+  startSnow();
   nextStepDock();
   refreshUsage();
   refreshMyDepartment();
 }
 
-// ----- Christmas and New Year (20 December – 3 January): snow on the home page, a Santa hat on the logo -----
+// ----- Christmas and New Year (20 December – 3 January): snow on the home page -----
 // It switches on and off by itself each year. Settings → Appearance → Holiday theme turns it off.
+// Small flakes drift down; snow piles up on top of the home page's cards. A tap shakes a card's snow
+// off (it breaks into flakes that tumble away); then it slowly builds up again, flake by flake.
 const HOLIDAY_KEY = "opely-holiday"; // "off": turned off in Settings
 function holidaySeason() {
   const now = new Date(), month = now.getMonth() + 1, day = now.getDate();
@@ -870,28 +873,161 @@ function holidayOn() {
   if (!holidaySeason()) return false;
   try { return localStorage.getItem(HOLIDAY_KEY) !== "off"; } catch (error) { return true; }
 }
-// Snowflakes drifting down (only seen on the home page; see .snowfall in style.css)
 function applyHoliday() {
-  const on = holidayOn();
-  document.documentElement.classList.toggle("holiday", on);
-  if (on && !document.querySelector(".snowfall")) {
-    const flakes = Array.from({ length: 20 }, () => {
-      const size = 1.5 + Math.random() * 2; // small and soft: there, but not in the way
-      return `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--s:${size.toFixed(1)}px;--o:${(0.45 + Math.random() * 0.4).toFixed(2)};` +
-        `--t:${(9 + Math.random() * 9).toFixed(1)}s;--w:${(-20 + Math.random() * 40).toFixed(0)}px;--d:-${(Math.random() * 18).toFixed(1)}s"></i>`;
-    }).join("");
-    document.body.insertAdjacentHTML("beforeend", `<div class="snowfall" aria-hidden="true">${flakes}</div>`);
-  }
+  document.documentElement.classList.toggle("holiday", holidayOn());
+  if (holidayOn()) startSnow();
 }
-applyHoliday();
-// The snow resting on top of the home page's cards: a tap shakes it off; it settles again a little later
-const snowcap = () => holidayOn() ? `<span class="snowcap" aria-hidden="true"></span>` : "";
+// A card that snow settles on: data-snow names it, so its pile is kept while the student is on other pages
+const snowAttrs = key => holidayOn() ? ` data-snow="${esc(key)}"` : "";
+
+const snow = { canvas: null, ctx: null, flakes: [], bits: [], piles: new Map(), frame: 0, last: 0, ratio: 1 };
+const SNOW_HEIGHT = 11;    // a full pile, at its highest (px)
+const SNOW_REGROW = 22;    // seconds for a shaken card to fill again
+const SNOW_COLUMNS = 60;   // the pile's shape, across the card
+const stillMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function newFlake(anywhere) {
+  return { x: Math.random() * innerWidth, y: anywhere ? Math.random() * innerHeight : -6 - Math.random() * 40,
+    r: 0.75 + Math.random() * 1.0, speed: 22 + Math.random() * 30, sway: 6 + Math.random() * 12,
+    phase: Math.random() * 6.3, alpha: 0.5 + Math.random() * 0.4 };
+}
+// A pile: its fill (0 empty … 1 full), its own lumpy shape, and small heaps where flakes landed
+function pileFor(key) {
+  let pile = snow.piles.get(key);
+  if (!pile) {
+    const seed = Math.random() * 100;
+    const shape = Array.from({ length: SNOW_COLUMNS }, (_, i) => 0.78 + 0.14 * Math.sin(i * 0.37 + seed) + 0.08 * Math.sin(i * 1.13 + seed * 2));
+    pile = { fill: 1, shape: shape, heaps: new Float32Array(SNOW_COLUMNS), shaken: 0, wait: 0 };
+    snow.piles.set(key, pile);
+  }
+  return pile;
+}
+// The pile's height at a point across the card (0 … 1 of the width), with its rounded corners
+function pileHeight(pile, at) {
+  const i = Math.min(SNOW_COLUMNS - 1, Math.max(0, Math.round(at * (SNOW_COLUMNS - 1))));
+  const edge = Math.min(at, 1 - at) / 0.12; // thinner towards the corners
+  const taper = edge >= 1 ? 1 : Math.sin(Math.min(1, edge) * Math.PI / 2);
+  const ease = pile.fill * pile.fill * (3 - 2 * pile.fill); // it grows slowly at first, then rounds off
+  return SNOW_HEIGHT * taper * Math.min(1.25, ease * pile.shape[i] + pile.heaps[i]);
+}
+function startSnow() {
+  if (!holidayOn()) return;
+  if (!snow.canvas) {
+    snow.canvas = document.createElement("canvas");
+    snow.canvas.className = "snow-canvas";
+    snow.canvas.setAttribute("aria-hidden", "true");
+    document.body.append(snow.canvas);
+    snow.ctx = snow.canvas.getContext("2d");
+    const size = () => {
+      snow.ratio = Math.min(2, devicePixelRatio || 1);
+      snow.canvas.width = innerWidth * snow.ratio; snow.canvas.height = innerHeight * snow.ratio;
+    };
+    size(); addEventListener("resize", size);
+    snow.flakes = Array.from({ length: 20 }, () => newFlake(true));
+  }
+  if (!snow.frame) { snow.last = performance.now(); snow.frame = requestAnimationFrame(drawSnow); }
+}
+// A tap on a card: its snow breaks into flakes that hop off and tumble down, fading as they go
 document.addEventListener("pointerdown", event => {
-  const card = event.target.closest && event.target.closest(".has-snow");
-  if (!card || card.classList.contains("snow-off")) return;
-  card.classList.add("snow-off");
-  setTimeout(() => card.classList.remove("snow-off"), 9000);
+  const card = event.target.closest && event.target.closest("[data-snow]");
+  if (!card || !holidayOn()) return;
+  const pile = pileFor(card.dataset.snow);
+  if (pile.fill < 0.15) return;
+  const box = card.getBoundingClientRect();
+  if (!stillMotion()) {
+    for (let x = 4; x < box.width - 4; x += 3.2) {
+      const h = pileHeight(pile, x / box.width);
+      for (let n = Math.round(h / 3.5); n > 0; n--) {
+        snow.bits.push({ x: box.left + x + (Math.random() - 0.5) * 3, y: box.top - Math.random() * h, card: card,
+          vx: (Math.random() - 0.5) * 50 + (x / box.width - 0.5) * 40, vy: -40 - Math.random() * 70,
+          r: 0.7 + Math.random() * 1.3, life: 0, end: 0.9 + Math.random() * 0.6, alpha: 0.95 });
+      }
+    }
+  }
+  pile.shaken = pile.fill; pile.fill = 0; pile.heaps.fill(0); pile.wait = 1.4; // a short pause, then it snows on it again
+  startSnow();
 }, { passive: true });
+
+function drawSnow(now) {
+  const dt = Math.min(0.05, (now - snow.last) / 1000); snow.last = now;
+  const ctx = snow.ctx, shown = holidayOn() && document.documentElement.classList.contains("has-brand") && !document.hidden;
+  ctx.setTransform(snow.ratio, 0, 0, snow.ratio, 0, 0);
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  if (!shown) { snow.frame = 0; return; } // drawn again when the home page shows
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
+  const still = stillMotion();
+  const cards = [...document.querySelectorAll("#app [data-snow]")].map(card => ({ card: card, box: card.getBoundingClientRect(), pile: pileFor(card.dataset.snow) }));
+
+  // The piles: after a pause they fill again, slowly; flakes that land add a little heap where they fall
+  cards.forEach(({ pile }) => {
+    if (pile.wait > 0) { pile.wait -= dt; return; }
+    if (pile.fill < 1) pile.fill = still ? 1 : Math.min(1, pile.fill + dt / SNOW_REGROW);
+    for (let i = 0; i < SNOW_COLUMNS; i++) pile.heaps[i] = Math.max(0, pile.heaps[i] - dt * 0.04 * (pile.fill >= 1 ? 3 : 1));
+  });
+  const flake = (x, y, r, alpha) => {
+    ctx.globalAlpha = alpha;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    if (!dark) { ctx.globalAlpha = alpha * 0.45; ctx.stroke(); }
+  };
+  ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "rgba(40, 70, 120, 0.55)"; ctx.lineWidth = 0.6;
+
+  // Falling flakes; one that reaches a card's top settles into its pile
+  if (!still) snow.flakes.forEach((f, n) => {
+    f.y += f.speed * dt; f.phase += dt * 0.9;
+    const x = f.x + Math.sin(f.phase) * f.sway;
+    for (const { box, pile } of cards) {
+      if (x < box.left + 6 || x > box.right - 6) continue;
+      const at = (x - box.left) / box.width, top = box.top - pileHeight(pile, at);
+      if (f.y >= top && f.y - f.speed * dt < top + 2) {
+        if (pile.wait <= 0 && pile.fill < 1) { // it joins the pile: a small heap where it fell
+          const i = Math.round(at * (SNOW_COLUMNS - 1));
+          for (let k = -2; k <= 2; k++) if (pile.heaps[i + k] !== undefined) pile.heaps[i + k] = Math.min(0.35, pile.heaps[i + k] + 0.09 * (1 - Math.abs(k) / 3));
+        }
+        snow.bits.push({ x: x, y: top, vx: 0, vy: 0, r: f.r, life: 0, end: 0.7, alpha: f.alpha, rest: true });
+        snow.flakes[n] = newFlake(false); return;
+      }
+    }
+    if (f.y > innerHeight + 8) { snow.flakes[n] = newFlake(false); return; }
+    flake(x, f.y, f.r, f.alpha);
+  });
+
+  // The piles, resting on each card's top edge (following its rounded corners down)
+  cards.forEach(({ box, pile }) => {
+    if (box.bottom < 0 || box.top > innerHeight + 20) return;
+    const steps = Math.max(16, Math.round(box.width / 5));
+    const edge = at => { const corner = Math.min(at, 1 - at) * box.width;
+      return box.top + (corner < 22 ? 22 - Math.sqrt(Math.max(0, 22 * 22 - (22 - corner) ** 2)) : 0); };
+    let tallest = 0;
+    const tops = [];
+    for (let s = 0; s <= steps; s++) { const h = pileHeight(pile, s / steps); tallest = Math.max(tallest, h); tops.push(h); }
+    if (tallest < 0.5) return;
+    ctx.beginPath();
+    for (let s = 0; s <= steps; s++) { const at = s / steps, x = box.left + at * box.width, y = edge(at) - tops[s];
+      s ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    for (let s = steps; s >= 0; s--) { const at = s / steps; ctx.lineTo(box.left + at * box.width, edge(at) + 1); }
+    ctx.closePath();
+    const shade = ctx.createLinearGradient(0, box.top - tallest, 0, box.top + 1);
+    shade.addColorStop(0, "#FFFFFF"); shade.addColorStop(0.55, "#FAFCFF"); shade.addColorStop(1, dark ? "#D6E1EF" : "#DCE6F3");
+    ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = shade;
+    // a soft shadow around the snow: it reads on a light page, and sits on the card
+    ctx.shadowColor = dark ? "rgba(0, 0, 0, 0.35)" : "rgba(35, 65, 115, 0.32)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1;
+    ctx.fill(); ctx.restore();
+  });
+  ctx.fillStyle = "#FFFFFF";
+
+  // Flakes shaken off a card (they hop, tumble and fade), and flakes melting into a pile
+  snow.bits = snow.bits.filter(b => {
+    b.life += dt;
+    if (b.life >= b.end) return false;
+    if (!b.rest) { b.vy += 260 * dt; b.vx *= 0.985; b.x += b.vx * dt; b.y += b.vy * dt; }
+    const fade = 1 - b.life / b.end;
+    flake(b.x, b.y, b.r * (b.rest ? 1 : 0.6 + 0.4 * fade), b.alpha * fade);
+    return true;
+  });
+  ctx.globalAlpha = 1;
+  snow.frame = requestAnimationFrame(drawSnow);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && holidayOn()) startSnow(); });
+applyHoliday();
 
 // Today, as "2026-11-15"
 function todayText() {
@@ -1268,7 +1404,7 @@ function usageCard() {
   if (!stats || !stats.total || !stats.total.opens || !Array.isArray(stats.days)) return "";
   const total = stats.total.opens;
   const start = shownVisits === null ? total : shownVisits; // drawn with the old number, then rolled to the new one
-  return `<section class="stats-card usage-card tinted blue${holidayOn() ? " has-snow" : ""}" aria-label="${t("Statistics")}">${snowcap()}
+  return `<section class="stats-card usage-card tinted blue" aria-label="${t("Statistics")}"${snowAttrs("stats")}>${holidayOn() ? `<span class="card-hat" aria-hidden="true"></span>` : ""}
     <span class="kicker">${t("Statistics")}</span>
     <div class="usage-line">
       <b class="usage-number" data-n="${start}" data-to="${total}" aria-label="${visitText(total)}">${visitDigits(visitText(start))}</b>
