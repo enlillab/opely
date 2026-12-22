@@ -623,6 +623,7 @@ const TRANSLATIONS = {
     "Bigger": "أكبر",
     "Smaller": "أصغر",
     "Bold text": "نص عريض",
+    "Holiday theme": "أجواء الأعياد",
     "Code size": "حجم الشيفرة",
     "Couldn’t download everything. Check your connection, then try again.": "تعذّر تنزيل كل الملفات. تحقّق من اتصالك ثم حاول مجددًا.",
     "Download all ({n} files)": "تنزيل الكل ({n} ملفات)",

@@ -32,8 +32,8 @@ html[data-theme="dark"] { background: #000000; }
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opely">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="style.css?v=51">
-<script src="lang.js?v=51"></script>
+<link rel="stylesheet" href="style.css?v=52">
+<script src="lang.js?v=52"></script>
 <script src="icons.js?v=51"></script>
 <script src="viewer.js?v=51"></script>
 <!-- local test: toy content, only on your own computer (localhost). It does nothing on the real site. -->
@@ -841,7 +841,7 @@ function showDepartments() {
     const heading = manyUniversities ? localName(faculty.university) + SEP + faculty.name : faculty.name;
     // A department card: its icon and its name (the numbers are in the Statistics card)
     const widgets = faculty.departments.map((dept, i, all) => {
-      return `<a class="widget dept slim card-size tinted ${esc(dept.color)}" href="#${dept.id}">
+      return `<a class="widget dept slim card-size tinted ${esc(dept.color)}${holidayOn() ? " has-snow" : ""}" href="#${dept.id}">${snowcap()}
         <span class="head">${tile(dept.icon || "school", dept.color)}${chevron()}</span>
         <span class="title">${esc(localName(dept))}</span>
       </a>`;
@@ -858,6 +858,40 @@ function showDepartments() {
   refreshUsage();
   refreshMyDepartment();
 }
+
+// ----- Christmas and New Year (20 December – 3 January): snow on the home page, a Santa hat on the logo -----
+// It switches on and off by itself each year. Settings → Appearance → Holiday theme turns it off.
+const HOLIDAY_KEY = "opely-holiday"; // "off": turned off in Settings
+function holidaySeason() {
+  const now = new Date(), month = now.getMonth() + 1, day = now.getDate();
+  return (month === 12 && day >= 20) || (month === 1 && day <= 3);
+}
+function holidayOn() {
+  if (!holidaySeason()) return false;
+  try { return localStorage.getItem(HOLIDAY_KEY) !== "off"; } catch (error) { return true; }
+}
+// Snowflakes drifting down (only seen on the home page; see .snowfall in style.css)
+function applyHoliday() {
+  const on = holidayOn();
+  document.documentElement.classList.toggle("holiday", on);
+  if (on && !document.querySelector(".snowfall")) {
+    const flakes = Array.from({ length: 20 }, () => {
+      const size = 1.5 + Math.random() * 2; // small and soft: there, but not in the way
+      return `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--s:${size.toFixed(1)}px;--o:${(0.45 + Math.random() * 0.4).toFixed(2)};` +
+        `--t:${(9 + Math.random() * 9).toFixed(1)}s;--w:${(-20 + Math.random() * 40).toFixed(0)}px;--d:-${(Math.random() * 18).toFixed(1)}s"></i>`;
+    }).join("");
+    document.body.insertAdjacentHTML("beforeend", `<div class="snowfall" aria-hidden="true">${flakes}</div>`);
+  }
+}
+applyHoliday();
+// The snow resting on top of the home page's cards: a tap shakes it off; it settles again a little later
+const snowcap = () => holidayOn() ? `<span class="snowcap" aria-hidden="true"></span>` : "";
+document.addEventListener("pointerdown", event => {
+  const card = event.target.closest && event.target.closest(".has-snow");
+  if (!card || card.classList.contains("snow-off")) return;
+  card.classList.add("snow-off");
+  setTimeout(() => card.classList.remove("snow-off"), 9000);
+}, { passive: true });
 
 // Today, as "2026-11-15"
 function todayText() {
@@ -1234,7 +1268,7 @@ function usageCard() {
   if (!stats || !stats.total || !stats.total.opens || !Array.isArray(stats.days)) return "";
   const total = stats.total.opens;
   const start = shownVisits === null ? total : shownVisits; // drawn with the old number, then rolled to the new one
-  return `<section class="stats-card usage-card tinted blue" aria-label="${t("Statistics")}">
+  return `<section class="stats-card usage-card tinted blue${holidayOn() ? " has-snow" : ""}" aria-label="${t("Statistics")}">${snowcap()}
     <span class="kicker">${t("Statistics")}</span>
     <div class="usage-line">
       <b class="usage-number" data-n="${start}" data-to="${total}" aria-label="${visitText(total)}">${visitDigits(visitText(start))}</b>
@@ -3014,6 +3048,7 @@ async function showSettings(page) {
       ${choiceRow("Theme", "appearance", "indigo", choiceSwitch(APPEARANCE_KEY, [["auto", t("Automatic")], ["light", t("Light")], ["dark", t("Dark")]]))}
       ${choiceRow("Language", "globe", "blue", choiceSwitch(LANGUAGE_KEY, [["auto", t("Automatic")], ["en", "English"], ["ar", "العربية"]]))}
       ${toggleRow("boldText", "Bold text", document.documentElement.classList.contains("bold-text"), "bold", "gray")}
+      ${holidaySeason() ? toggleRow("holidayTheme", "Holiday theme", holidayOn(), "sparkles", "red") : ""}
     </ul>
     <p class="hint-below">${t("Automatic follows your device.")}</p>` },
 
@@ -3092,6 +3127,10 @@ async function showSettings(page) {
       toggle.disabled = false;
       sayIt(error.message || String(error), true);
     }
+  });
+  on("holidayTheme", "change", event => {
+    try { localStorage.setItem(HOLIDAY_KEY, event.target.checked ? "on" : "off"); } catch (error) { /* storage blocked */ }
+    applyHoliday();
   });
   on("boldText", "change", event => {
     try { localStorage.setItem(BOLD_KEY, event.target.checked ? "on" : "off"); } catch (error) { /* storage blocked */ }

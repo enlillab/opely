@@ -2217,3 +2217,40 @@ a.up-card:active { transform: scale(0.98); }
 /* Notebook cells: long lines wrap inside their card (no sideways scrolling cell by cell on a phone) */
 .notebook .reader-lines { min-width: 0; }
 .notebook .reader .lc { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+
+/* ---------- Christmas and New Year (20 December – 3 January; Settings → Appearance turns it off) ---------- */
+/* Snow drifting down, on the home page only: behind the top bar and the bottom bar, never caught by a tap */
+.snowfall { display: none; position: fixed; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; }
+.holiday.has-brand .snowfall { display: block; }
+.snowfall i {
+  position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+  background: #FFFFFF; opacity: var(--o); box-shadow: 0 0 1px 0.5px rgba(40, 70, 120, 0.45), 0 1px 4px rgba(40, 70, 120, 0.3); /* seen on a light page too */
+  animation: snow-fall var(--t) linear var(--d) infinite; will-change: transform;
+}
+@keyframes snow-fall {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--w), 52vh, 0); }
+  100% { transform: translate3d(0, 104vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .holiday.has-brand .snowfall { display: none; } }
+
+/* A Santa hat on the logo in the top bar */
+.holiday .nav-brand::before {
+  content: ""; position: absolute; top: -11px; inset-inline-start: -9px; width: 30px; height: 26px; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'><path d='M6 26 C8 14 16 4 27 4 C33 4 36 9 36 15 L33 15 C32 11 30 9 27 9 C21 10 17 17 15 26 Z' fill='%23E5252A'/><path d='M9 22 C14 19 20 18 26 20' stroke='%23B5161B' stroke-width='1.4' fill='none' opacity='.5'/><rect x='2' y='24' width='26' height='8' rx='4' fill='%23FFFFFF'/><circle cx='35' cy='17' r='4.2' fill='%23FFFFFF'/></svg>") no-repeat center / contain; transform: rotate(-22deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+}
+[dir="rtl"] .holiday .nav-brand::before { transform: scaleX(-1) rotate(-22deg); }
+
+/* Snow resting on top of the home page's cards. A tap shakes it off; it settles again after a few seconds. */
+.snowcap { display: none; }
+.holiday .has-snow { position: relative; } /* the snow sits on its own card */
+.holiday .snowcap {
+  display: block; position: absolute; top: 0; left: 0; right: 0; height: 15px; z-index: 3; pointer-events: none;
+  border-radius: var(--r-surface) var(--r-surface) 0 0; background: #FFFFFF;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'><path d='M0 0H100V9C96 13 92 9 88 11C84 13 81 17 77 14C73 11 70 10 66 12C62 14 58 10 54 11C50 12 47 18 43 15C39 12 36 9 32 11C28 13 24 10 20 12C16 14 13 17 9 13C6 10 3 11 0 12Z'/></svg>") no-repeat top / 100% 100%; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'><path d='M0 0H100V9C96 13 92 9 88 11C84 13 81 17 77 14C73 11 70 10 66 12C62 14 58 10 54 11C50 12 47 18 43 15C39 12 36 9 32 11C28 13 24 10 20 12C16 14 13 17 9 13C6 10 3 11 0 12Z'/></svg>") no-repeat top / 100% 100%;
+  filter: drop-shadow(0 1px 1px rgba(20, 50, 100, 0.25)); transition: opacity 1.2s ease, transform 1.2s ease;
+}
+.stats-card.usage-card .snowcap { height: 13px; }
+.snow-off .snowcap { opacity: 0; transform: translateY(14px) scaleY(0.6); transition: opacity 0.45s ease-in, transform 0.45s ease-in; }
+@media (prefers-reduced-motion: reduce) { .holiday .snowcap, .snow-off .snowcap { transition: none; transform: none; } }
