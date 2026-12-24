@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T14:31:21.359Z",
+  "updated": "2026-12-24T12:25:36.341Z",
   "stages": [
     {
       "id": "stage1",
@@ -1198,6 +1198,19 @@
                 {
                   "label": "المحاضره السادسه علم البيانات.pdf",
                   "url": "files/cs/stage3/02/mxahh6a7-المحاضره-السادسه-علم-البيانات.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmy1jbqs5",
+              "title": "lec 7",
+              "date": "2026-12-24",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "المحاضره السابعه .pdf",
+                  "url": "files/cs/stage3/02/my1jbnu4-المحاضره-السابعه.pdf"
                 }
               ]
             }
