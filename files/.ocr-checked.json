@@ -559,6 +559,10 @@
   "result": "read",
   "size": 1925339
  },
+ "files/cs/stage3/04-labs/my1jep6k-ملخص-اوامر-اللنكس-للفصل-الاول-نظم-تشغيل-١.pdf": {
+  "result": "has text",
+  "size": 168575
+ },
  "files/cs/stage3/04/mwkzl5n60-os-lec5.pdf": {
   "result": "read",
   "size": 2225708
@@ -598,6 +602,10 @@
  "files/cs/stage3/04/my1jdiqy-os-lec10.pdf": {
   "result": "read",
   "size": 682366
+ },
+ "files/cs/stage3/04/my1jdvkb-os-lec11.pdf": {
+  "result": "has text",
+  "size": 933792
  },
  "files/cs/stage3/05/mwkzv24d0-part-i-introduction-to-networking-2.pdf": {
   "result": "has text",
