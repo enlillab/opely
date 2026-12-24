@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T12:25:36.341Z",
+  "updated": "2026-12-24T12:26:21.501Z",
   "stages": [
     {
       "id": "stage1",
@@ -1514,6 +1514,19 @@
                 {
                   "label": "Lec7.pdf",
                   "url": "files/cs/stage3/04/mxaieb3h-lec7.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmy1jcpml",
+              "title": "lec 8",
+              "date": "2026-12-24",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "OS_Lec8.pdf",
+                  "url": "files/cs/stage3/04/my1jcn0r-os-lec8.pdf"
                 }
               ]
             }
