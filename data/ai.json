@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T13:38:17.637Z",
+  "updated": "2026-12-26T13:39:43.274Z",
   "stages": [
     {
       "id": "stage1",
@@ -1622,7 +1622,53 @@
         }
       ],
       "dates": [],
-      "finals": []
+      "finals": [
+        {
+          "date": "2026-12-31",
+          "start": "09:00",
+          "end": "12:00",
+          "course": "ai017",
+          "study": [
+            {
+              "lecture": "lmwmm4ugn1",
+              "file": "files/ai/stage2/ai017/mwmm4ugn1-ml-lecture1-introduction.pdf"
+            },
+            {
+              "lecture": "lmwmm4ugn2",
+              "file": "files/ai/stage2/ai017/mwmm4ugn2-ml-lecture2-loading-and-scaling-data.pdf"
+            },
+            {
+              "lecture": "lmwmm4ugn3",
+              "file": "files/ai/stage2/ai017/mwmm4ugn3-ml-lecture3-evaluating-algorithms.pdf"
+            },
+            {
+              "lecture": "lmwmm4ugn4",
+              "file": "files/ai/stage2/ai017/mwmm4ugn4-ml-lecture4-linear-regression.pdf"
+            },
+            {
+              "lecture": "lmxhr1sfd",
+              "file": "files/ai/stage2/ai017/mxhr1o9b-ml-lecture5-logistic-regression.pdf"
+            },
+            {
+              "lab": "bmy4gsonr0",
+              "file": "files/ai/stage2/ai017/my4gsonr2-ml-lecture-2and3-code-explained.pdf"
+            },
+            {
+              "lab": "bmy4gsonr0",
+              "file": "files/ai/stage2/ai017/my4gsonr3-train-test.ppsx"
+            },
+            {
+              "lab": "bmy4gsonr1",
+              "file": "files/ai/stage2/ai017/my4gsonr0-lecture4-linear-regression.pdf"
+            },
+            {
+              "lab": "bmy4gsonr2",
+              "file": "files/ai/stage2/ai017/my4gsonr1-logistic-regression-from-scratch.pptx"
+            }
+          ],
+          "id": "fmy4guqn4"
+        }
+      ]
     },
     {
       "id": "stage3",
