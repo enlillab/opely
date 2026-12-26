@@ -104,6 +104,7 @@ jobs:
       BEFORE: ${{ github.event.before }}
       AFTER: ${{ github.sha }}
       TEST_MESSAGE: ${{ inputs.test_message }}
+      COMMIT_MESSAGE: ${{ github.event.head_commit.message }}   # "[no notification]" in it: the admin chose not to notify
     steps:
       - uses: actions/checkout@v4
         with:

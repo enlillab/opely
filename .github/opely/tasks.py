@@ -562,6 +562,9 @@ def message_for(entry, lang):
     return {"title": title, "body": entry["body"] if lang == "ar" else entry["body_en"], "url": entry["url"]}
 
 
+QUIET_MARK = "[no notification]"  # in a change's note: the admin chose not to notify students
+
+
 def prepare():
     """Finds what to send, and keeps it for "notify". True when there is something."""
     if not (PUSH_URL and PUSH_SECRET and VAPID_PRIVATE and REPO):
@@ -570,6 +573,10 @@ def prepare():
     test = os.environ.get("TEST_MESSAGE", "").strip()
     if test:
         news = [{"id": "test", "topics": None, "kind": "announcement", "title": "Opely", "body": test, "url": ""}]
+    elif QUIET_MARK in os.environ.get("COMMIT_MESSAGE", ""):
+        # The admin turned "Notify students" off for this change (admin.html adds the mark to its note)
+        print("Saved without notifying students, as the admin chose.")
+        news = []
     else:
         news = find_news(os.environ.get("BEFORE", ""), os.environ.get("AFTER", ""))
     MESSAGES.write_text(json.dumps(news, ensure_ascii=False), encoding="utf-8")

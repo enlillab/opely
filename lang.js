@@ -679,6 +679,7 @@ const TRANSLATIONS = {
     "Later": "لاحقًا",
     "Make a free account at dash.cloudflare.com and sign in.": "أنشئ حسابًا مجانيًا في dash.cloudflare.com وسجّل الدخول.",
     "Make everyone update now": "حدّث للجميع الآن",
+    "Notify students": "إرسال إشعار للطلاب",
     "Make new keys": "اصنع مفاتيح جديدة",
     "Make the keys": "اصنع المفاتيح",
     "Make the keys first (step 1).": "اصنع المفاتيح أولًا (الخطوة ١).",

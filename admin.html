@@ -254,9 +254,34 @@ function signed(message) {
   return settings.name ? message + " (by " + settings.name + ")" : message;
 }
 
+// The "Notify students" switch: on the pages whose changes students are told about (lectures, labs,
+// announcements, classes, activities and final exams). Turned off, that one change is saved quietly:
+// its note on GitHub ends with QUIET_MARK, and the notifications job (.github/opely/tasks.py) skips it.
+const QUIET_MARK = " [no notification]";
+let quietPage = null; // the page where the switch was turned off, so it stays off when that page is drawn again
+window.addEventListener("hashchange", () => { quietPage = null; });
+function offerQuiet() {
+  const form = app.querySelector("form");
+  if (!form || document.getElementById("notifyStudents")) return;
+  const html = `<label class="switch-row" for="notifyStudents">
+    <span class="grow">${t("Notify students")}</span>
+    <input id="notifyStudents" type="checkbox" role="switch" ${quietPage === location.hash ? "" : "checked"}><span class="switch" aria-hidden="true"></span>
+  </label>`;
+  const submit = form.querySelector('button[type="submit"]');
+  if (submit) submit.insertAdjacentHTML("beforebegin", html);
+  else form.insertAdjacentHTML("beforeend", html);
+  document.getElementById("notifyStudents").addEventListener("change", event => {
+    quietPage = event.target.checked ? null : location.hash;
+  });
+}
+function quietly(message) {
+  const box = document.getElementById("notifyStudents");
+  return box && !box.checked ? message + QUIET_MARK : message;
+}
+
 function writeData(newData, sha, message) {
   const body = {
-    message: signed(message),
+    message: quietly(signed(message)),
     content: textToBase64(JSON.stringify(newData, null, 2) + "\n"),
     branch: BRANCH
   };
@@ -764,6 +789,7 @@ async function save(message, edit, doneText) {
     fresh.data.updated = new Date().toISOString();
     await writeData(fresh.data, fresh.sha, message);
     data = fresh.data;
+    quietPage = null; // the next change notifies students again, unless the switch is turned off again
 
     // The site no longer links to these files, so now they can be removed
     const failed = await deleteFiles(filesToDelete);
@@ -1373,6 +1399,7 @@ function showAddLecture(stage, course) {
       <button class="primary" type="submit" data-icon="upload">${icon("upload")}${t("Upload")}</button>
     </form>`;
 
+  offerQuiet();
   onSubmit(async () => {
     const title = typed("lectureTitle");
     const date = $("lectureDate").value;
@@ -1773,6 +1800,7 @@ function showEditLecture(stage, course, index) {
   };
   wireRemove();
 
+  offerQuiet();
   onSubmit(async () => {
     const title = typed("lectureTitle");
     const date = $("lectureDate").value;
@@ -2344,6 +2372,7 @@ function renderReview(stage, course) {
     renderReview(stage, course);
   }));
 
+  offerQuiet();
   onSubmit(() => uploadPlan(stage, course));
 }
 
@@ -2412,10 +2441,11 @@ async function commitTree(tree, edit, message) {
     fresh.data.updated = new Date().toISOString();
     const newTree = await github("/git/trees", { method: "POST", body: { base_tree: head.tree.sha,
       tree: tree.concat([{ path: dept.data, mode: "100644", type: "blob", content: JSON.stringify(fresh.data, null, 2) + "\n" }]) } });
-    const commit = await github("/git/commits", { method: "POST", body: { message: signed(message), tree: newTree.sha, parents: [ref.object.sha] } });
+    const commit = await github("/git/commits", { method: "POST", body: { message: quietly(signed(message)), tree: newTree.sha, parents: [ref.object.sha] } });
     try {
       await github("/git/refs/heads/" + BRANCH, { method: "PATCH", body: { sha: commit.sha } });
       data = fresh.data;
+      quietPage = null;
       return;
     } catch (error) {
       if (error.status !== 422 || attempt >= 3) throw error; // 422: someone saved first, so try again on top of theirs
@@ -2550,6 +2580,7 @@ function showNews(stage) {
   const chosenStages = owner ? pillGroup(".chip-toggle:not(.dept-chip)", "stage") : null;
   const chosenDepartments = owner && departmentChoice ? pillGroup(".dept-chip", "dept") : null;
 
+  offerQuiet();
   onSubmit(async () => {
     const title = typed("newsTitle");
     const text = typed("newsText");
@@ -2630,6 +2661,7 @@ function showNewsEdit(id) {
       ${timeFields(item)}
       <button class="primary" type="submit" data-icon="check">${icon("check")}${t("Save changes")}</button>
     </form>`;
+  offerQuiet();
   onSubmit(async () => {
     const title = typed("newsTitle");
     if (!title) return say("Enter the announcement’s title.", "error");
@@ -2766,6 +2798,7 @@ function showScheduleAdmin(stage, semester) {
   openFormFromBar("classForm", t("Add class"), "classStart");
   app.querySelectorAll(".admin-day").forEach(button => button.addEventListener("click", () => { adminDay = Number(button.dataset.day); route(true); }));
 
+  offerQuiet();
   onSubmit(async () => {
     const item = readClass(semester);
     if (!item) return;
@@ -2942,6 +2975,7 @@ function showActivityAdd(stage, kind) {
       <button class="primary" type="submit" data-icon="plus">${icon("plus")}${t("Add")}</button>
     </form>`;
   wireCourseField();
+  offerQuiet();
   onSubmit(async () => {
     const item = readDate();
     if (!item) return;
@@ -2969,6 +3003,7 @@ function showDateEdit(stage, id) {
     <button class="danger" type="button" data-key="date">${icon("trash")}${t("Delete")}</button>`;
   wireCourseField();
   wireStatus("dateDay");
+  offerQuiet();
   onSubmit(async () => {
     const changed = readDate();
     if (!changed) return;
@@ -3028,6 +3063,7 @@ function showFinalsAdmin(stage) {
     </form>`;
   wireCourseField();
   openFormFromBar("finalForm", t("Add final exam"), "finalDay");
+  offerQuiet();
   onSubmit(async () => {
     const item = readFinal();
     if (!item) return;
@@ -3055,6 +3091,7 @@ function showFinalEdit(stage, id) {
     <button class="danger" type="button" data-key="final">${icon("trash")}${t("Delete")}</button>`;
   wireCourseField();
   wireStatus("finalDay");
+  offerQuiet();
   onSubmit(async () => {
     const changed = readFinal();
     if (!changed) return;
@@ -3117,6 +3154,7 @@ function showClassCancel(stage, semester, id) {
     </form>`;
   app.querySelectorAll(".chip-toggle").forEach(chip => chip.addEventListener("click", () =>
     chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"))));
+  offerQuiet();
   onSubmit(async () => {
     const picked = [...app.querySelectorAll(".chip-toggle[aria-pressed=true]")].map(chip => chip.dataset.date);
     const note = typed("cancelNote");
@@ -3196,6 +3234,7 @@ function showClassMove(stage, semester, id) {
     }), "Saved.");
     if (saved) route(true);
   }));
+  offerQuiet();
   onSubmit(async () => {
     const entry = { date: picked, to: $("moveDay").value, start: $("moveStart").value, end: $("moveEnd").value, room: typed("moveRoom"), note: typed("moveNote") };
     if (!entry.date) { say("Choose the date that moves.", "error"); return; }
@@ -3235,6 +3274,7 @@ function showClassEdit(stage, semester, id) {
     }, "Class deleted.");
     if (saved) go("#" + stage.id + "-schedule-sem" + semester);
   });
+  offerQuiet();
   onSubmit(async () => {
     const changed = readClass(semester);
     if (!changed) return;

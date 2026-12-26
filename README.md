@@ -5,7 +5,7 @@ Opely is an open-source website where students find their lectures, slides, sour
 It is a static site hosted free on GitHub Pages. There is no server and no database: the content lives in this repository, and the admin page saves changes through the GitHub API.
 
 - **Students:** open the site, choose a department and a stage, and read or download lecture files. PDFs, text, code, notebooks, and pictures open inside the page and are kept in the browser for next time.
-- **Admins:** each one looks after one stage of one department. They sign in once with a token and can add courses, lectures, sources, and announcements. The owner can manage every stage of every department. **Import** adds many lectures at once from files or zip files, sorted into lectures automatically and checked before uploading.
+- **Admins:** each one looks after one stage of one department. They sign in once with a token and can add courses, lectures, sources, and announcements. The owner can manage every stage of every department. **Import** adds many lectures at once from files or zip files, sorted into lectures automatically and checked before uploading. Pages whose changes students are notified about have a **Notify students** switch: turn it off to save (or delete) that one change without sending a notification.
 - **Languages:** English and Arabic, chosen automatically from the device's language. Arabic pages read right to left.
 - **Light and Dark Mode:** follows the device, or choose in Settings.
 - **Progress:** lectures a student opens are ticked, and rings show how much of each course, stage, and department they have opened. This is kept in the student's own browser only.
