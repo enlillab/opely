@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T13:29:32.234Z",
+  "updated": "2026-12-26T13:38:17.637Z",
   "stages": [
     {
       "id": "stage1",
@@ -1274,7 +1274,51 @@
             }
           ],
           "hasLabs": true,
-          "labs": []
+          "labs": [
+            {
+              "id": "bmy4gsonr0",
+              "title": "Lab 2-3",
+              "date": "2026-12-01",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "ML_Lecture_2and3_Code_Explained.pdf",
+                  "url": "files/ai/stage2/ai017/my4gsonr2-ml-lecture-2and3-code-explained.pdf"
+                },
+                {
+                  "label": "Train_Test.ppsx",
+                  "url": "files/ai/stage2/ai017/my4gsonr3-train-test.ppsx"
+                }
+              ]
+            },
+            {
+              "id": "bmy4gsonr1",
+              "title": "Lab 4",
+              "date": "2026-12-05",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Lecture4_Linear_Regression.pdf",
+                  "url": "files/ai/stage2/ai017/my4gsonr0-lecture4-linear-regression.pdf"
+                }
+              ]
+            },
+            {
+              "id": "bmy4gsonr2",
+              "title": "Lab 5 ( Logistic Regression )",
+              "date": "2026-12-19",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Logistic Regression from Scratch.pptx",
+                  "url": "files/ai/stage2/ai017/my4gsonr1-logistic-regression-from-scratch.pptx"
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "ai18",
