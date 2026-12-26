@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T18:24:25.737Z",
+  "updated": "2026-12-26T12:22:25.535Z",
   "stages": [
     {
       "id": "stage1",
@@ -1579,46 +1579,11 @@
       ],
       "dates": [
         {
-          "id": "qmxh6d77j",
-          "kind": "midterm",
-          "date": "2026-12-17",
-          "note": "امتحان بمادة العملي كل المحاضرات العملي المرفوعة \nبالاضافة الى كود الbackprobigation الي كتبناه بأخر مختبر",
-          "course": "ai013"
-        },
-        {
           "kind": "quiz",
-          "date": "2026-12-17",
-          "note": "كوز بمحاضرة 8 نظري ( Tree )\nالخوارزميات والكودات محذوفة",
-          "course": "ai014",
-          "id": "qmxhrqjsv"
-        },
-        {
-          "id": "qmxrrwwsd",
-          "kind": "discussion",
-          "date": "2026-12-22",
-          "note": "عرض سيمينار بمادة الشبكات العصبية حسب المواضيع الي حددها لكل طالب\nالمواضيع هي :\n1- Recurrent Neural Networks (RNNs) and Sequential data processing.\n2- Generative Adversarial Networks (GANs) and Image Generation\n3- Transfer Learning and Pre training Neural Networks. \n4- Attention Mechanisms and Transformer Architecture.\n5- Explainable Artificial Intelligence (XAI) in Neural Networks.",
-          "course": "ai013"
-        },
-        {
-          "kind": "midterm",
-          "date": "2026-12-20",
-          "note": "مد المشين للطلاب المؤجلين فقط\nالمادة\nمحاضرة 1-2-3-4 نظري فقط بدون كودات",
-          "course": "ai017",
-          "id": "qmxrry3yq"
-        },
-        {
-          "kind": "submission",
-          "date": "2026-12-22",
-          "note": "الطلاب الي ما مسلمين الورقة البحثية لمادة المعالجات يگدرون يسلموها يوم الاحد او الاثنين بالمقررية او يسلموها يوم الثلاثاء بمحاضرة دكتور تحسين",
-          "course": "ai016",
-          "id": "qmxrrzhyg"
-        },
-        {
-          "id": "qmxrs0mqw",
-          "kind": "discussion",
-          "date": "2026-12-22",
-          "note": "تقرير مادة المشين\nتكتبون تقرير عن اي موضوع بالمادة ويناقشكم بي\nيسمح 3 طلاب بالتقرير مع شرط ان يكون جميعهم فاهمين التقرير",
-          "course": "ai017"
+          "date": "2026-12-26",
+          "note": "تيست",
+          "course": "ai013",
+          "id": "qmy4e3cch"
         }
       ]
     },
