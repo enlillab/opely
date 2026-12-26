@@ -32,7 +32,7 @@ html[data-theme="dark"] { background: #000000; }
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opely">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="style.css?v=54">
 <script src="lang.js?v=53"></script>
 <script src="icons.js?v=51"></script>
 <script src="viewer.js?v=52"></script>
@@ -1632,13 +1632,16 @@ function showExam(dept, stage, id, place, whole) {
   const when = [date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }),
     item.start ? clockText(item.start) + (item.end ? "–" + clockText(item.end) : "") : "", item.room].filter(Boolean).map(esc).join(SEP);
   const left = item.date >= todayText() && !item.status ? timeUntil(item.start ? item.date + "T" + item.start : item.date).words : "";
-  const list = rows.map(row => {
+  const KIND_WORDS = { lecture: "Lectures", lab: "Labs", source: "Sources", file: "Files" };
+  const mixed = new Set(rows.map(row => row.kind)).size > 1; // lectures, labs...: a line and a name before each part
+  const list = rows.map((row, i) => {
+    const partHead = mixed && (!i || rows[i - 1].kind !== row.kind) ? `<li class="study-part">${t(KIND_WORDS[row.kind])}</li>` : "";
     const [shape, color] = row.file ? fileKind(row.file.url) : [row.kind === "lab" ? "flask" : "book", "blue"];
     const link = canShow(row) ? `href="${here}-${row.place}" data-saved="${esc(row.file.url)}"`
       : row.file ? `href="${esc(row.file.url)}" ${linkAttrs(row.file.url)}`
       : lectureLink(dept, stage, row.kind === "lab" ? asLabs(course) : course, row.item, row.number);
     const details = studyDetails(row, row.file ? part(row) : "");
-    return `<li><a class="row" ${link}>${tile(shape, color)}<span class="grow">${esc(row.title)}${details ? `<br><span class="secondary small">${esc(details)}</span>` : ""}</span><span class="end"></span></a></li>`;
+    return `${partHead}<li><a class="row" ${link}>${tile(shape, color)}<span class="grow">${esc(row.title)}${details ? `<br><span class="secondary small">${esc(details)}</span>` : ""}</span><span class="end"></span></a></li>`;
   }).join("");
   app.innerHTML = `
     <a class="back" href="${base}-schedule-finals">${t("Final exams")}</a>
