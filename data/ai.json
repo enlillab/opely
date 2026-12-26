@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T12:23:12.153Z",
+  "updated": "2026-12-26T12:52:33.015Z",
   "stages": [
     {
       "id": "stage1",
@@ -1577,7 +1577,47 @@
           "title": "جرائم حزب البعث"
         }
       ],
-      "dates": []
+      "dates": [],
+      "finals": [
+        {
+          "date": "2026-12-26",
+          "start": "09:00",
+          "end": "11:00",
+          "note": "تيست",
+          "course": "ai013",
+          "study": [
+            {
+              "lecture": "lmwjphcb20",
+              "file": "files/ai/stage2/ai013/mwjphcb20-nn-l1.pdf"
+            },
+            {
+              "lecture": "lmwjphcb21",
+              "file": "files/ai/stage2/ai013/mwjphcb21-nn-l2.pdf"
+            },
+            {
+              "lecture": "lmwjphcb22",
+              "file": "files/ai/stage2/ai013/mwjphcb22-nn-l3.pdf"
+            },
+            {
+              "lecture": "lmwjphcb23",
+              "file": "files/ai/stage2/ai013/mwjphcb23-nn-l4.pdf"
+            },
+            {
+              "lab": "bmxbzhqh10",
+              "file": "files/ai/stage2/ai013/mxbzhqh10-lab-1-nn.pdf"
+            },
+            {
+              "lab": "bmxbzhqh11",
+              "file": "files/ai/stage2/ai013/mxbzhqh11-lab-2-single-layer-perceptron-n.n.pdf"
+            },
+            {
+              "lab": "bmxbzhqh12",
+              "file": "files/ai/stage2/ai013/mxbzhqh12-lab-3-activation-functions-n.n.pdf"
+            }
+          ],
+          "id": "fmy4f62rw"
+        }
+      ]
     },
     {
       "id": "stage3",
