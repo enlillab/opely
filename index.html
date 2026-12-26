@@ -32,10 +32,10 @@ html[data-theme="dark"] { background: #000000; }
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opely">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="style.css?v=52">
-<script src="lang.js?v=52"></script>
+<link rel="stylesheet" href="style.css?v=53">
+<script src="lang.js?v=53"></script>
 <script src="icons.js?v=51"></script>
-<script src="viewer.js?v=51"></script>
+<script src="viewer.js?v=52"></script>
 <!-- local test: toy content, only on your own computer (localhost). It does nothing on the real site. -->
 <script>if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname)) document.write('<script src="test-owner.js?v=6"><\/script>');</script>
 </head>
@@ -1598,6 +1598,73 @@ function classChip(dept, stage) {
     ${icon("calendar")}<span class="up-class-when">${esc(when)}</span><span class="up-class-title">${esc(info.title)}</span></a>`;
 }
 
+// ----- A final exam and what to study for it -----
+// The entries that still exist, each with its place in the saved list (its address)
+function studyOf(stage, item) {
+  const course = item.course ? stage.courses.find(c => c.id === item.course) : null;
+  return (item.study || []).map((entry, i) => { const row = findStudy(course, entry); return row && Object.assign(row, { place: i + 1 }); }).filter(Boolean);
+}
+function showExam(dept, stage, id, place, whole) {
+  const item = finalsOf(stage).find(other => other.id === id);
+  if (!item) return showNotFound();
+  const course = item.course ? stage.courses.find(c => c.id === item.course) : null;
+  const base = "#" + dept.id + "-" + stage.id;
+  const here = base + "-schedule-finals-" + id;
+  const rows = studyOf(stage, item);
+  const canShow = row => row.file && isPdf(row.file.url);
+  const part = row => row.pages && fileType(row.file.url).kind === "pdf" ? row.pages : "";
+
+  if (place) { // one of its files, with Previous and Next between the exam's files
+    const row = rows.find(other => other.place === Number(place));
+    if (!row || !canShow(row)) return showNotFound();
+    const shown = rows.filter(canShow), i = shown.indexOf(row);
+    const link = (other, words) => other ? { attrs: `href="${here}-${other.place}"`, kicker: t(words), name: other.title } : null;
+    const pages = whole ? "" : part(row);
+    if (!pages && row.item) markOpened(keyOfLecture(dept, stage, row.kind === "lab" ? asLabs(course) : course, row.item, row.number));
+    return showFile(row.file, whole ? here + "-" + place : here, dateTitle(stage, item),
+      { prevFile: link(shown[i - 1], "Previous file"), nextFile: link(shown[i + 1], "Next file"),
+        place: shown.length > 1 ? t("File {i} of {n}", { i: i + 1, n: shown.length }) : "" },
+      pages, pages ? here + "-" + place + "-all" : "");
+  }
+
+  document.title = dateTitle(stage, item) + SEP + t("Final exam") + " | " + stageName(stage);
+  const date = dateFrom(item.date);
+  const when = [date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }),
+    item.start ? clockText(item.start) + (item.end ? "–" + clockText(item.end) : "") : "", item.room].filter(Boolean).map(esc).join(SEP);
+  const left = item.date >= todayText() && !item.status ? timeUntil(item.start ? item.date + "T" + item.start : item.date).words : "";
+  const list = rows.map(row => {
+    const [shape, color] = row.file ? fileKind(row.file.url) : [row.kind === "lab" ? "flask" : "book", "blue"];
+    const link = canShow(row) ? `href="${here}-${row.place}" data-saved="${esc(row.file.url)}"`
+      : row.file ? `href="${esc(row.file.url)}" ${linkAttrs(row.file.url)}`
+      : lectureLink(dept, stage, row.kind === "lab" ? asLabs(course) : course, row.item, row.number);
+    const details = studyDetails(row, row.file ? part(row) : "");
+    return `<li><a class="row" ${link}>${tile(shape, color)}<span class="grow">${esc(row.title)}${details ? `<br><span class="secondary small">${esc(details)}</span>` : ""}</span><span class="end"></span></a></li>`;
+  }).join("");
+  app.innerHTML = `
+    <a class="back" href="${base}-schedule-finals">${t("Final exams")}</a>
+    <h1>${esc(dateTitle(stage, item))}</h1>
+    <ul class="group class-list finals-list"><li class="class-row final-row ${esc(course ? courseColor(stage, course) : "orange")}${isCancelled(item) ? " is-cancelled" : ""}">
+      <span class="class-text"><span class="class-title">${t("Final exam")}</span><span class="class-details">${when}</span>${statusNote(item)}${item.note ? `<span class="class-note plain-note">${esc(item.note)}</span>` : ""}</span>
+      ${item.status ? statusBadge(item) : left ? `<span class="class-badge soon">${esc(left)}</span>` : ""}</li></ul>
+    <h2 class="label">${t("What to study")}</h2>
+    ${list ? `<ul class="group icons">${list}</ul>` : emptyState("book", "Nothing added yet.")}`;
+  markSaved();
+  setDock([course ? { href: base + "-" + course.id, main: true, icon: "book", label: course.title } : null]);
+}
+// The finals on a stage's page, in their season: a wide card with the next exam
+function finalsWidget(dept, stage) {
+  const season = finalsSeason(stage);
+  if (!season) return "";
+  const coming = season.finals.filter(item => item.date >= todayText() && !isCancelled(item) && !noNewDate(item));
+  if (!coming.length) return "";
+  const next = coming[0];
+  return `<div class="courses finals-card"><a class="widget wide card-size tinted indigo" href="#${dept.id}-${stage.id}-schedule-finals">
+    <span class="head">${tile("school", "indigo")}${chevron()}</span>
+    <span class="title">${t("Final exams")}</span>
+    <span class="foot">${esc(t("Next: {name}", { name: dateTitle(stage, next) }))}${SEP}${esc(shortDay(next.date))}</span>
+  </a></div>`;
+}
+
 // ----- The schedule page: a day at a time, today first -----
 let scheduleDay = null; // the day shown (it starts on today, or the next day with classes)
 let scheduleFor = "";   // the stage whose schedule that day belongs to
@@ -1643,8 +1710,9 @@ function showSchedule(dept, stage, semesterAsked, viewAsked) {
       const when = [item.start ? clockText(item.start) + (item.end ? "–" + clockText(item.end) : "") : "", item.room].filter(Boolean).map(esc).join(SEP);
       return `<li class="class-row final-row ${esc(course ? courseColor(stage, course) : "orange")}${done ? " is-over" : ""}${isCancelled(item) ? " is-cancelled" : ""}">
         <span class="class-time final-date"><b>${date.getDate()}</b><small>${esc(date.toLocaleDateString(locale, { weekday: "short" }))}</small></span>
-        <span class="class-text"><span class="class-title">${esc(dateTitle(stage, item))}</span>${when ? `<span class="class-details">${when}</span>` : ""}${statusNote(item)}${item.note ? `<span class="class-note plain-note">${esc(item.note)}</span>` : ""}</span>
+        <span class="class-text"><span class="class-title">${esc(dateTitle(stage, item))}</span>${when ? `<span class="class-details">${when}</span>` : ""}${statusNote(item)}${item.note ? `<span class="class-note plain-note">${esc(item.note)}</span>` : ""}${studyOf(stage, item).length ? `<span class="study-count">${icon("book")}${t("What to study")}</span>` : ""}</span>
         ${badge}
+        ${studyOf(stage, item).length ? `${chevron()}<a class="row-link" href="${base}-schedule-finals-${item.id}" aria-label="${esc(t("What to study") + ": " + dateTitle(stage, item))}"></a>` : ""}
       </li>`;
     }).join("");
     app.innerHTML = `
@@ -1819,6 +1887,7 @@ function showStage(dept, stage, semester) {
     <a class="back" href="#${dept.id}">${esc(localName(dept))}</a>
     <h1>${esc(stageName(stage))}</h1>
     ${comingUpCard(dept, stage.id, stage)}
+    ${finalsWidget(dept, stage)}
     <nav class="segments" aria-label="${t("Semester")}">${segments}</nav>
     ${courses.length
       ? `<div class="courses">${courseWidgets}</div>`
@@ -2313,7 +2382,8 @@ function downloadName(file) {
   return ending && !file.label.toLowerCase().endsWith("." + ending) ? file.label + "." + ending : file.label;
 }
 
-async function showFile(file, backAddress, backLabel, pager) {
+// `pages` ("3-12,15"): only those pages of a PDF are shown (an exam's part of a lecture); `whole` is the address of all of it
+async function showFile(file, backAddress, backLabel, pager, pages, whole) {
   const view = viewNumber;
   document.title = file.label + " | Opely";
   app.innerHTML = `
@@ -2341,11 +2411,13 @@ async function showFile(file, backAddress, backLabel, pager) {
     const button = document.getElementById("fileMore");
     const choice = await chooseFrom(file.label, [
       can.find ? { label: t("Find in document"), value: "find" } : null,
-      can.download ? { label: t("Download"), value: "download" } : null,
+      whole ? { label: t("Show the whole file"), value: "whole" } : null,
+      can.download ? { label: t(whole ? "Download the whole file" : "Download"), value: "download" } : null,
       can.open ? { label: t("Open in your device’s viewer"), value: "open" } : null,
       can.copy !== null ? { label: t("Copy"), value: "copy" } : null,
       { label: t("Share"), value: "share" }].filter(Boolean));
     if (choice === "find") return reader && reader.openFind();
+    if (choice === "whole") { location.hash = whole; return; }
     if (choice === "download") {
       const link = document.createElement("a");
       link.href = fileUrl; link.download = downloadName(file);
@@ -2378,7 +2450,7 @@ async function showFile(file, backAddress, backLabel, pager) {
     }
 
     // 3. A PDF: the reader, a real document (text you can select, copy and search; sharp at any zoom)
-    await openReader(got.blob, view, pager && pager.place);
+    await openReader(got.blob, view, pages);
     if (view !== viewNumber) return;
     status.hidden = true;
     can.open = true; can.find = true;
@@ -2413,11 +2485,25 @@ function loadPdfViewer() {
   return pdfViewerLoad;
 }
 
+// Makes a PDF answer as if it only had the chosen pages, so scrolling, page numbers and search stay inside them
+function keepPages(doc, chosen) {
+  if (!chosen.length) return; // none of them exist any more: the whole file
+  const getPage = doc.getPage.bind(doc), getPageIndex = doc.getPageIndex.bind(doc), cached = doc.cachedPageNumber.bind(doc);
+  Object.defineProperty(doc, "numPages", { get: () => chosen.length });
+  doc.getPage = number => getPage(chosen[number - 1]);
+  doc.getPageIndex = async ref => { // for links inside the PDF
+    const place = chosen.indexOf(await getPageIndex(ref) + 1);
+    if (place === -1) throw new Error("That page is not part of the exam.");
+    return place;
+  };
+  doc.cachedPageNumber = ref => { const place = chosen.indexOf(cached(ref)); return place === -1 ? null : place + 1; };
+}
+
 let reader = null; // the open reader: { close, openFind }
 function closeReader() {
   if (reader) { reader.close(); reader = null; }
 }
-async function openReader(blob, view, place) {
+async function openReader(blob, view, onlyPages) {
   const { lib, V } = await loadPdfViewer();
   if (view !== viewNumber) return;
   const frame = document.createElement("div");
@@ -2507,6 +2593,7 @@ async function openReader(blob, view, place) {
     standardFontDataUrl: "lib/pdfjs/standard_fonts/", enableHWA: true }).promise;
   if (view !== viewNumber) { doc.destroy(); frame.remove(); return; }
   fixReadText(doc);
+  if (onlyPages) keepPages(doc, (parsePages(onlyPages) || []).filter(page => page <= doc.numPages));
   try { const first = (await doc.getPage(1)).getViewport({ scale: 1 }); wide = first.width > first.height; } catch (error) { wide = false; }
   pdfViewer.setDocument(doc);
   linkService.setDocument(doc, null);
@@ -3385,6 +3472,10 @@ function drawRoute(name) {
   if (courseId === undefined) return showStage(dept, stage, currentSemester(stage));
   if (courseId === "sem1") return showStage(dept, stage, 1);
   if (courseId === "sem2") return showStage(dept, stage, 2);
+  if (courseId === "schedule" && lectureKey === "finals" && fileNumber) { // an exam, and one of the files to study for it
+    const [place, whole] = name.split("-").slice(5);
+    return showExam(dept, stage, fileNumber, place, whole === "all");
+  }
   if (courseId === "schedule") return showSchedule(dept, stage, lectureKey === "sem1" ? 1 : lectureKey === "sem2" ? 2 : 0,
     lectureKey === "finals" || lectureKey === "weekly" ? lectureKey : null);
 

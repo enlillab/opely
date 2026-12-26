@@ -68,6 +68,10 @@ Two kinds of archiving are in a course's Details:
 - **Archive the lectures:** the course stays, empty, ready for a new year or lecturer. Its lectures, labs and sources become an earlier version in its archive.
 - **Archive this course:** the whole course leaves its semester and goes to the stage's **Archived courses** (at the bottom of the stage page). Students can still open it, read only. Admins can restore it or delete it for good.
 
+## Final exams
+
+The wide **Final exams** card on a stage's admin page opens its exams. Each exam can say **what to study**: tick lectures, labs and sources its course already has, or add new files just for the exam. For a PDF, tap **All pages** to choose only some of its pages (tap them, or type `3-12, 15`). Students see the list by tapping the exam. Nothing is copied: a ticked lecture stays the course's own, so if it is edited or deleted, the exam follows.
+
 ## Notifications
 
 Students can get real notifications on their phone or computer, even when Opely is closed, for new lectures, labs and announcements in the stages they follow (Settings → Notifications). They are set up once, for free, with a Cloudflare account: see `cloudflare/SETUP.md`, or **Notifications** on the owner's admin home, which walks you through it. On iPhone and iPad, Opely must be added to the Home Screen first.

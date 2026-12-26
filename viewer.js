@@ -353,3 +353,73 @@ async function copyText(text) {
     return !!done;
   }
 }
+
+// ---------- What to study for a final exam ----------
+// final.study is a list. Each entry points at something its course already has, or is a file added for the exam:
+//   { lecture: id, file: url }   { lab: id, file: url }   { source: url }   { label, url }
+// `pages` ("3-12,15") is there when only a part of the PDF is in the exam.
+
+// "3-12, 15" (or Arabic digits) as page numbers in order. null when it can't be read.
+function parsePages(text, count) {
+  const plain = String(text || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[–—−]/g, "-").replace(/،/g, ",");
+  const pages = new Set();
+  for (const part of plain.split(",").map(piece => piece.trim()).filter(Boolean)) {
+    const found = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!found) return null;
+    const from = Number(found[1]), to = Number(found[2] || found[1]);
+    if (from < 1 || to < from || to > (count || 5000)) return null;
+    for (let page = from; page <= to; page += 1) pages.add(page);
+  }
+  return [...pages].sort((a, b) => a - b);
+}
+// [3, 4, 5, 9] as "3-5,9"
+function writePages(pages) {
+  const parts = [];
+  pages.forEach((page, i) => {
+    if (i && page === pages[i - 1] + 1) parts[parts.length - 1][1] = page;
+    else parts.push([page, page]);
+  });
+  return parts.map(([from, to]) => from === to ? String(from) : from + "-" + to).join(",");
+}
+// "Pages 3–5, 9", for people
+function pagesWords(pages) {
+  const shown = String(pages).replace(/-/g, "–").replace(/,/g, ", ");
+  return t(/[-,]/.test(pages) ? "Pages {pages}" : "Page {pages}", { pages: "\u2066" + shown + "\u2069" }); // stays left to right in Arabic
+}
+// Word and PowerPoint files become PDFs after they are uploaded: the saved address may still have the old ending
+const isSameFile = (saved, now) => saved === now || saved.replace(/\.(docx?|odt|rtf|pptx?|ppsx?|odp)$/i, ".pdf") === now;
+
+// Everything in a course that an exam can point at: a row for each file (a lecture without files is one row)
+function studyChoices(course) {
+  const rows = [];
+  [["lecture", course.lectures || []], ["lab", course.labs || []]].forEach(([kind, list]) => list.forEach((item, i) => {
+    if (!item.id) return;
+    const files = (item.files || []).filter(file => file.url);
+    const row = { kind: kind, number: i + 1, title: item.title, item: item, several: files.length > 1 };
+    if (!files.length) rows.push(Object.assign({ key: kind + ":" + item.id, entry: { [kind]: item.id }, file: null }, row));
+    files.forEach(file => rows.push(Object.assign({ key: kind + ":" + item.id + ":" + file.url, entry: { [kind]: item.id, file: file.url }, file: file }, row)));
+  }));
+  (course.sources || []).filter(source => source.url).forEach(source =>
+    rows.push({ kind: "source", title: source.label, key: "source:" + source.url, entry: { source: source.url }, file: source }));
+  return rows;
+}
+// One entry of final.study, found in the course as it is now. null when it was deleted since.
+function findStudy(course, entry) {
+  if (entry.url) return { kind: "file", title: entry.label, file: entry, pages: entry.pages || "" };
+  const choices = course ? studyChoices(course) : [];
+  const pages = entry.pages || "";
+  if (entry.source) {
+    const row = choices.find(choice => choice.kind === "source" && isSameFile(entry.source, choice.file.url));
+    return row ? Object.assign({}, row, { pages: pages }) : null;
+  }
+  const kind = entry.lab ? "lab" : "lecture";
+  const same = choices.filter(choice => choice.kind === kind && choice.item.id === entry[kind]);
+  const row = same.find(choice => choice.file ? entry.file && isSameFile(entry.file, choice.file.url) : true);
+  if (row) return Object.assign({}, row, { pages: pages });
+  return same[0] ? Object.assign({}, same[0], { pages: "" }) : null; // its file was replaced: the new one, whole
+}
+// "Lecture 3 · Pages 3–12", under an entry's title
+function studyDetails(row, pages) {
+  return [row.kind === "lecture" ? t("Lecture {n}", { n: row.number }) : row.kind === "lab" ? t("Lab {n}", { n: row.number }) : row.kind === "source" ? t("Source") : "",
+    row.several ? row.file.label : "", pages ? pagesWords(pages) : ""].filter(Boolean).join(" · ");
+}

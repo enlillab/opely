@@ -28,10 +28,10 @@ html[data-theme="dark"] { background: #000000; }
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=51">
-<script src="lang.js?v=51"></script>
+<link rel="stylesheet" href="style.css?v=52">
+<script src="lang.js?v=52"></script>
 <script src="icons.js?v=51"></script>
-<script src="viewer.js?v=51"></script>
+<script src="viewer.js?v=52"></script>
 <!-- local test: only on your own computer (localhost). It does nothing on the real site. -->
 <script>if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname)) document.write('<script src="test-owner.js?v=6"><\/script>');</script>
 </head>
@@ -891,11 +891,13 @@ function showStage(stage, semester) {
   $("quickAdd").addEventListener("click", () => quickAdd(stage, semester, true));
 }
 
-// The stage's Schedule and Activities: two cards the size of the course cards, at the top of its page
+// The stage's Schedule and Activities: two cards the size of the course cards, at the top of its page,
+// and its final exams: a wide one under them
 function stageTools(stage, semester) {
   const base = "#" + stage.id;
   const classes = (stage.schedule || []).filter(item => (item.semester || 1) === semester).length;
   const coming = (stage.dates || []).filter(item => item.date >= today()).length + (stage.finals || []).filter(item => item.date >= today()).length;
+  const finals = (stage.finals || []).filter(item => item.date >= today() && item.status !== "cancelled").sort((a, b) => a.date.localeCompare(b.date));
   const arrow = icon("chevron", "flip chev");
   return `<div class="courses stage-tools">
     <a class="widget card-size tinted teal" href="${base}-schedule-sem${semester}">
@@ -907,6 +909,11 @@ function stageTools(stage, semester) {
       <span class="head">${tile("megaphone", "orange")}${arrow}</span>
       <span class="title">${t("Activities")}</span>
       <span class="foot">${coming ? esc(t("{n} coming up", { n: coming })) : t("Nothing coming up")}</span>
+    </a>
+    <a class="widget wide card-size tinted indigo" href="${base}-schedule-finals">
+      <span class="head">${tile("school", "indigo")}${arrow}</span>
+      <span class="title">${t("Final exams")}</span>
+      <span class="foot">${finals.length ? esc(t("Next: {name}", { name: classTitle(stage, finals[0]) })) + SEP + esc(shortDate(finals[0].date)) : t("No final exams yet.")}</span>
     </a>
   </div>`;
 }
@@ -2873,7 +2880,8 @@ function dateRow(stage, item, href, done) {
     <span class="class-time final-date"><b>${day.getDate()}</b><small>${esc(day.toLocaleDateString(locale, { weekday: "short" }))}</small></span>
     <span class="class-text grow"><span class="class-title">${esc(classTitle(stage, item))}</span>
       ${item.kind ? `<span class="kind-label ${esc((KIND_LOOK[item.kind] || ["", "gray"])[1])}">${icon((KIND_LOOK[item.kind] || ["calendar"])[0])}${esc(kindWord(item.kind))}</span>` : ""}
-      <span class="class-details">${[item.time ? clockText(item.time) : item.start ? clockText(item.start) + (item.end ? "–" + clockText(item.end) : "") : "", item.room, item.group ? t("Group {name}", { name: item.group }) : ""].filter(Boolean).map(esc).join(SEP)}</span></span>
+      <span class="class-details">${[item.time ? clockText(item.time) : item.start ? clockText(item.start) + (item.end ? "–" + clockText(item.end) : "") : "", item.room, item.group ? t("Group {name}", { name: item.group }) : ""].filter(Boolean).map(esc).join(SEP)}</span>
+      ${(item.study || []).length ? `<span class="study-count">${icon("book")}${t("What to study")}: ${item.study.length}</span>` : ""}</span>
     ${item.status === "cancelled" ? `<span class="class-badge cancelled">${t("Cancelled")}</span>` : item.status === "postponed" ? `<span class="class-badge soon">${t("Postponed")}</span>` : ""}
     <a class="edit-button" href="${href}" aria-label="${t("Edit")}">${icon("pencil")}</a>
   </span></li>`;
@@ -3036,7 +3044,205 @@ function finalForm(stage, item) {
         <div class="field"><label for="finalEnd">${t("Ends")}</label><input id="finalEnd" type="time" value="${esc(value.end || "")}"></div>
       </div>
       <div class="field"><label for="finalRoom">${t("Room (optional)")}</label><input id="finalRoom" type="text" autocomplete="off" value="${esc(value.room || "")}"></div>
-      <div class="field"><label for="finalNote">${t("Details (optional)")}</label><textarea id="finalNote" rows="2" placeholder="${t("Chapters 1–3, bring a calculator")}">${esc(value.note || "")}</textarea></div>`;
+      <div class="field"><label for="finalNote">${t("Details (optional)")}</label><textarea id="finalNote" rows="2" placeholder="${t("Chapters 1–3, bring a calculator")}">${esc(value.note || "")}</textarea></div>
+      <div class="field form-files" id="studyField"><label>${t("What to study (optional)")}</label>
+        <div id="studyLists"></div>
+        <label class="add-files" for="studyFiles">${icon("plus")}<span>${t("Add new files")}</span><small>${t("Up to 25 MB each.")}</small></label>
+        <input id="studyFiles" type="file" multiple class="file-hidden"></div>`;
+}
+
+// ---------- What to study for an exam: its course's lectures, labs and sources, and files of its own ----------
+// (see final.study in viewer.js). Nothing is copied: a ticked lecture stays the course's own lecture.
+const isPdfName = name => /\.pdf$/i.test(name);
+function wireStudy(stage, item) {
+  const picked = new Map(); // a row's key: its pages ("" is all of them)
+  const own = ((item && item.study) || []).filter(entry => entry.url).map(entry => ({ entry: entry, pages: entry.pages || "", gone: false }));
+  const added = [];         // files chosen now, uploaded on saving: { file, pages }
+  const courseNow = () => stage.courses.find(course => course.id === $("classCourse").value);
+  if (item) ((item.study) || []).filter(entry => !entry.url).forEach(entry => {
+    const row = findStudy(courseNow(), entry);
+    if (row) picked.set(row.key, row.pages);
+  });
+
+  const pagesButton = (attr, pages) => `<button type="button" class="move-button" ${attr}>${esc(pages ? pagesWords(pages) : t("All pages"))}</button>`;
+  const draw = () => {
+    const rows = courseNow() ? studyChoices(courseNow()) : [];
+    const group = (kind, words) => {
+      const list = rows.filter(row => row.kind === kind);
+      if (!list.length) return "";
+      const all = list.every(row => picked.has(row.key));
+      return `<div class="study-head"><span>${t(words)}</span><button type="button" class="move-button" data-all="${kind}">${t(all ? "Select none" : "Select all")}</button></div>
+        <ul class="group import-files study-list">${list.map(row => {
+          const on = picked.has(row.key), details = studyDetails(row, "");
+          return `<li><span class="row"><label class="study-pick grow"><input type="checkbox" data-pick="${esc(row.key)}" ${on ? "checked" : ""}><span class="study-tick">${icon("check")}</span>
+            <span class="grow">${esc(row.title)}${details ? `<br><span class="secondary small">${esc(details)}</span>` : ""}</span></label>
+            ${on && row.file && isPdfName(row.file.url) && !/^https?:/.test(row.file.url) ? pagesButton(`data-pages="${esc(row.key)}"`, picked.get(row.key)) : ""}</span></li>`;
+        }).join("")}</ul>`;
+    };
+    const fileRow = (name, pages, kind, i, gone) => {
+      const [shape, color] = fileKind(name);
+      return `<li class="${gone ? "removing" : ""}"><span class="row">${tile(shape, gone ? "gray" : color)}<span class="grow">${esc(kind === "own" ? own[i].entry.label : name)}${gone ? `<br><span class="secondary small">${t("Will be removed")}</span>` : ""}</span>
+        ${isPdfName(name) && !gone ? pagesButton(`data-${kind}-pages="${i}"`, pages) : ""}
+        <button type="button" class="move-button" data-${kind}-remove="${i}">${t(gone ? "Undo" : "Remove")}</button></span></li>`;
+    };
+    const files = own.map((file, i) => fileRow(file.entry.url, file.pages, "own", i, file.gone))
+      .concat(added.map((file, i) => fileRow(file.file.name, file.pages, "new", i, false))).join("");
+    $("studyLists").innerHTML = group("lecture", "Lectures") + group("lab", "Labs") + group("source", "Sources") +
+      (files ? `<div class="study-head"><span>${t("Only for this exam")}</span></div><ul class="group icons import-files">${files}</ul>` : "");
+  };
+  $("studyLists").addEventListener("change", event => {
+    const key = event.target.dataset.pick;
+    if (!key) return;
+    event.target.checked ? picked.set(key, "") : picked.delete(key);
+    draw();
+    const again = [...$("studyLists").querySelectorAll("[data-pick]")].find(box => box.dataset.pick === key);
+    if (again) again.focus({ preventScroll: true });
+  });
+  $("studyLists").addEventListener("click", async event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const d = button.dataset;
+    if (d.all) {
+      const list = studyChoices(courseNow()).filter(row => row.kind === d.all);
+      const all = list.every(row => picked.has(row.key));
+      list.forEach(row => { if (all) picked.delete(row.key); else if (!picked.has(row.key)) picked.set(row.key, ""); });
+    } else if (d.ownRemove) own[d.ownRemove].gone = !own[d.ownRemove].gone;
+    else if (d.newRemove) added.splice(Number(d.newRemove), 1);
+    else {
+      const row = d.pages ? studyChoices(courseNow()).find(choice => choice.key === d.pages) : null;
+      const target = d.ownPages ? own[d.ownPages] : d.newPages ? added[d.newPages] : null;
+      const chosen = await choosePages(row ? row.title : target.file ? target.file.name : target.entry.label,
+        () => row ? getSavedFile(row.file.url) : target.file ? target.file : getSavedFile(target.entry.url),
+        row ? picked.get(row.key) : target.pages);
+      if (chosen === null) return;
+      if (row) picked.set(row.key, chosen); else target.pages = chosen;
+    }
+    if ($("studyLists")) draw();
+  });
+  $("studyFiles").addEventListener("change", () => {
+    [...$("studyFiles").files].forEach(file => added.push({ file: file, pages: "" }));
+    $("studyFiles").value = ""; // the same file can be chosen again after Remove
+    draw();
+  });
+  $("classCourse").addEventListener("change", draw);
+  draw();
+
+  const withPages = (entry, pages) => { const copy = Object.assign({}, entry); delete copy.pages; return pages ? Object.assign(copy, { pages: pages }) : copy; };
+  return {
+    files: () => added.map(entry => entry.file),
+    // Uploads the new files. Returns their entries.
+    async upload() {
+      const uploaded = await uploadAll(added.map(entry => entry.file), stage, { id: $("classCourse").value || "finals" });
+      return uploaded.map((entry, i) => withPages(entry, added[i].pages));
+    },
+    // The whole list, over the newest saved one: { study, removed } (removed: this exam's own files to delete)
+    result(freshItem, uploaded) {
+      const course = courseNow();
+      const chosen = (course ? studyChoices(course) : []).filter(row => picked.has(row.key)).map(row => withPages(row.entry, picked.get(row.key)));
+      const kept = [], removed = [];
+      ((freshItem && freshItem.study) || []).filter(entry => entry.url).forEach(entry => {
+        const known = own.find(file => isSameFile(file.entry.url, entry.url));
+        if (known && known.gone) removed.push(entry);
+        else kept.push(known ? withPages(entry, known.pages) : entry);
+      });
+      return { study: chosen.concat(kept, uploaded), removed: repoFiles(removed) };
+    }
+  };
+}
+
+// The sheet that picks a part of a PDF: tap its pages, or type them. Resolves to "3-12,15", "" for all, null when closed.
+function choosePages(title, getFile, current) {
+  return new Promise(resolve => {
+    const backdrop = document.createElement("div");
+    backdrop.className = "sheet-backdrop";
+    backdrop.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(title)}">
+      <p class="sheet-title">${esc(title)}</p>
+      <div class="pages-card">
+        <label class="small secondary" for="pagesTyped">${t("Tap the pages in the exam, or type them")}</label>
+        <input id="pagesTyped" type="text" dir="ltr" autocomplete="off" placeholder="3-12, 15" value="${esc(String(current || "").replace(/,/g, ", "))}">
+        <p class="small secondary" id="pagesSays" role="status">${t("Opening…")}</p>
+        <div class="page-grid" id="pageGrid" dir="ltr"></div>
+      </div>
+      <button type="button" class="sheet-cancel" id="pagesDone"></button>
+      <button type="button" class="sheet-cancel" id="pagesClose">${t("Cancel")}</button>
+    </div>`;
+    document.body.append(backdrop);
+    const input = backdrop.querySelector("#pagesTyped"), says = backdrop.querySelector("#pagesSays"), grid = backdrop.querySelector("#pageGrid"), done = backdrop.querySelector("#pagesDone");
+    let count = 0, pdf = null, watcher = null, closed = false, unread = false;
+    const show = () => {
+      const pages = parsePages(input.value, count);
+      done.disabled = !pages;
+      done.textContent = pages && pages.length && pages.length !== count ? t("Use {pages}", { pages: pagesWords(writePages(pages)) }) : t("Use all pages");
+      if (!pages) says.textContent = count ? t("Type pages from 1 to {n}, like 3-12, 15", { n: count }) : t("Type pages like 3-12, 15");
+      else if (count) says.textContent = pages.length && pages.length !== count ? t("{i} of {n} pages", { i: pages.length, n: count }) : t("All {n} pages", { n: count });
+      else if (unread) says.textContent = t("Can’t show the pages here. Type their numbers.");
+      const chosen = new Set(pages || []);
+      [...grid.children].forEach((box, i) => box.setAttribute("aria-pressed", String(chosen.has(i + 1))));
+    };
+    const close = value => {
+      closed = true;
+      if (watcher) watcher.disconnect();
+      if (pdf) pdf.destroy();
+      backdrop.classList.add("closing"); setTimeout(() => backdrop.remove(), 200);
+      resolve(value);
+    };
+    input.addEventListener("input", show);
+    backdrop.addEventListener("click", event => { if (event.target === backdrop) close(null); });
+    backdrop.querySelector("#pagesClose").addEventListener("click", () => close(null));
+    done.addEventListener("click", () => {
+      const pages = parsePages(input.value, count);
+      if (pages) close(pages.length === count ? "" : writePages(pages));
+    });
+    grid.addEventListener("click", event => {
+      const box = event.target.closest("button");
+      if (!box) return;
+      const pages = new Set(parsePages(input.value, count) || []), page = Number(box.dataset.page);
+      pages.has(page) ? pages.delete(page) : pages.add(page);
+      input.value = writePages([...pages].sort((a, b) => a - b)).replace(/,/g, ", ");
+      show();
+    });
+    show();
+    says.textContent = t("Opening…");
+    (async () => {
+      try {
+        const [library, blob] = await Promise.all([loadPdfLibrary(), getFile()]);
+        const opened = await library.getDocument({ data: await blob.arrayBuffer() }).promise;
+        if (closed) return opened.destroy();
+        pdf = opened; count = pdf.numPages;
+        const size = (await pdf.getPage(1)).getViewport({ scale: 1 });
+        if (closed) return;
+        watcher = new IntersectionObserver(entries => entries.forEach(async entry => {
+          if (!entry.isIntersecting) return;
+          watcher.unobserve(entry.target);
+          try {
+            const page = await pdf.getPage(Number(entry.target.dataset.page));
+            const viewport = page.getViewport({ scale: entry.target.clientWidth * 2 / page.getViewport({ scale: 1 }).width });
+            const canvas = document.createElement("canvas");
+            canvas.width = viewport.width; canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
+            entry.target.prepend(canvas);
+          } catch (error) { /* closed, or a page that can't be drawn: its number is enough */ }
+        }), { root: backdrop.querySelector(".sheet"), rootMargin: "300px 0px" });
+        for (let page = 1; page <= count; page += 1) {
+          const box = document.createElement("button");
+          box.type = "button"; box.className = "page-pick"; box.dataset.page = page;
+          box.style.aspectRatio = size.width + " / " + size.height;
+          box.setAttribute("aria-label", t("Page {n}", { n: page }));
+          box.innerHTML = `<span>${page}</span>`;
+          grid.append(box);
+          watcher.observe(box);
+        }
+      } catch (error) { unread = !count; }
+      if (!closed) show();
+    })();
+  });
+}
+// Uploads an exam's new files. null when something is wrong (and says what).
+async function uploadStudy(study) {
+  if (tooBig(study.files())) { say(tooBig(study.files()), "error"); return null; }
+  setBusy(true);
+  try { return await study.upload(); }
+  catch (error) { setBusy(false); say(explain(error), "error"); return null; }
 }
 function readFinal() {
   const item = { date: $("finalDay").value, start: $("finalStart").value, end: $("finalEnd").value, room: typed("finalRoom"), note: typed("finalNote") };
@@ -3062,11 +3268,16 @@ function showFinalsAdmin(stage) {
       <button class="primary" type="submit" data-icon="plus">${icon("plus")}${t("Add final exam")}</button>
     </form>`;
   wireCourseField();
+  const study = wireStudy(stage, null);
   openFormFromBar("finalForm", t("Add final exam"), "finalDay");
   offerQuiet();
   onSubmit(async () => {
     const item = readFinal();
     if (!item) return;
+    const uploaded = await uploadStudy(study);
+    if (!uploaded) return;
+    const list = study.result(null, uploaded).study;
+    if (list.length) item.study = list;
     item.id = "f" + Date.now().toString(36);
     const saved = await save("Add final exam: " + classTitle(stage, item), fresh => {
       const freshStage = findStage(fresh, stage.id);
@@ -3091,23 +3302,30 @@ function showFinalEdit(stage, id) {
     <button class="danger" type="button" data-key="final">${icon("trash")}${t("Delete")}</button>`;
   wireCourseField();
   wireStatus("finalDay");
+  const study = wireStudy(stage, item);
   offerQuiet();
   onSubmit(async () => {
     const changed = readFinal();
     if (!changed) return;
     withStatus(item, changed, ["start", "end"]);
+    const uploaded = await uploadStudy(study);
+    if (!uploaded) return;
     const saved = await save("Edit final exam: " + classTitle(stage, changed), fresh => {
       const list = findStage(fresh, stage.id).finals || [];
       const i = list.findIndex(other => other.id === id);
       if (i === -1) throw new Error(t("That exam is already gone. Reload the page."));
-      list[i] = Object.assign({ id: id }, changed);
+      const result = study.result(list[i], uploaded);
+      list[i] = Object.assign({ id: id }, changed, result.study.length ? { study: result.study } : {});
+      return result.removed;
     }, "Saved.");
     if (saved) go("#" + stage.id + "-schedule-finals");
   });
   onDelete(async () => {
     const saved = await save("Delete final exam: " + classTitle(stage, item), fresh => {
       const freshStage = findStage(fresh, stage.id);
+      const gone = (freshStage.finals || []).find(other => other.id === id);
       freshStage.finals = (freshStage.finals || []).filter(other => other.id !== id);
+      return repoFiles((gone && gone.study) || []); // only the files added for this exam; the course keeps its lectures
     }, "Deleted.");
     if (saved) go("#" + stage.id + "-schedule-finals");
   });

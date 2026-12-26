@@ -32,8 +32,12 @@ LOCAL = timezone(timedelta(hours=3))
 
 
 def entries(data):
-    """Every file entry in a department file: lecture files, lab files and sources."""
+    """Every file entry in a department file: lecture files, lab files, sources, and files added for a final exam."""
     for stage in data.get("stages", []):
+        for final in stage.get("finals", []) or []:
+            for entry in final.get("study", []) or []:
+                if entry.get("url"):  # the others only point at a lecture, a lab or a source
+                    yield entry
         for course in stage.get("courses", []):
             for lecture in course.get("lectures", []) + course.get("labs", []):
                 for entry in lecture.get("files", []):
@@ -285,12 +289,12 @@ KINDS = {"en": {"quiz": "Quiz", "exam": "Exam", "deadline": "Deadline", "other":
          "ar": {"quiz": "كويز", "exam": "امتحان", "deadline": "موعد تسليم", "other": "موعد", "discussion": "مناقشة",
                 "submission": "تسليم", "midterm": "امتحان نصفي", "final": "امتحان نهائي", "lecture": "محاضرة", "lab": "مختبر"}}
 CHANGES = {"en": {"postponed": "Postponed: {what}", "cancelled": "Cancelled: {what}", "changed": "Time changed: {what}",
-                  "back": "Back on: {what}", "moved": "Rescheduled: {what}", "room": "Room changed: {what}", "updated": "Updated: {what}",
+                  "back": "Back on: {what}", "moved": "Rescheduled: {what}", "room": "Room changed: {what}", "updated": "Updated: {what}", "study": "What to study: {what}",
                   "class_new": "New class: {what}", "class_changed": "Schedule change: {what}", "class_gone": "Class removed: {what}",
                   "week": "New weekly schedule", "files": "New files: {what}", "news": "Updated: {what}",
                   "now": "Now {when}", "was": "was {when}", "soon": "New date soon"},
            "ar": {"postponed": "تأجّل: {what}", "cancelled": "أُلغي: {what}", "changed": "تغيّر الموعد: {what}",
-                  "back": "عاد إلى موعده: {what}", "moved": "تغيّر موعد: {what}", "room": "تغيّرت القاعة: {what}", "updated": "تحديث: {what}",
+                  "back": "عاد إلى موعده: {what}", "moved": "تغيّر موعد: {what}", "room": "تغيّرت القاعة: {what}", "updated": "تحديث: {what}", "study": "المطلوب للامتحان: {what}",
                   "class_new": "جديد في الجدول: {what}", "class_changed": "تغيير في الجدول: {what}", "class_gone": "حُذفت من الجدول: {what}",
                   "week": "جدول أسبوعي جديد", "files": "ملفات جديدة: {what}", "news": "تحديث: {what}",
                   "now": "الآن {when}", "was": "كان {when}", "soon": "الموعد الجديد قريبًا"}}
@@ -321,6 +325,13 @@ def change(entry_id, topic, url, kind, what, body, group=""):
     return {"id": entry_id, "topics": [topic], "group": group, "kind": "change", "url": url,
             "title_en": CHANGES["en"][kind].format(what=what["en"]), "title_ar": CHANGES["ar"][kind].format(what=what["ar"]),
             "body_en": body["en"], "body": body["ar"]}
+
+
+def study_of(item):
+    """What to study for an exam, to compare. A Word or PowerPoint file that became a PDF is still the same file."""
+    pdf = lambda url: re.sub(r"\.(pptx?|docx?|ppsx?|odp|odt|rtf)$", ".pdf", url or "", flags=re.I)
+    return [(e.get("lecture"), e.get("lab"), pdf(e.get("source")), pdf(e.get("file")), pdf(e.get("url")), e.get("pages") or "")
+            for e in item.get("study", []) or []]
 
 
 def compare_dated(old_item, item, kind, topic, url, name, today, start_key):
@@ -513,7 +524,12 @@ def find_news(before, after):
                 })
             for item in new_finals:
                 if item["id"] in old_finals:
-                    found = compare_dated(old_finals[item["id"]], item, "final", topic, finals_url, title_of(item), today, "start")
+                    was = old_finals[item["id"]]
+                    found = compare_dated(was, item, "final", topic, finals_url, title_of(item), today, "start")
+                    if not found and item["date"] >= today and item.get("status") != "cancelled" and set(study_of(item)) - set(study_of(was)):
+                        found = change("study:" + topic + ":" + item["id"], topic, finals_url + "-" + item["id"], "study",
+                                       {lang: title_of(item) for lang in ("en", "ar")},
+                                       {lang: KINDS[lang]["final"] + " · " + when_text(item["date"], item.get("start") or "", lang) for lang in ("en", "ar")})
                     if found:
                         news.append(found)
             for fid, was in old_finals.items():
