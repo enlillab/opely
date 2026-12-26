@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T13:39:43.274Z",
+  "updated": "2026-12-26T13:53:21.042Z",
   "stages": [
     {
       "id": "stage1",
@@ -1667,6 +1667,64 @@
             }
           ],
           "id": "fmy4guqn4"
+        },
+        {
+          "date": "2027-01-05",
+          "start": "09:00",
+          "end": "12:00",
+          "note": "المادة المذكورة بالاضافة الى كود ال(Back propagation )",
+          "course": "ai013",
+          "study": [
+            {
+              "lecture": "lmwjphcb20",
+              "file": "files/ai/stage2/ai013/mwjphcb20-nn-l1.pdf"
+            },
+            {
+              "lecture": "lmwjphcb21",
+              "file": "files/ai/stage2/ai013/mwjphcb21-nn-l2.pdf"
+            },
+            {
+              "lecture": "lmwjphcb22",
+              "file": "files/ai/stage2/ai013/mwjphcb22-nn-l3.pdf"
+            },
+            {
+              "lecture": "lmwjphcb23",
+              "file": "files/ai/stage2/ai013/mwjphcb23-nn-l4.pdf"
+            },
+            {
+              "lecture": "lmwjpq9p6",
+              "file": "files/ai/stage2/ai013/mwjpq2cq-nn-l5.pdf"
+            },
+            {
+              "lecture": "lmx0gdv8v",
+              "file": "files/ai/stage2/ai013/mx0gdiit-5.pdf"
+            },
+            {
+              "lecture": "lmxjawkrt",
+              "file": "files/ai/stage2/ai013/mxjawhla-7-1.pdf"
+            },
+            {
+              "lab": "bmxbzhqh10",
+              "file": "files/ai/stage2/ai013/mxbzhqh10-lab-1-nn.pdf"
+            },
+            {
+              "lab": "bmxbzhqh11",
+              "file": "files/ai/stage2/ai013/mxbzhqh11-lab-2-single-layer-perceptron-n.n.pdf"
+            },
+            {
+              "lab": "bmxbzhqh12",
+              "file": "files/ai/stage2/ai013/mxbzhqh12-lab-3-activation-functions-n.n.pdf"
+            },
+            {
+              "lab": "lmxf2lxp6",
+              "file": "files/ai/stage2/ai013-labs/mxf2luo7-lab-4-examples.pdf"
+            },
+            {
+              "lab": "lmxf2nxwj",
+              "file": "files/ai/stage2/ai013-labs/mxf2ntcp-lab-5-loss-function.pdf"
+            }
+          ],
+          "id": "fmy4hc9ke"
         }
       ]
     },
