@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T13:53:21.042Z",
+  "updated": "2026-12-27T17:37:13.199Z",
   "stages": [
     {
       "id": "stage1",
@@ -629,6 +629,19 @@
                 {
                   "label": "Lecture 8.pdf",
                   "url": "files/ai/stage2/ai15/mxbzvob8-lecture-8.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmy64s1db",
+              "title": "L9 ( Decorators )",
+              "date": "2026-12-21",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "Lecture 9.pdf",
+                  "url": "files/ai/stage2/ai15/my64rut8-lecture-9.pdf"
                 }
               ]
             }
