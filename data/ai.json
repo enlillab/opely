@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T17:38:21.994Z",
+  "updated": "2026-12-27T17:39:52.161Z",
   "stages": [
     {
       "id": "stage1",
@@ -1359,6 +1359,23 @@
                 {
                   "label": "ملخص الفصل الثاني.pdf",
                   "url": "files/ai/stage2/ai18/mxhuhi6f-ملخص-الفصل-الثاني.pdf"
+                }
+              ]
+            },
+            {
+              "id": "lmy64vg0w",
+              "title": "اضافات",
+              "date": "2026-12-11",
+              "summary": "",
+              "video": "",
+              "files": [
+                {
+                  "label": "‎⁨تلخيص_الحريمه_جرائم_حزب_البعث_⁩.pdf",
+                  "url": "files/ai/stage2/ai18/my64vb5i-تلخيص-الحريمه-جرائم-حزب-البعث.pdf"
+                },
+                {
+                  "label": "ملخص الفصل الثاني.pdf",
+                  "url": "files/ai/stage2/ai18/my64vdk1-ملخص-الفصل-الثاني.pdf"
                 }
               ]
             },
