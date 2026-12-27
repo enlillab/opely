@@ -207,6 +207,10 @@
   "result": "read",
   "size": 12737494
  },
+ "files/ai/stage2/ai15/my64rut8-lecture-9.pdf": {
+  "result": "read",
+  "size": 13662047
+ },
  "files/ai/stage2/ai18/mxhuh21f-جرائم-نظام-البعث-المقرر-المختصر.pdf": {
   "result": "has text",
   "size": 9693208
@@ -218,6 +222,10 @@
  "files/ai/stage2/ai18/mxhuhi6f-ملخص-الفصل-الثاني.pdf": {
   "result": "has text",
   "size": 301909
+ },
+ "files/ai/stage2/ai18/my64tais-جرائم-نظام-البعث-مادة-الفاينل.pdf": {
+  "result": "has text",
+  "size": 16432935
  },
  "files/cs/stage2/fg11/mwmc9rmz-lecture-1.pdf": {
   "result": "has text",
