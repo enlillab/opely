@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T17:39:52.161Z",
+  "updated": "2026-12-27T17:41:21.467Z",
   "stages": [
     {
       "id": "stage1",
@@ -1768,6 +1768,27 @@
             }
           ],
           "id": "fmy4hc9ke"
+        },
+        {
+          "date": "2027-01-07",
+          "start": "09:00",
+          "end": "12:00",
+          "course": "ai18",
+          "study": [
+            {
+              "lecture": "lmy64vg0w",
+              "file": "files/ai/stage2/ai18/my64vb5i-تلخيص-الحريمه-جرائم-حزب-البعث.pdf"
+            },
+            {
+              "lecture": "lmy64vg0w",
+              "file": "files/ai/stage2/ai18/my64vdk1-ملخص-الفصل-الثاني.pdf"
+            },
+            {
+              "lecture": "lmy64tiga",
+              "file": "files/ai/stage2/ai18/my64tais-جرائم-نظام-البعث-مادة-الفاينل.pdf"
+            }
+          ],
+          "id": "fmy64xc1o"
         }
       ]
     },
