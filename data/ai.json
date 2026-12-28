@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T08:09:47.288Z",
+  "updated": "2026-12-28T09:32:40.849Z",
   "stages": [
     {
       "id": "stage1",
@@ -2286,6 +2286,79 @@
             }
           ],
           "id": "fmy6zy56q"
+        },
+        {
+          "date": "2027-01-14",
+          "start": "09:00",
+          "end": "12:00",
+          "course": "ai014",
+          "study": [
+            {
+              "lecture": "lmwjq5ibu0",
+              "file": "files/ai/stage2/ai014/mwjq5ibu0-1.pdf"
+            },
+            {
+              "lecture": "lmwjq5ibu1",
+              "file": "files/ai/stage2/ai014/mwjq5ibu1-2.pdf"
+            },
+            {
+              "lecture": "lmwjq5ibu2",
+              "file": "files/ai/stage2/ai014/mwjq5ibu2-3.pdf"
+            },
+            {
+              "lecture": "lmwjq5ibu3",
+              "file": "files/ai/stage2/ai014/mwjq5ibu3-4.pdf"
+            },
+            {
+              "lecture": "lmwjq5ibu4",
+              "file": "files/ai/stage2/ai014/mwjq5ibu4-5.pdf"
+            },
+            {
+              "lecture": "lmwjq5ibu5",
+              "file": "files/ai/stage2/ai014/mwjq5ibu5-6.pdf"
+            },
+            {
+              "lecture": "lmwszkmqt",
+              "file": "files/ai/stage2/ai014/mwszkjkc-7.pdf"
+            },
+            {
+              "lecture": "lmxhrpaw9",
+              "file": "files/ai/stage2/ai014/mxhrp78d-8.pdf"
+            },
+            {
+              "lab": "bmwjqeabw0",
+              "file": "files/ai/stage2/ai014/mwjqeabw0-dictionary.ipynb"
+            },
+            {
+              "lab": "bmwjqeabw0",
+              "file": "files/ai/stage2/ai014/mwjqeabw2-list.ipynb"
+            },
+            {
+              "lab": "bmwjqeabw0",
+              "file": "files/ai/stage2/ai014/mwjqeabw3-set.ipynb"
+            },
+            {
+              "lab": "bmwjqeabw0",
+              "file": "files/ai/stage2/ai014/mwjqeabw5-tuple.ipynb"
+            },
+            {
+              "lab": "bmwjqeabw1",
+              "file": "files/ai/stage2/ai014/mwjqeabw1-linked-list.ipynb"
+            },
+            {
+              "lab": "bmwjqeabw2",
+              "file": "files/ai/stage2/ai014/mwjqeabw4-stack.ipynb"
+            },
+            {
+              "lab": "lmx3djl0i",
+              "file": "files/ai/stage2/ai014-labs/mx3dji66-queue-2.ipynb"
+            },
+            {
+              "lab": "lmx3dhc0f",
+              "file": "files/ai/stage2/ai014-labs/mx3dh9ja-data-structures-80-scenarios.pdf"
+            }
+          ],
+          "id": "fmy72wqsk"
         }
       ]
     },
