@@ -32,7 +32,7 @@ html[data-theme="dark"] { background: #000000; }
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opely">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 <script src="lang.js?v=53"></script>
 <script src="icons.js?v=51"></script>
 <script src="viewer.js?v=52"></script>
@@ -1715,7 +1715,7 @@ function showSchedule(dept, stage, semesterAsked, viewAsked) {
         <span class="class-time final-date"><b>${date.getDate()}</b><small>${esc(date.toLocaleDateString(locale, { weekday: "short" }))}</small></span>
         <span class="class-text"><span class="class-title">${esc(dateTitle(stage, item))}</span>${when ? `<span class="class-details">${when}</span>` : ""}${statusNote(item)}${item.note ? `<span class="class-note plain-note">${esc(item.note)}</span>` : ""}${studyOf(stage, item).length ? `<span class="study-count">${icon("book")}${t("What to study")}</span>` : ""}</span>
         ${badge}
-        ${studyOf(stage, item).length ? `${chevron()}<a class="row-link" href="${base}-schedule-finals-${item.id}" aria-label="${esc(t("What to study") + ": " + dateTitle(stage, item))}"></a>` : ""}
+        ${studyOf(stage, item).length ? `${chevron()}<a class="exam-link" href="${base}-schedule-finals-${item.id}" aria-label="${esc(t("What to study") + ": " + dateTitle(stage, item))}"></a>` : ""}
       </li>`;
     }).join("");
     app.innerHTML = `
