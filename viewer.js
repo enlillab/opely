@@ -423,3 +423,15 @@ function studyDetails(row, pages) {
   return [row.kind === "lecture" ? t("Lecture {n}", { n: row.number }) : row.kind === "lab" ? t("Lab {n}", { n: row.number }) : row.kind === "source" ? t("Source") : "",
     row.several ? row.file.label : "", pages ? pagesWords(pages) : ""].filter(Boolean).join(" · ");
 }
+// Rows (from studyChoices or findStudy) put back together as in the course: one group for each lecture or lab,
+// with its files inside. A source, or a file added for the exam, is a group of its own.
+function groupStudy(rows) {
+  const groups = [];
+  rows.forEach(row => {
+    const id = row.item ? row.kind + ":" + row.item.id : "";
+    const group = id && groups.find(other => other.id === id);
+    if (group) group.rows.push(row);
+    else groups.push({ id: id, kind: row.kind, item: row.item, number: row.number, title: row.title, rows: [row] });
+  });
+  return groups;
+}

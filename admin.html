@@ -28,10 +28,10 @@ html[data-theme="dark"] { background: #000000; }
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=54">
-<script src="lang.js?v=52"></script>
+<link rel="stylesheet" href="style.css?v=55">
+<script src="lang.js?v=53"></script>
 <script src="icons.js?v=51"></script>
-<script src="viewer.js?v=52"></script>
+<script src="viewer.js?v=53"></script>
 <!-- local test: only on your own computer (localhost). It does nothing on the real site. -->
 <script>if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname)) document.write('<script src="test-owner.js?v=6"><\/script>');</script>
 </head>
@@ -2881,7 +2881,7 @@ function dateRow(stage, item, href, done) {
     <span class="class-text grow"><span class="class-title">${esc(classTitle(stage, item))}</span>
       ${item.kind ? `<span class="kind-label ${esc((KIND_LOOK[item.kind] || ["", "gray"])[1])}">${icon((KIND_LOOK[item.kind] || ["calendar"])[0])}${esc(kindWord(item.kind))}</span>` : ""}
       <span class="class-details">${[item.time ? clockText(item.time) : item.start ? clockText(item.start) + (item.end ? "–" + clockText(item.end) : "") : "", item.room, item.group ? t("Group {name}", { name: item.group }) : ""].filter(Boolean).map(esc).join(SEP)}</span>
-      ${(item.study || []).length ? `<span class="study-count">${icon("book")}${t("What to study")}: ${item.study.length}</span>` : ""}</span>
+      ${(item.study || []).length ? `<span class="study-count">${icon("book")}${t("What to study")}: ${new Set(item.study.map((entry, i) => entry.lecture || entry.lab || i)).size}</span>` : ""}</span>
     ${item.status === "cancelled" ? `<span class="class-badge cancelled">${t("Cancelled")}</span>` : item.status === "postponed" ? `<span class="class-badge soon">${t("Postponed")}</span>` : ""}
     <a class="edit-button" href="${href}" aria-label="${t("Edit")}">${icon("pencil")}</a>
   </span></li>`;
@@ -3058,6 +3058,7 @@ function wireStudy(stage, item) {
   const picked = new Map(); // a row's key: its pages ("" is all of them)
   const own = ((item && item.study) || []).filter(entry => entry.url).map(entry => ({ entry: entry, pages: entry.pages || "", gone: false }));
   const added = [];         // files chosen now, uploaded on saving: { file, pages }
+  const unfolded = new Set(); // the lectures and labs whose files are shown
   const courseNow = () => stage.courses.find(course => course.id === $("classCourse").value);
   if (item) ((item.study) || []).filter(entry => !entry.url).forEach(entry => {
     const row = findStudy(courseNow(), entry);
@@ -3065,6 +3066,12 @@ function wireStudy(stage, item) {
   });
 
   const pagesButton = (attr, pages) => `<button type="button" class="move-button" ${attr}>${esc(pages ? pagesWords(pages) : t("All pages"))}</button>`;
+  const pickRow = (row, title, details) => {
+    const on = picked.has(row.key);
+    return `<li><span class="row"><label class="study-pick grow"><input type="checkbox" data-pick="${esc(row.key)}" ${on ? "checked" : ""}><span class="study-tick">${icon("check")}</span>
+      <span class="grow">${esc(title)}${details ? `<br><span class="secondary small">${esc(details)}</span>` : ""}</span></label>
+      ${on && row.file && isPdfName(row.file.url) && !/^https?:/.test(row.file.url) ? pagesButton(`data-pages="${esc(row.key)}"`, picked.get(row.key)) : ""}</span></li>`;
+  };
   const draw = () => {
     const rows = courseNow() ? studyChoices(courseNow()) : [];
     const group = (kind, words) => {
@@ -3072,11 +3079,15 @@ function wireStudy(stage, item) {
       if (!list.length) return "";
       const all = list.every(row => picked.has(row.key));
       return `<div class="study-head"><span>${t(words)}</span><button type="button" class="move-button" data-all="${kind}">${t(all ? "Select none" : "Select all")}</button></div>
-        <ul class="group import-files study-list">${list.map(row => {
-          const on = picked.has(row.key), details = studyDetails(row, "");
-          return `<li><span class="row"><label class="study-pick grow"><input type="checkbox" data-pick="${esc(row.key)}" ${on ? "checked" : ""}><span class="study-tick">${icon("check")}</span>
-            <span class="grow">${esc(row.title)}${details ? `<br><span class="secondary small">${esc(details)}</span>` : ""}</span></label>
-            ${on && row.file && isPdfName(row.file.url) && !/^https?:/.test(row.file.url) ? pagesButton(`data-pages="${esc(row.key)}"`, picked.get(row.key)) : ""}</span></li>`;
+        <ul class="group import-files study-list">${groupStudy(list).map(one => {
+          if (one.rows.length === 1) return pickRow(one.rows[0], one.title, studyDetails(one.rows[0], ""));
+          // Several files: a folder. Its own tick takes them all; Files opens it, to take only some
+          const count = one.rows.filter(row => picked.has(row.key)).length, open = unfolded.has(one.id);
+          const words = [t(kind === "lab" ? "Lab {n}" : "Lecture {n}", { n: one.number }), count && count < one.rows.length ? t("{i} of {n} files", { i: count, n: one.rows.length }) : plural(one.rows.length, "file")].join(" · ");
+          return `<li><span class="row"><label class="study-pick grow"><input type="checkbox" data-folder="${esc(one.id)}" ${count === one.rows.length ? "checked" : ""}><span class="study-tick${count && count < one.rows.length ? " some" : ""}">${icon("check")}</span>
+            <span class="grow">${esc(one.title)}<br><span class="secondary small">${esc(words)}</span></span></label>
+            <button type="button" class="move-button" data-unfold="${esc(one.id)}" aria-expanded="${open}">${t(open ? "Hide files" : "Show files")}</button></span>
+            ${open ? `<ul class="study-inside">${one.rows.map(row => pickRow(row, row.file.label, "")).join("")}</ul>` : ""}</li>`;
         }).join("")}</ul>`;
     };
     const fileRow = (name, pages, kind, i, gone) => {
@@ -3091,18 +3102,22 @@ function wireStudy(stage, item) {
       (files ? `<div class="study-head"><span>${t("Only for this exam")}</span></div><ul class="group icons import-files">${files}</ul>` : "");
   };
   $("studyLists").addEventListener("change", event => {
-    const key = event.target.dataset.pick;
-    if (!key) return;
-    event.target.checked ? picked.set(key, "") : picked.delete(key);
+    const key = event.target.dataset.pick, folder = event.target.dataset.folder;
+    if (!key && !folder) return;
+    if (folder) groupStudy(studyChoices(courseNow())).find(one => one.id === folder).rows.forEach(row => { // all its files, or none
+      if (!event.target.checked) picked.delete(row.key); else if (!picked.has(row.key)) picked.set(row.key, "");
+    });
+    else event.target.checked ? picked.set(key, "") : picked.delete(key);
     draw();
-    const again = [...$("studyLists").querySelectorAll("[data-pick]")].find(box => box.dataset.pick === key);
+    const again = [...$("studyLists").querySelectorAll("[data-pick], [data-folder]")].find(box => folder ? box.dataset.folder === folder : box.dataset.pick === key);
     if (again) again.focus({ preventScroll: true });
   });
   $("studyLists").addEventListener("click", async event => {
     const button = event.target.closest("button");
     if (!button) return;
     const d = button.dataset;
-    if (d.all) {
+    if (d.unfold) unfolded.has(d.unfold) ? unfolded.delete(d.unfold) : unfolded.add(d.unfold);
+    else if (d.all) {
       const list = studyChoices(courseNow()).filter(row => row.kind === d.all);
       const all = list.every(row => picked.has(row.key));
       list.forEach(row => { if (all) picked.delete(row.key); else if (!picked.has(row.key)) picked.set(row.key, ""); });

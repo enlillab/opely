@@ -32,10 +32,10 @@ html[data-theme="dark"] { background: #000000; }
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Opely">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="style.css?v=55">
-<script src="lang.js?v=53"></script>
+<link rel="stylesheet" href="style.css?v=56">
+<script src="lang.js?v=54"></script>
 <script src="icons.js?v=51"></script>
-<script src="viewer.js?v=52"></script>
+<script src="viewer.js?v=53"></script>
 <!-- local test: toy content, only on your own computer (localhost). It does nothing on the real site. -->
 <script>if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname)) document.write('<script src="test-owner.js?v=6"><\/script>');</script>
 </head>
@@ -1604,25 +1604,68 @@ function studyOf(stage, item) {
   const course = item.course ? stage.courses.find(c => c.id === item.course) : null;
   return (item.study || []).map((entry, i) => { const row = findStudy(course, entry); return row && Object.assign(row, { place: i + 1 }); }).filter(Boolean);
 }
-function showExam(dept, stage, id, place, whole) {
+function showExam(dept, stage, id, place, inside) {
   const item = finalsOf(stage).find(other => other.id === id);
   if (!item) return showNotFound();
   const course = item.course ? stage.courses.find(c => c.id === item.course) : null;
   const base = "#" + dept.id + "-" + stage.id;
   const here = base + "-schedule-finals-" + id;
   const rows = studyOf(stage, item);
+  const groups = groupStudy(rows); // a lecture or a lab with several files is a folder, as in its course
   const canShow = row => row.file && isPdf(row.file.url);
   const part = row => row.pages && fileType(row.file.url).kind === "pdf" ? row.pages : "";
+  const shelf = kind => kind === "lab" ? asLabs(course) : course;
+  const keyOf = group => keyOfLecture(dept, stage, shelf(group.kind), group.item, group.number);
+  const folder = group => `${here}-${group.kind}-${group.item.id}`;
+  // Where a row of files goes: Opely's own viewer, or the file or link itself
+  const fileLink = row => canShow(row) ? `href="${here}-${row.place}" data-saved="${esc(row.file.url)}"`
+    : `href="${esc(row.file.url)}" ${linkAttrs(row.file.url)}`;
+  // The bar's « and »: the exam's previous and next lecture, lab or file
+  const beside = (group, step) => {
+    const open = groups.filter(other => other.rows.length > 1 || canShow(other.rows[0]));
+    const other = open[open.indexOf(group) + step];
+    return other ? { attrs: `href="${other.rows.length > 1 ? folder(other) : here + "-" + other.rows[0].place}"`, kicker: t(step < 0 ? "Previous" : "Next"), name: other.title } : null;
+  };
 
-  if (place) { // one of its files, with Previous and Next between the exam's files
+  if (place === "lecture" || place === "lab") { // a folder: the files of one lecture or lab that are in the exam
+    const group = groups.find(other => other.id === place + ":" + inside);
+    if (!group) return showNotFound();
+    document.title = group.title + " | " + dateTitle(stage, item);
+    markOpened(keyOf(group));
+    const files = group.rows.filter(row => row.file).map(row => {
+      const [shape, color] = fileKind(row.file.url);
+      return `<li><a class="row" ${fileLink(row)}>${tile(shape, color)}<span class="grow">${esc(row.file.label)}${part(row) ? `<br><span class="secondary small">${esc(pagesWords(part(row)))}</span>` : ""}</span><span class="end"></span></a></li>`;
+    }).join("");
+    app.innerHTML = `
+      <a class="back" href="${here}">${esc(dateTitle(stage, item))}</a>
+      <h1>${esc(group.title)}</h1>
+      <section class="stats-card course-card lecture-card tinted ${esc(courseColor(stage, course))}" aria-label="${esc(group.title)}">
+        <span class="course-info">
+          <span class="kicker">${t(place === "lab" ? "Lab {n}" : "Lecture {n}", { n: group.number })}${SEP}${t("Final exam")}</span>
+          <span class="course-name">${esc(group.title)}</span>
+        </span>
+        <span class="lecture-count"><b>${group.rows.length}</b><small>${t("Files")}</small></span>
+      </section>
+      <ul class="group icons lecture-list">${files}</ul>`;
+    markSaved();
+    const before = beside(group, -1), after = beside(group, 1);
+    return setDock([before ? Object.assign(before, { end: "skipback" }) : { end: "skipback", off: true },
+      after ? Object.assign(after, { end: "skip", main: true }) : { end: "skip", off: true }]);
+  }
+
+  if (place) { // one of its files. Previous and Next stay inside its folder; « and » go to the next lecture or lab
     const row = rows.find(other => other.place === Number(place));
     if (!row || !canShow(row)) return showNotFound();
-    const shown = rows.filter(canShow), i = shown.indexOf(row);
-    const link = (other, words) => other ? { attrs: `href="${here}-${other.place}"`, kicker: t(words), name: other.title } : null;
+    const whole = inside === "all";
+    const group = groups.find(other => other.rows.includes(row));
+    const many = group.rows.length > 1;
+    const shown = group.rows.filter(canShow), i = shown.indexOf(row);
+    const link = (other, words) => other ? { attrs: `href="${here}-${other.place}"`, kicker: t(words), name: other.file.label } : null;
     const pages = whole ? "" : part(row);
-    if (!pages && row.item) markOpened(keyOfLecture(dept, stage, row.kind === "lab" ? asLabs(course) : course, row.item, row.number));
-    return showFile(row.file, whole ? here + "-" + place : here, dateTitle(stage, item),
+    if (!pages && row.item) markOpened(keyOf(group));
+    return showFile(row.file, whole && part(row) ? here + "-" + place : many ? folder(group) : here, many ? group.title : dateTitle(stage, item),
       { prevFile: link(shown[i - 1], "Previous file"), nextFile: link(shown[i + 1], "Next file"),
+        prevLecture: beside(group, -1), nextLecture: beside(group, 1),
         place: shown.length > 1 ? t("File {i} of {n}", { i: i + 1, n: shown.length }) : "" },
       pages, pages ? here + "-" + place + "-all" : "");
   }
@@ -1633,15 +1676,16 @@ function showExam(dept, stage, id, place, whole) {
     item.start ? clockText(item.start) + (item.end ? "–" + clockText(item.end) : "") : "", item.room].filter(Boolean).map(esc).join(SEP);
   const left = item.date >= todayText() && !item.status ? timeUntil(item.start ? item.date + "T" + item.start : item.date).words : "";
   const KIND_WORDS = { lecture: "Lectures", lab: "Labs", source: "Sources", file: "Files" };
-  const mixed = new Set(rows.map(row => row.kind)).size > 1; // lectures, labs...: a line and a name before each part
-  const list = rows.map((row, i) => {
-    const partHead = mixed && (!i || rows[i - 1].kind !== row.kind) ? `<li class="study-part">${t(KIND_WORDS[row.kind])}</li>` : "";
-    const [shape, color] = row.file ? fileKind(row.file.url) : [row.kind === "lab" ? "flask" : "book", "blue"];
-    const link = canShow(row) ? `href="${here}-${row.place}" data-saved="${esc(row.file.url)}"`
-      : row.file ? `href="${esc(row.file.url)}" ${linkAttrs(row.file.url)}`
-      : lectureLink(dept, stage, row.kind === "lab" ? asLabs(course) : course, row.item, row.number);
-    const details = studyDetails(row, row.file ? part(row) : "");
-    return `${partHead}<li><a class="row" ${link}>${tile(shape, color)}<span class="grow">${esc(row.title)}${details ? `<br><span class="secondary small">${esc(details)}</span>` : ""}</span><span class="end"></span></a></li>`;
+  const mixed = new Set(groups.map(group => group.kind)).size > 1; // lectures, labs...: a line and a name before each part
+  const list = groups.map((group, i) => {
+    const row = group.rows[0], many = group.rows.length > 1;
+    const partHead = mixed && (!i || groups[i - 1].kind !== group.kind) ? `<li class="study-part">${t(KIND_WORDS[group.kind])}</li>` : "";
+    // A lecture or a lab has its number, as in the course (a tick once opened); other files have their picture
+    const front = !group.item ? tile(...fileKind(row.file.url))
+      : opened[keyOf(group)] ? `<span class="num done" aria-label="${t("Opened")}">${icon("check")}</span>` : `<span class="num">${group.number}</span>`;
+    const link = many ? `href="${folder(group)}"` : row.file ? fileLink(row) : lectureLink(dept, stage, shelf(group.kind), group.item, group.number);
+    const details = many ? studyDetails(Object.assign({}, row, { several: false }), "") + " · " + plural(group.rows.length, "file") : studyDetails(row, row.file ? part(row) : "");
+    return `${partHead}<li><a class="row" ${link}>${front}<span class="grow">${esc(group.title)}${details ? `<br><span class="secondary small">${esc(details)}</span>` : ""}</span><span class="end"></span></a></li>`;
   }).join("");
   app.innerHTML = `
     <a class="back" href="${base}-schedule-finals">${t("Final exams")}</a>
@@ -1650,7 +1694,7 @@ function showExam(dept, stage, id, place, whole) {
       <span class="class-text"><span class="class-title">${t("Final exam")}</span><span class="class-details">${when}</span>${statusNote(item)}${item.note ? `<span class="class-note plain-note">${esc(item.note)}</span>` : ""}</span>
       ${item.status ? statusBadge(item) : left ? `<span class="class-badge soon">${esc(left)}</span>` : ""}</li></ul>
     <h2 class="label">${t("What to study")}</h2>
-    ${list ? `<ul class="group icons">${list}</ul>` : emptyState("book", "Nothing added yet.")}`;
+    ${list ? `<ul class="group icons course-tint ${esc(course ? courseColor(stage, course) : "orange")}">${list}</ul>` : emptyState("book", "Nothing added yet.")}`;
   markSaved();
   setDock([course ? { href: base + "-" + course.id, main: true, icon: "book", label: course.title } : null]);
 }
@@ -3386,6 +3430,7 @@ function depthOf(name) {
   if (name === "about" || name === "search" || name === "notifications") return 1;
   const parts = name.split("-");
   if (/^(sem\d|sources|labs|d\d{8}|weekly|finals|up|ann)$/.test(parts[parts.length - 1])) parts.pop();
+  if (parts[2] === "schedule" && /^\d+$/.test(parts[5] || "")) return parts.length + 2; // an exam's file: deeper than its folder
   if (parts[3] === "archive") return parts.length + 1; // the archive sits deeper than the course
   if (parts[2] === "archived") return 2.5; // a stage's archived courses: between the stage and a course
   return parts.length;
@@ -3476,8 +3521,8 @@ function drawRoute(name) {
   if (courseId === "sem1") return showStage(dept, stage, 1);
   if (courseId === "sem2") return showStage(dept, stage, 2);
   if (courseId === "schedule" && lectureKey === "finals" && fileNumber) { // an exam, and one of the files to study for it
-    const [place, whole] = name.split("-").slice(5);
-    return showExam(dept, stage, fileNumber, place, whole === "all");
+    const [place, inside] = name.split("-").slice(5); // -3 (a file), -3-all (all its pages), -lab-<id> (a folder)
+    return showExam(dept, stage, fileNumber, place, inside);
   }
   if (courseId === "schedule") return showSchedule(dept, stage, lectureKey === "sem1" ? 1 : lectureKey === "sem2" ? 2 : 0,
     lectureKey === "finals" || lectureKey === "weekly" ? lectureKey : null);
