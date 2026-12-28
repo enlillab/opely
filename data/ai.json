@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T17:41:21.467Z",
+  "updated": "2026-12-28T08:04:20.043Z",
   "stages": [
     {
       "id": "stage1",
@@ -1115,19 +1115,6 @@
                   "url": "files/ai/stage2/ai016/mxf30oht-l3-memory-transfer.pdf"
                 }
               ]
-            },
-            {
-              "id": "lmxjb5b9h",
-              "title": "دليل التقرير",
-              "date": "2026-12-11",
-              "summary": "",
-              "video": "",
-              "files": [
-                {
-                  "label": "a-comparative-study-of-64-bit-microprocessors-apple-intel-and-amd-IJERTCONV4IS22028.pdf",
-                  "url": "files/ai/stage2/ai016/mxjb58ge-a-comparative-study-of-64-bit-microprocessors-apple-intel-and-amd-ijertconv4is22028.pdf"
-                }
-              ]
             }
           ],
           "hasLabs": true,
@@ -1197,7 +1184,31 @@
                 }
               ]
             }
-          ]
+          ],
+          "archive": {
+            "versions": [],
+            "removed": [
+              {
+                "id": "rmy6zr5jf",
+                "kind": "lecture",
+                "removedAt": "2026-12-28",
+                "item": {
+                  "id": "lmxjb5b9h",
+                  "title": "دليل التقرير",
+                  "date": "2026-12-11",
+                  "summary": "",
+                  "video": "",
+                  "files": [
+                    {
+                      "label": "a-comparative-study-of-64-bit-microprocessors-apple-intel-and-amd-IJERTCONV4IS22028.pdf",
+                      "url": "files/ai/stage2/ai016/mxjb58ge-a-comparative-study-of-64-bit-microprocessors-apple-intel-and-amd-ijertconv4is22028.pdf",
+                      "commit": "63e7e3efda4bc96adf9589130b915e92fb6519d7"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
         },
         {
           "id": "ai017",
