@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T08:08:47.253Z",
+  "updated": "2026-12-28T08:09:47.288Z",
   "stages": [
     {
       "id": "stage1",
@@ -1849,6 +1849,443 @@
             }
           ],
           "id": "fmy6zwurt"
+        },
+        {
+          "date": "2027-01-12",
+          "start": "09:00",
+          "end": "12:00",
+          "course": "ai15",
+          "study": [
+            {
+              "lecture": "lmwm21t5s0",
+              "file": "files/ai/stage2/ai15/mwm21t5s0-lecture-1.pdf"
+            },
+            {
+              "lecture": "lmwm21t5s1",
+              "file": "files/ai/stage2/ai15/mwm21t5s1-lecture-2.pdf"
+            },
+            {
+              "lecture": "lmwm21t5s2",
+              "file": "files/ai/stage2/ai15/mwm21t5s2-lecture-3.pdf"
+            },
+            {
+              "lecture": "lmwm21t5s3",
+              "file": "files/ai/stage2/ai15/mwm21t5s3-lecture-4.pdf"
+            },
+            {
+              "lecture": "lmwm21t5s4",
+              "file": "files/ai/stage2/ai15/mwm21t5s4-lecture-5.pdf"
+            },
+            {
+              "lecture": "lmwm21t5s5",
+              "file": "files/ai/stage2/ai15/mwm21t5s5-lecture-6.pdf"
+            },
+            {
+              "lecture": "lmxbzul0e",
+              "file": "files/ai/stage2/ai15/mxbzu5dj-lecture-7.pdf"
+            },
+            {
+              "lecture": "lmxbzw8xe",
+              "file": "files/ai/stage2/ai15/mxbzvob8-lecture-8.pdf"
+            },
+            {
+              "lecture": "lmy64s1db",
+              "file": "files/ai/stage2/ai15/my64rut8-lecture-9.pdf"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0p0-01-introduction.pdf"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0p3-01-create-one-object.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0p4-02-create-two-objects.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0p5-03-print-object-and-class.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0p6-04-three-objects-different-addresses.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0p7-05-one-class-attribute.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0p8-06-two-class-attributes.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0p9-07-three-class-attributes.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0pa-08-attribute-data-types.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0pb-09-shared-attribute-three-objects.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0pc-10-two-objects-two-attributes.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0pd-11-change-attribute-in-one-object.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0pe-12-different-color-per-object.py"
+            },
+            {
+              "lab": "bmwmktx0p0",
+              "file": "files/ai/stage2/ai15/mwmktx0pf-13-default-value-vs-object-value.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1-02-methods-and-attributes.pdf"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pg-01-one-method.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0ph-02-two-methods.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pi-03-robot-move-stop.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pj-04-drone-takeoff-land.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pk-05-car-three-methods.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pl-06-vacuum-robot.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pm-07-medical-robot.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pn-08-attribute-and-method.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0po-09-smartphone-attribute-and-methods.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pp-10-drone-attributes-and-methods.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pq-11-student-attributes-and-methods.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pr-12-self-read-attribute.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0ps-13-drone-show-status.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pt-14-self-two-objects.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pu-15-method-sets-attribute.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pv-16-method-increments-attribute.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pw-17-fix-the-bugs-accelerate.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0px-18-accelerate-and-show.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0py-19-drone-rise.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0pz-20-smartphone-battery.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p10-21-accelerate-and-brake.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p11-22-three-cars-independent-state.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p12-23-bank-account.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p13-24-robot-two-attributes.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p14-25-robot-move-stop-charge.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p15-26-two-robots.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p16-27-drone-takeoff-rise-land.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p17-28-drone-three-attributes.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p18-29-face-attendance.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p19-30-speech-recognizer.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1a-31-autonomous-car.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1b-32-sorting-robot.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1c-33-calculator-x-y.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1d-34-double-parameter.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1e-35-power-calculator-return.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1f-36-electric-car-cost.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1g-37-robot-move-and-time.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1h-38-safe-divide.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1i-39-pass-or-fail.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1j-40-grade-classifier.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1k-41-robot-move-validation.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1l-42-traffic-light-match.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1m-43-sum-odd.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1n-44-factorial.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1o-45-count-even-odd.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1p-46-sum-even-odd-two-calculators.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1q-47-student-total-and-result.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1r-48-calculator-dispatch.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1s-49-student-check-result.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1t-50-car-drive-check.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1u-51-robot-battery-operate.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1v-52-calculator-process-list.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1w-53-robot-route.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1x-54-number-triangle.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1y-55-repeated-number-triangle.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p1z-56-binary-triangle.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p20-57-star-diamond-half.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p21-58-twelve-patterns-menu.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p22-59-calculator-setup-range.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p23-60-calculator-setup-process.py"
+            },
+            {
+              "lab": "bmwmktx0p1",
+              "file": "files/ai/stage2/ai15/mwmktx0p24-61-star-pattern-setup.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2-03-constructors.pdf"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p25-01-without-constructor.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p26-02-first-init.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p27-03-robot-init.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p28-04-change-after-init.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p29-05-list-of-objects.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2a-06-tuple-of-objects.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2b-07-dict-of-objects.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2c-08-find-best-student.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2d-09-list-attribute-stack.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2e-10-dict-attribute-marks.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2f-11-two-students-marks.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2g-12-set-attribute.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2h-13-average-from-list.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2i-14-average-from-dict.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2j-15-neuron-two-inputs.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2k-16-neuron-loop.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2l-17-list-of-neurons.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2m-18-stack-push-pop.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2n-19-drone-methods-with-init.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2o-20-destructor-camera.py"
+            },
+            {
+              "lab": "bmwmktx0p2",
+              "file": "files/ai/stage2/ai15/mwmktx0p2p-21-destructor-stacks.py"
+            }
+          ],
+          "id": "fmy6zy56q"
         }
       ]
     },
