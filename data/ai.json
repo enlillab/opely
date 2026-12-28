@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T08:06:16.417Z",
+  "updated": "2026-12-28T08:08:47.253Z",
   "stages": [
     {
       "id": "stage1",
@@ -1804,6 +1804,51 @@
             }
           ],
           "id": "fmy64xc1o"
+        },
+        {
+          "date": "2027-01-10",
+          "start": "09:00",
+          "end": "12:00",
+          "course": "ai016",
+          "study": [
+            {
+              "lecture": "lmwml7y2q0",
+              "file": "files/ai/stage2/ai016/mwml7y2q0-lec-1.pdf"
+            },
+            {
+              "lecture": "lmwml7y2q1",
+              "file": "files/ai/stage2/ai016/mwml7y2q1-lec-2.pdf"
+            },
+            {
+              "lecture": "lmwml7y2q1",
+              "file": "files/ai/stage2/ai016/my6ztk22-von-nuemann-architecture.docx.pdf"
+            },
+            {
+              "lecture": "lmxf30tdm",
+              "file": "files/ai/stage2/ai016/mxf30oht-l3-memory-transfer.pdf"
+            },
+            {
+              "lab": "bmwmlj1im0",
+              "file": "files/ai/stage2/ai016/mwmlj1im1-lab-work.pdf"
+            },
+            {
+              "lab": "bmwmlj1im1",
+              "file": "files/ai/stage2/ai016/mwmlj1im0-lab-work-2.pdf"
+            },
+            {
+              "lab": "lmwszc80t",
+              "file": "files/ai/stage2/ai016-labs/mwszc59q-lab-work-3.pdf"
+            },
+            {
+              "lab": "lmx3dmqgk",
+              "file": "files/ai/stage2/ai016-labs/mx3dmk7i-lab-work-4.pdf"
+            },
+            {
+              "lab": "lmxf31k4l",
+              "file": "files/ai/stage2/ai016-labs/mxf31hk7-lab-5-program-control.pdf"
+            }
+          ],
+          "id": "fmy6zwurt"
         }
       ]
     },
