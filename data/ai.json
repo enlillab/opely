@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T08:04:20.043Z",
+  "updated": "2026-12-28T08:06:16.417Z",
   "stages": [
     {
       "id": "stage1",
@@ -1100,6 +1100,10 @@
                 {
                   "label": "Lec 2.pdf",
                   "url": "files/ai/stage2/ai016/mwml7y2q1-lec-2.pdf"
+                },
+                {
+                  "label": "von Nuemann Architecture.docx.pdf",
+                  "url": "files/ai/stage2/ai016/my6ztk22-von-nuemann-architecture.docx.pdf"
                 }
               ]
             },
