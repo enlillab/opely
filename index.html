@@ -980,7 +980,7 @@ function comingUpCard(dept, stageId, stage) {
   const rows = events.map(({ item, kind, at }) => {
     const days = Math.round((new Date(item.date + "T00:00") - today) / 86400000);
     const left = timeUntil(at);
-    const title = kind === "event" ? item.title : t(kind === "final" ? "Final exam" : DATE_KINDS[kind] || "Event") + ": " + dateTitle(stage, item);
+    const title = kind === "event" ? item.title : t(DATE_KINDS[kind] || "Event") + ": " + dateTitle(stage, item);
     return `<li class="up-row">
       <span class="up-days${days <= 7 ? " soon" : ""}"><b>${left.number}</b><small>${esc(left.unit)}</small></span>
       <span class="up-text"><span class="up-title">${esc(title)}</span><span class="up-when">${whenText(at)}</span></span>
@@ -1060,7 +1060,8 @@ function newsWidget(dept, list, extraClass) {
 // Dates written "2026-12-08", and back
 const isoDate = date => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
 const dateFrom = text => new Date(text + "T12:00");
-// ----- Activities: what is coming up (discussions, submissions, quizzes, midterms, final exams), and the announcements -----
+// ----- Activities: what is coming up (discussions, submissions, quizzes, midterms), and the announcements.
+// The final exams are not here: they have their own card and tab (see finalsWidget)
 function comingUp(dept, stage) {
   const today = todayText();
   const items = datesOf(dept, stage).filter(item => item.date >= today)
@@ -1075,8 +1076,6 @@ function comingUp(dept, stage) {
         was: { date: entry.date, time: lesson.start }, reason: entry.note || "" },
       kind: lesson.kind === "lab" ? "lab" : "lecture", at: entry.to + "T" + entry.start }));
   });
-  finalsOf(stage).filter(item => item.date >= today)
-    .forEach(item => items.push({ item: Object.assign({ time: item.start }, item), kind: "final", at: item.start ? item.date + "T" + item.start : item.date }));
   // Dated announcements (an event on a day): with the rest, in time order
   const now = new Date();
   announcementsFor(dept, stage.id).filter(news => news.event && (news.event.length <= 10 ? news.event >= today : new Date(news.event) > now))
@@ -1114,7 +1113,7 @@ function showNews(dept, stages, stageId, tab) {
         <span class="class-time final-date"><b>${date.getDate()}</b><small>${esc(date.toLocaleDateString(locale, { weekday: "short" }))}</small></span>
         <span class="class-text">
           <span class="class-title">${esc(dateTitle(stage, item))}</span>
-          <span class="kind-row">${kind === "final" ? `<span class="kind-label red">${icon("doc")}${t("Final exam")}</span>` : kindLabel(kind)}${details ? `<span class="class-details">${details}</span>` : ""}</span>
+          <span class="kind-row">${kindLabel(kind)}${details ? `<span class="class-details">${details}</span>` : ""}</span>
           ${statusNote(item)}
           ${item.note ? `<span class="class-note plain-note">${esc(item.note)}</span>` : ""}
         </span>
@@ -1471,15 +1470,9 @@ function finalsSeason(stage) {
   if (!finals.length || finals[finals.length - 1].date < todayText()) return null;
   return { first: finals[0].date, last: finals[finals.length - 1].date, finals: finals };
 }
-// What "Coming up" adds from the schedule: the academic dates, and the finals (their start, then each exam)
+// What "Coming up" adds from the schedule: the academic dates (the finals have their own card and tab)
 function stageEvents(dept, stage) {
-  const found = datesOf(dept, stage).filter(item => !isCancelled(item) && !noNewDate(item)).map(item => ({ title: t(DATE_KINDS[item.kind] || "Event") + ": " + dateTitle(stage, item), event: atTime(item), date: item.date }));
-  const season = finalsSeason(stage);
-  if (season) {
-    if (todayText() < season.first) found.push({ title: t("Final exams"), event: season.finals[0].start ? season.first + "T" + season.finals[0].start : season.first, date: season.first });
-    else season.finals.filter(item => !isCancelled(item) && !noNewDate(item)).forEach(item => found.push({ title: t("Final exam") + ": " + dateTitle(stage, item), event: item.start ? item.date + "T" + item.start : item.date, date: item.date }));
-  }
-  return found;
+  return datesOf(dept, stage).filter(item => !isCancelled(item) && !noNewDate(item)).map(item => ({ title: t(DATE_KINDS[item.kind] || "Event") + ": " + dateTitle(stage, item), event: atTime(item), date: item.date }));
 }
 
 // ----- The weekly schedule of a stage (admins make it: stage.schedule) -----

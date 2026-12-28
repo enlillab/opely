@@ -896,7 +896,7 @@ function showStage(stage, semester) {
 function stageTools(stage, semester) {
   const base = "#" + stage.id;
   const classes = (stage.schedule || []).filter(item => (item.semester || 1) === semester).length;
-  const coming = (stage.dates || []).filter(item => item.date >= today()).length + (stage.finals || []).filter(item => item.date >= today()).length;
+  const coming = (stage.dates || []).filter(item => item.date >= today()).length;
   const finals = (stage.finals || []).filter(item => item.date >= today() && item.status !== "cancelled").sort((a, b) => a.date.localeCompare(b.date));
   const arrow = icon("chevron", "flip chev");
   return `<div class="courses stage-tools">
